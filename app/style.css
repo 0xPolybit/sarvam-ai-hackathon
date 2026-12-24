@@ -62,11 +62,110 @@ section {
   width: min(100%, 516px);
   padding: 24px 0;
 }
-section > svg,
-aside > svg {
+header strong {
+  color: #075944;
+  letter-spacing: -1.6px;
+}
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  background: url("/icon.svg") center/contain no-repeat;
+}
+.journey {
+  --blocks: #a8d4cc;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #d7efef;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.scene {
   width: 100%;
   max-height: 232px;
+  overflow: hidden;
 }
+[data-city="bn"] .journey {
+  background: #ffe6c4;
+  --blocks: #efbb99;
+}
+[data-city="hi"] .journey {
+  background: #e5ecff;
+  --blocks: #afc8e6;
+}
+[data-reaction="good"] .journey,
+[data-reaction="building"] .journey {
+  background: #d6f6df;
+  --blocks: #9cd9bd;
+}
+[data-reaction="retry"] .journey {
+  background: #ffe5dc;
+  --blocks: #edbfac;
+}
+[data-reaction="retry"] .vehicle {
+  transform: translateX(-16px);
+}
+[data-reaction="good"] .vehicle {
+  transform: translateX(12px);
+}
+.beep {
+  opacity: 0;
+}
+.speech {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  max-width: 38%;
+  background: white;
+  border-radius: 14px 14px 2px 14px;
+  padding: 6px 10px;
+  color: #145941;
+  font-size: 13px;
+  font-weight: 750;
+  box-shadow: 0 2px 6px #17393410;
+}
+[data-reaction="retry"] .speech {
+  color: #963c20;
+}
+main button[data-wrong="true"]:enabled,
+input[aria-invalid="true"] {
+  background: #ffebe2;
+  border-color: #cf6948;
+  color: #80341e;
+}
+.saving {
+  color: var(--green);
+  font-weight: 700;
+}
+.lesson .scene {
+  max-height: 132px;
+}
+.ride .scene {
+  max-height: 162px;
+}
+.lesson section,
+.ride section {
+  margin: 0 auto;
+  gap: 12px;
+}
+.lesson .ticket {
+  padding-top: 14px;
+  padding-bottom: 16px;
+  gap: 5px;
+}
+.lesson .ticket small {
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+}
+.lesson .ticket:before,
+.lesson .ticket:after {
+  top: 32px;
+}
+[role="status"]:empty {
+  display: none;
+}
+
 aside {
   padding: 32px;
   background: var(--paper);
@@ -239,7 +338,7 @@ header button {
 .path .primary {
   margin-top: 10px;
 }
-.path aside > svg {
+.path .scene {
   margin-bottom: 6px;
 }
 .stops {
@@ -427,7 +526,7 @@ article h2 {
   text-align: center;
 }
 @media (hover: hover) {
-  button:hover:enabled:not(.primary) {
+  button:hover:enabled:not(.primary, [data-wrong="true"]) {
     background: #f1f7f2;
     border-color: #8bb8a8;
   }
@@ -459,18 +558,56 @@ article h2 {
     animation: stamp 0.3s var(--ease-out);
   }
   .rickshaw {
-    animation: drive 0.5s var(--ease-out);
+    animation: drive 3s ease-in-out infinite;
+  }
+  .cab {
+    animation: bounce 0.65s ease-in-out infinite;
   }
   .wheel {
     transform-box: fill-box;
     transform-origin: center;
-    animation: roll 0.5s var(--ease-out);
+    animation: roll 1.25s linear infinite;
+  }
+  .road {
+    animation: passing 0.8s linear infinite;
+  }
+  .trees {
+    animation: travel 8s linear infinite;
+  }
+  .skyline {
+    animation: travel 19s linear infinite;
   }
   .cloud {
-    animation: drift 0.5s var(--ease-out);
+    animation: travel 42s linear infinite;
   }
   .beep {
-    animation: signal 0.25s 0.3s both;
+    animation: signal 0.3s both;
+  }
+  .driver {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+  }
+  [data-reaction="good"] .driver {
+    animation: nod 0.3s var(--ease-out);
+  }
+  .vehicle {
+    transition: transform 0.25s var(--ease-out);
+  }
+  .speech,
+  .saving {
+    animation: stamp 0.25s var(--ease-out);
+  }
+  [data-wrong="true"],
+  input[aria-invalid="true"] {
+    animation: shake 0.25s ease-in-out;
+  }
+  .journey {
+    transition: background-color 0.2s;
+  }
+  :is([data-reaction="retry"])
+    .scene
+    :is(.road, .wheel, .trees, .cab, .skyline, .rickshaw) {
+    animation-play-state: paused;
   }
   .choice,
   .row {
@@ -484,29 +621,50 @@ article h2 {
     animation-delay: 100ms;
   }
   @keyframes drive {
-    from {
-      transform: translateX(-57px);
+    50% {
+      transform: translateX(6px);
     }
   }
   @keyframes roll {
-    from {
-      transform: rotate(-180deg);
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes travel {
+    to {
+      transform: translateX(-360px);
+    }
+  }
+  @keyframes passing {
+    to {
+      transform: translateX(-72px);
+    }
+  }
+  @keyframes bounce {
+    50% {
+      transform: translateY(-1.6px);
+    }
+  }
+  @keyframes nod {
+    40% {
+      transform: rotate(8deg);
+    }
+  }
+  @keyframes shake {
+    25% {
+      transform: translateX(-4px);
+    }
+    75% {
+      transform: translateX(4px);
     }
   }
   @keyframes signal {
-    from {
+    0%,
+    100% {
       opacity: 0;
     }
     50% {
       opacity: 1;
-    }
-    to {
-      opacity: 0;
-    }
-  }
-  @keyframes drift {
-    from {
-      transform: translateX(16px);
     }
   }
   @keyframes enter {
@@ -571,8 +729,8 @@ article h2 {
   section {
     padding: 12px 0;
   }
-  aside > svg,
-  section > svg {
+  .home .scene,
+  .scene {
     max-height: 146px;
   }
   .home h1,
@@ -601,18 +759,39 @@ article h2 {
   .path .primary {
     margin-top: 6px;
   }
-  .path aside > svg {
+  .path .scene {
     max-height: 126px;
   }
 }
 @media (max-height: 700px) {
-  aside > svg,
-  section > svg,
-  .path aside > svg {
+  .home .scene,
+  .scene,
+  .path .scene {
     max-height: 100px;
   }
   .stack,
   section {
     gap: 12px;
+  }
+}
+@media (max-height: 740px) {
+  .lesson .scene,
+  .ride .scene {
+    max-height: 98px;
+  }
+  .lesson section,
+  .ride section {
+    gap: 9px;
+  }
+  .speech {
+    font-size: 12px;
+    top: 4px;
+    left: 4px;
+  }
+}
+@media (max-height: 520px) {
+  .lesson:has(input:focus) .journey,
+  .ride:has(input:focus) .journey {
+    display: none;
   }
 }

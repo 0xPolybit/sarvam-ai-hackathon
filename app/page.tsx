@@ -72,6 +72,7 @@ export default function Page() {
   const [progress, setProgress] = useState(empty);
   const [id, select] = useState(0);
   const [step, setStep] = useState(0);
+  const [picked, pick] = useState<number | null>(null);
   const [error, feedback] = useState("");
   const [answer, type] = useState("");
   const [built, build] = useState<number[]>([]);
@@ -137,6 +138,7 @@ export default function Page() {
     localStorage.setItem("parley-" + key(lang, target), JSON.stringify(data));
   }
   function reset() {
+    pick(null);
     setHint(0);
     feedback("");
     type("");
@@ -185,7 +187,10 @@ export default function Page() {
   }
   function turn(choice: number) {
     const result = respond(step, choice, fare, solo ? 170 : 210);
-    if (result.step === step) return wrong();
+    if (result.step === step) {
+      pick(choice);
+      return wrong();
+    }
     reset();
     quote(result.fare);
     if (result.step === 6) finish(choice === -1);
@@ -207,6 +212,7 @@ export default function Page() {
         }}
       >
         <input
+          aria-invalid={!!error}
           aria-label={route.label + " answer"}
           autoComplete="off"
           autoCorrect="off"
@@ -273,20 +279,54 @@ export default function Page() {
   }
   const setup = screen === "home" || screen === "city";
   const active = screen === "lesson" || screen === "ride";
+  const reaction = error
+    ? "retry"
+    : built.length
+      ? "building"
+      : step >= 3 || (screen === "ride" && step > 0)
+        ? "good"
+        : "ready";
+  const saving = (solo ? 210 : 250) - fare;
+  const reply =
+    screen === "ride"
+      ? [
+          "",
+          "Hello!",
+          "Hop in!",
+          "Meter on.",
+          "Here’s my quote.",
+          saving === 40 ? "₹40 off!" : "₹20 off!",
+        ][step]
+      : ["", "", "", "You got it!", "Well put!", "Nice work!", "Your turn!"][
+          step
+        ];
+  const scene = (
+    <div className="journey">
+      <Auto
+        city={setup ? (screen === "city" ? lang : "kn") : target}
+        reaction={active ? reaction : ""}
+        beat={step + built.length}
+      />
+      {active && (error || built.length > 0 || reply) && (
+        <span key={reaction + step + built.length} className="speech">
+          {error
+            ? "Try again"
+            : built.length
+              ? built.length + " / " + chunks.length
+              : reply}
+        </span>
+      )}
+    </div>
+  );
   return (
-    <main className={screen}>
+    <main
+      className={screen}
+      data-reaction={active ? reaction : undefined}
+      data-city={screen === "home" ? "kn" : screen === "city" ? lang : target}
+    >
       <header>
         <strong>
-          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-            <path fill="#1b6e66" d="M2 15a14 13 0 1 1 14 13H3l4-3Q2 21 2 15" />
-            <path
-              d="M11 20V10a6 6 0 1 1 6 6h-1"
-              stroke="white"
-              fill="none"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-          </svg>
+          <span className="brand-mark" aria-hidden="true" />
           parley
         </strong>
         {screen === "path" ? (
@@ -319,10 +359,11 @@ export default function Page() {
             />
           </div>
         )}
+        {active && scene}
         {setup && (
           <>
             <aside>
-              <Auto />
+              {scene}
               <p>Learn the words for your next ride.</p>
             </aside>
             <div className="stack">
@@ -371,7 +412,7 @@ export default function Page() {
         {screen === "path" && (
           <>
             <aside className="stack">
-              {target === "bn" ? <City code="bn" /> : <Auto />}
+              {scene}
               <small>
                 Unit 1 · {route.city} · {route.label}
               </small>
@@ -502,7 +543,9 @@ export default function Page() {
                 {order(choices).map((i) => (
                   <button
                     key={i}
-                    onClick={() =>
+                    data-wrong={picked === i}
+                    onClick={() => {
+                      pick(i);
                       i === id
                         ? advance()
                         : feedback(
@@ -510,8 +553,8 @@ export default function Page() {
                               " = " +
                               phrases[i].roman +
                               " · Try again",
-                          )
-                    }
+                          );
+                    }}
                   >
                     {phrases[i].meaning}
                   </button>
@@ -539,10 +582,11 @@ export default function Page() {
                   {order(chunks.map((_, i) => i)).map((i) => (
                     <button
                       key={i}
+                      data-wrong={!!error && picked === i}
                       disabled={built.includes(i)}
                       onClick={() =>
                         i !== built.length
-                          ? wrong()
+                          ? (pick(i), wrong())
                           : i === chunks.length - 1
                             ? advance()
                             : (feedback(""), build([...built, i]))
@@ -568,7 +612,6 @@ export default function Page() {
         )}
         {screen === "ride" && (
           <>
-            {target === "bn" ? <City code="bn" /> : <Auto />}
             <small>
               {solo ? "On my own" : "Guided ride"} · {place}
             </small>
@@ -582,6 +625,7 @@ export default function Page() {
             {step >= 4 && (
               <article>
                 Practice fare <strong key={fare}>₹{fare}</strong>
+                {saving > 0 && <span className="saving">₹{saving} lower</span>}
               </article>
             )}
             {solo
@@ -592,7 +636,11 @@ export default function Page() {
                     ? [4, 6, 5]
                     : [5]
                 ).map((i) => (
-                  <button key={i} onClick={() => turn(i)}>
+                  <button
+                    key={i}
+                    data-wrong={picked === i}
+                    onClick={() => turn(i)}
+                  >
                     {phrases[i].roman} · {phrases[i].meaning}
                   </button>
                 ))}
@@ -617,7 +665,7 @@ export default function Page() {
               card(id)
             ) : (
               <>
-                {target === "bn" ? <City code="bn" /> : <Auto />}
+                {scene}
                 <article>
                   {place} · {left ? "Walked away" : "₹" + fare}
                   {solo && (

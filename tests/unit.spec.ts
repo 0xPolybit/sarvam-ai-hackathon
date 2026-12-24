@@ -38,7 +38,22 @@ for (const lang of ["bn", "hi"] as const)
           await page.locator(".primary").click();
           await click(items[(i + 1) % 5].meaning);
           await expect(page.getByRole("status")).toContainText("Try again");
+          await expect(page.locator('[data-wrong="true"]')).toHaveText(
+            items[(i + 1) % 5].meaning,
+          );
+          await expect(page.locator('[data-wrong="true"]')).toHaveCSS(
+            "background-color",
+            "rgb(255, 235, 226)",
+          );
+          await expect(page.locator(".road")).toHaveCSS(
+            "animation-play-state",
+            "paused",
+          );
           await click(p.meaning);
+          await expect(page.locator(".road")).toHaveCSS(
+            "animation-play-state",
+            "running",
+          );
           await expect(page.locator("main")).toBeVisible();
           for (const part of other
             ? i === 0
@@ -114,6 +129,16 @@ test("motion respects system preference", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await expect(page.locator(".rickshaw")).toHaveCSS("animation-name", "drive");
+  await expect(page.locator(".wheel").first()).toHaveCSS(
+    "animation-iteration-count",
+    "infinite",
+  );
+  await expect(page.locator(".journey button")).toHaveCount(0);
+  await page.locator(".journey").click();
+  await expect(page.locator(".wheel").first()).toHaveCSS(
+    "animation-play-state",
+    "running",
+  );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".rickshaw")).toHaveCSS("animation-name", "none");
   await page.getByText("Delhi").click();
@@ -121,4 +146,29 @@ test("motion respects system preference", async ({ page }) => {
   await page.locator(".primary").click();
   await expect(page.locator(".ticket")).toHaveCSS("animation-name", "none");
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+test("the driver's discount responds to the chosen phrase", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem("parley", "hi");
+    localStorage.setItem(
+      "parley-hi",
+      JSON.stringify({ done: 5, score: 0, punched: [] }),
+    );
+  });
+  for (const [choice, drop] of [
+    [4, 40],
+    [6, 20],
+  ]) {
+    await page.reload();
+    await page.locator(".primary").click();
+    for (const n of [0, 1, 2, 3, choice])
+      await page
+        .getByRole("button", { name: course[n].roman + " · " + course[n].hi })
+        .click();
+    await expect(page.locator(".speech")).toContainText("₹" + drop);
+    await expect(page.locator("article strong")).toHaveText("₹" + (250 - drop));
+  }
 });
