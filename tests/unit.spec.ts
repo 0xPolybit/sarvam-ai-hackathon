@@ -1,0 +1,124 @@
+import { test, expect } from "@playwright/test";
+import course from "../content/course.json" with { type: "json" };
+
+import delhi from "../content/delhi.json" with { type: "json" };
+import kolkata from "../content/kolkata.json" with { type: "json" };
+
+for (const lang of ["bn", "hi"] as const)
+  for (const other of [true, false])
+    test(
+      lang + (other ? " reciprocal" : " Kannada") + " full unit",
+      async ({ page }) => {
+        const hindi = lang === "bn";
+        const city = other ? (hindi ? "Delhi" : "Kolkata") : "Bengaluru";
+        const items = other
+          ? hindi
+            ? delhi
+            : kolkata
+          : course.map((p) => ({
+              native: p.kn,
+              roman: p.roman,
+              meaning: p[lang],
+              bridge: p.bridge[lang],
+            }));
+        await page.goto("/");
+        const click = (name: string) =>
+          page.getByRole("button", { name, exact: true }).click();
+        const submit = async (text: string) => {
+          await page.locator("input").fill(text);
+          await page.locator("input").press("Enter");
+        };
+        await page.getByText(lang === "bn" ? "Kolkata" : "Delhi").click();
+        await page.getByText(city).click();
+        await page.locator(".primary").click();
+        for (const [i, p] of items.slice(0, 5).entries()) {
+          await page.locator(".primary").click();
+          await expect(page.getByText(p.bridge)).toBeVisible();
+          await expect(page.locator("h1")).toHaveCount(1);
+          await page.locator(".primary").click();
+          await click(items[(i + 1) % 5].meaning);
+          await expect(page.getByRole("status")).toContainText("Try again");
+          await click(p.meaning);
+          await expect(page.locator("main")).toBeVisible();
+          for (const part of other
+            ? i === 0
+              ? hindi
+                ? ["Nama", "ste"]
+                : ["Nomo", "shkar"]
+              : p.roman.split(" ")
+            : [
+                ["Nama", "skara"],
+                ["MG", "Road", "-ge"],
+                ["Meter", "haaki"],
+                ["Esh", "tu?"],
+                ["Swalpa", "kammi", "maadi"],
+              ][i])
+            await click(part);
+          await submit(p.native);
+          await expect(page.locator("input")).toBeFocused();
+          if (i > 0)
+            await expect(
+              page.getByRole("heading", { name: items[i - 1].meaning }),
+            ).toBeVisible();
+          await submit(items[Math.max(0, i - 1)].roman);
+          if (i === 0) {
+            await submit("oops");
+            await expect(page.getByRole("status")).toContainText("Starts with");
+            await submit("oops");
+            await expect(page.getByRole("status")).toContainText(p.roman);
+          }
+          await submit(p.roman);
+          await click("I used this today");
+          await page.locator(".primary").click();
+        }
+        for (const p of items.slice(0, 6))
+          await page
+            .getByRole("button", { name: p.roman + " · " + p.meaning })
+            .click();
+        await expect(page.locator("article")).toContainText("₹210");
+        await page.locator(".primary").click();
+        await submit("hello");
+        await expect(page.getByRole("status")).not.toContainText(
+          items[0].roman,
+        );
+        for (const p of items.slice(0, 6))
+          await submit(
+            other
+              ? p.native
+                  .replace("साकेत", "रोहिणी")
+                  .replace("পার্ক স্ট্রিট", "গড়িয়াহাট")
+              : p.roman.replace("MG Road", "Brigade Road"),
+          );
+        await expect(page.locator("article")).toContainText("₹170");
+        await page.reload();
+        await expect(page.locator("small")).toContainText(city);
+        await page.getByText("My tickets").click();
+        await expect(page.getByText("Used in " + city)).toHaveCount(5);
+        await expect(page.getByText(items[1].native)).toBeVisible();
+        await page.locator("header button").click();
+        await expect(page.locator("article")).toContainText("4/5");
+        await expect(
+          page.evaluate(() => document.body.scrollWidth),
+        ).resolves.toBe(360);
+        await page.locator("header button").click();
+        await page
+          .getByText(
+            other ? (hindi ? "Kolkata" : "Delhi") : hindi ? "Delhi" : "Kolkata",
+          )
+          .click();
+        await page.getByText("Bengaluru · ಕನ್ನಡ").click();
+        await expect(page.locator(".primary")).toContainText("Start");
+      },
+    );
+test("motion respects system preference", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator(".rickshaw")).toHaveCSS("animation-name", "drive");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".rickshaw")).toHaveCSS("animation-name", "none");
+  await page.getByText("Delhi").click();
+  await page.getByText("Bengaluru").click();
+  await page.locator(".primary").click();
+  await expect(page.locator(".ticket")).toHaveCSS("animation-name", "none");
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});

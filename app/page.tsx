@@ -1,0 +1,666 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import course from "../content/course.json";
+import delhi from "../content/delhi.json";
+import kolkata from "../content/kolkata.json";
+import { respond, firstTries } from "../lib/ride";
+import City from "./City";
+import Auto from "./Auto";
+
+type Language = "bn" | "hi";
+const cities = {
+  kn: {
+    city: "Bengaluru",
+    label: "ಕನ್ನಡ",
+    code: "BLR",
+    place: "MG Road",
+    rematch: "Brigade Road",
+    script: "ಎಂ ಜಿ ರೋಡ್",
+    replacement: "ಬ್ರಿಗೇಡ್ ರೋಡ್",
+  },
+  hi: {
+    city: "Delhi",
+    label: "हिन्दी",
+    code: "DEL",
+    place: "Saket",
+    rematch: "Rohini",
+    script: "साकेत",
+    replacement: "रोहिणी",
+  },
+  bn: {
+    city: "Kolkata",
+    label: "বাংলা",
+    code: "CCU",
+    place: "Park Street",
+    rematch: "Gariahat",
+    script: "পার্ক স্ট্রিট",
+    replacement: "গড়িয়াহাট",
+  },
+};
+type Target = keyof typeof cities;
+const key = (home: Language, target: Target) =>
+  target === "kn" ? home : home + "-" + target;
+type Screen = "home" | "city" | "path" | "lesson" | "ride" | "reward" | "book";
+const titles = [
+  "Say hello",
+  "Name your stop",
+  "Ask for the meter",
+  "Ask the fare",
+  "Ask for less",
+  "Take the ride",
+  "Ride on your own",
+];
+const prompts = [
+  "The driver greets you.",
+  "Where are you going?",
+  "Ask to use the meter.",
+  "Ask what the ride costs.",
+  "The quote feels high.",
+];
+const empty = { done: 0, punched: [] as number[], score: 0 };
+const normalize = (s: string) =>
+  s
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[\s?.!,।-]/g, "");
+
+export default function Page() {
+  const [screen, show] = useState<Screen>("home");
+  const [lang, setLang] = useState<Language>("bn");
+  const [target, setTarget] = useState<Target>("kn");
+  const [progress, setProgress] = useState(empty);
+  const [id, select] = useState(0);
+  const [step, setStep] = useState(0);
+  const [error, feedback] = useState("");
+  const [answer, type] = useState("");
+  const [built, build] = useState<number[]>([]);
+  const [fare, quote] = useState(250);
+  const [missed, miss] = useState<number[]>([]);
+  const [left, leave] = useState(false);
+  const [variant, vary] = useState(0);
+  const [hint, setHint] = useState(0);
+  const review = step === 5 && id > 0 && screen === "lesson";
+  const expected = review ? id - 1 : id;
+  useEffect(() => {
+    if (!(document.activeElement instanceof HTMLInputElement))
+      window.scrollTo(0, 0);
+  }, [screen, step, id]);
+  const bn = lang === "bn";
+  const solo = id === 6;
+  const route = cities[target];
+  const place = solo ? route.rematch : route.place;
+  const lessons =
+    target === "hi"
+      ? delhi
+      : target === "bn"
+        ? kolkata
+        : course.map((a) => ({
+            native: a.kn,
+            roman: a.roman,
+            meaning: a[lang],
+            bridge: a.bridge[lang],
+          }));
+  const phrases = lessons.map((a) =>
+    solo && screen === "ride"
+      ? {
+          ...a,
+          roman: a.roman.replace(route.place, place),
+          native: a.native.replace(route.script, route.replacement),
+        }
+      : a,
+  );
+  const p = phrases[id];
+  const local = (b: string, h: string) => (bn ? b : h);
+  const next = local("এগিয়ে যান", "आगे बढ़ें");
+  const back = local("পাঠে ফিরুন", "पाठ पर लौटें");
+  function load(l: Language, t: Target) {
+    setTarget(t);
+    setLang(l);
+    setProgress(
+      JSON.parse(localStorage.getItem("parley-" + key(l, t)) || "null") ??
+        empty,
+    );
+  }
+  useEffect(() => {
+    const l = localStorage.getItem("parley");
+    if (l === "bn" || l === "hi" || l === "bn-hi" || l === "hi-bn") {
+      load(
+        l.startsWith("bn") ? "bn" : "hi",
+        l === "bn-hi" ? "hi" : l === "hi-bn" ? "bn" : "kn",
+      );
+      show("path");
+    }
+  }, []);
+  function save(data: typeof empty) {
+    setProgress(data);
+    localStorage.setItem("parley-" + key(lang, target), JSON.stringify(data));
+  }
+  function reset() {
+    setHint(0);
+    feedback("");
+    type("");
+    build([]);
+  }
+  function start(n: number) {
+    vary(Math.floor(Math.random() * 6));
+    select(n);
+    setStep(0);
+    reset();
+    miss([]);
+    leave(false);
+    quote(n === 6 ? 210 : 250);
+    show(n < 5 ? "lesson" : "ride");
+  }
+  function finish(walk = false) {
+    leave(walk);
+    save({
+      ...progress,
+      done: Math.max(progress.done, id + 1),
+      score: solo
+        ? Math.max(progress.score, firstTries(missed, walk, step))
+        : progress.score,
+    });
+    show("reward");
+  }
+  function advance() {
+    reset();
+    if (step === 6) finish();
+    else setStep(step + 1);
+  }
+  function wrong() {
+    const retry = local("আবার চেষ্টা করুন। ", "फिर कोशिश करें। ");
+    if (screen === "ride")
+      feedback(retry + (solo ? "" : phrases[Math.min(step, 5)].meaning));
+    else if (step === 3)
+      feedback(retry + "Next piece: " + chunks[built.length]);
+    else {
+      const word = phrases[expected].roman;
+      feedback(
+        retry + (hint ? word : "Starts with “" + word.slice(0, 2) + "…”"),
+      );
+      setHint(1);
+    }
+    if (!missed.includes(step)) miss([...missed, step]);
+  }
+  function turn(choice: number) {
+    const result = respond(step, choice, fare, solo ? 170 : 210);
+    if (result.step === step) return wrong();
+    reset();
+    quote(result.fare);
+    if (result.step === 6) finish(choice === -1);
+    else setStep(result.step);
+  }
+  function input(ride = false) {
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const found = phrases.findIndex(
+            (a) =>
+              normalize(a.roman) === normalize(answer) ||
+              normalize(a.native) === normalize(answer),
+          );
+          if (ride) turn(found < 0 ? 99 : found);
+          else if (found === expected) advance();
+          else wrong();
+        }}
+      >
+        <input
+          aria-label={route.label + " answer"}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          value={answer}
+          onChange={(e) => {
+            type(e.target.value);
+            feedback("");
+          }}
+          placeholder={"Latin letters or " + route.label}
+        />
+        <button className="primary" disabled={!answer.trim()}>
+          {local("মিলিয়ে নিন", "जाँचें")} →
+        </button>
+      </form>
+    );
+  }
+  function card(n: number) {
+    const item = phrases[n];
+    return (
+      <article key={n} className="ticket">
+        <small>
+          <span>{route.city}</span>{" "}
+          <span>
+            {route.code} / 0{n + 1}
+          </span>
+        </small>
+        <h2 lang={target}>{item.native}</h2>
+        <strong>{item.roman}</strong>
+        <p lang={lang}>{item.meaning}</p>
+        {progress.done > n &&
+          (screen === "book" || screen === "reward") &&
+          (progress.punched.includes(n) ? (
+            <b>Used in {route.city}</b>
+          ) : (
+            <button
+              onClick={() =>
+                save({ ...progress, punched: [...progress.punched, n] })
+              }
+            >
+              I used this today
+            </button>
+          ))}
+      </article>
+    );
+  }
+  const chunks =
+    id === 0 && target === "hi"
+      ? ["Nama", "ste"]
+      : id === 0 && target === "bn"
+        ? ["Nomo", "shkar"]
+        : id === 0
+          ? ["Nama", "skara"]
+          : id === 3 && target === "kn"
+            ? ["Esh", "tu?"]
+            : p.roman.split(/(?=-)| /);
+  const choices = [id, (id + 1) % 5, (id + 3) % 5];
+  function order(list: number[]) {
+    const offset =
+      screen === "lesson" && step === 3
+        ? 1 + (variant % (list.length - 1))
+        : (variant + id + step) % list.length;
+    return [...list.slice(offset), ...list.slice(0, offset)];
+  }
+  const setup = screen === "home" || screen === "city";
+  const active = screen === "lesson" || screen === "ride";
+  return (
+    <main className={screen}>
+      <header>
+        <strong>
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <path fill="#1b6e66" d="M2 15a14 13 0 1 1 14 13H3l4-3Q2 21 2 15" />
+            <path
+              d="M11 20V10a6 6 0 1 1 6 6h-1"
+              stroke="white"
+              fill="none"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          </svg>
+          parley
+        </strong>
+        {screen === "path" ? (
+          <button onClick={() => show("home")}>
+            {cities[lang].label} → {route.label} ⇄
+          </button>
+        ) : (
+          screen !== "home" && (
+            <button onClick={() => show(screen === "city" ? "home" : "path")}>
+              ← {screen === "city" ? "Back" : back}
+            </button>
+          )
+        )}
+      </header>
+      <section key={screen + id}>
+        {active && (
+          <div
+            role="progressbar"
+            aria-label="Practice progress"
+            aria-valuemin={0}
+            aria-valuemax={screen === "lesson" ? 7 : 6}
+            aria-valuenow={step + 1}
+            className="track"
+          >
+            <span
+              style={{
+                transform:
+                  "scaleX(" + (step + 1) / (screen === "lesson" ? 7 : 6) + ")",
+              }}
+            />
+          </div>
+        )}
+        {setup && (
+          <>
+            <aside>
+              <Auto />
+              <p>Learn the words for your next ride.</p>
+            </aside>
+            <div className="stack">
+              <small>
+                {screen === "home" ? "Your language" : "Your destination"} ·{" "}
+                {screen === "home" ? 1 : 2} of 2
+              </small>
+              <h1>
+                {screen === "home"
+                  ? "What do you speak?"
+                  : local("কোথায় যেতে চান?", "कहाँ जाना चाहते हैं?")}
+              </h1>
+              <p>
+                {screen === "home"
+                  ? "We’ll use it to teach you a new language."
+                  : "Choose where you want to practise."}
+              </p>
+              {(screen === "home"
+                ? (["bn", "hi"] as const)
+                : (["kn", bn ? "hi" : "bn"] as const)
+              ).map((t) => (
+                <button
+                  className="choice"
+                  key={t}
+                  onClick={() => {
+                    if (screen === "home" && t !== "kn") {
+                      setLang(t);
+                      show("city");
+                      return;
+                    }
+                    load(lang, t);
+                    localStorage.setItem("parley", key(lang, t));
+                    show("path");
+                  }}
+                >
+                  <City code={t} />
+                  <span>
+                    {cities[t].city} · {cities[t].label}
+                  </span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {screen === "path" && (
+          <>
+            <aside className="stack">
+              {target === "bn" ? <City code="bn" /> : <Auto />}
+              <small>
+                Unit 1 · {route.city} · {route.label}
+              </small>
+              <h1>Your first {target === "bn" ? "taxi" : "auto"} ride</h1>
+              <p>
+                {target === "hi"
+                  ? "হিন্দিতে কথা বলে সাকেত পৌঁছান।"
+                  : target === "bn"
+                    ? "बंगाली में बात करके पार्क स्ट्रीट पहुँचें।"
+                    : local(
+                        "কন্নড়ে কথা বলে এম জি রোডে পৌঁছান।",
+                        "कन्नड़ में बात करके एम जी रोड पहुँचें।",
+                      )}
+              </p>
+              {progress.done === 7 && (
+                <article>On my own · Best {progress.score}/5</article>
+              )}
+              <button
+                className="primary"
+                onClick={() => start(Math.min(progress.done, 6))}
+              >
+                {progress.done === 7
+                  ? "Replay"
+                  : progress.done
+                    ? "Continue"
+                    : "Start"}{" "}
+                · {titles[Math.min(progress.done, 6)]} →
+              </button>
+              <button className="link" onClick={() => show("book")}>
+                My tickets · {Math.min(progress.done, 5)}/5
+              </button>
+            </aside>
+            <div className="stack stops">
+              <h2>
+                Your route <span>{progress.done} of 7 complete</span>
+              </h2>
+              {titles.map((t, i) => (
+                <button
+                  className="row"
+                  aria-current={i === progress.done ? "step" : undefined}
+                  key={t}
+                  disabled={i > progress.done}
+                  onClick={() => start(i)}
+                >
+                  <b>
+                    {i < progress.done ? (
+                      <svg
+                        width="16"
+                        height="12"
+                        viewBox="0 0 16 12"
+                        aria-label="Completed"
+                      >
+                        <path
+                          d="m1 6 5 5 9-10"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          fill="none"
+                        />
+                      </svg>
+                    ) : (
+                      i + 1
+                    )}
+                  </b>
+                  <span>
+                    {t}
+                    {i < Math.min(progress.done, 5) && (
+                      <em>{lessons[i].roman}</em>
+                    )}
+                  </span>
+                  {i > progress.done ? (
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 20 20"
+                      stroke="currentColor"
+                      fill="none"
+                      strokeWidth="1.6"
+                      aria-label="Locked"
+                    >
+                      <rect x="4" y="9" width="12" height="9" rx="3" />
+                      <path d="M6 9V6a4 4 0 0 1 8 0v3" />
+                    </svg>
+                  ) : (
+                    <span aria-hidden="true">→</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {screen === "lesson" && (
+          <>
+            <small>
+              {titles[id]} · {step + 1} of 7{" "}
+              {step >= 3 && (
+                <span className="success" key={step}>
+                  {step === 6 ? "Recalled" : "Correct"}
+                </span>
+              )}
+            </small>
+            <h1 key={"prompt-" + step} aria-live="polite">
+              {
+                [
+                  "Meet the phrase",
+                  "Make the connection",
+                  "What does it mean?",
+                  "Put it together",
+                  "Type the phrase",
+                  review ? "Remember the last stop?" : "From memory",
+                  id === 4 ? "Ask for a lower fare." : prompts[id],
+                ][step]
+              }
+            </h1>
+            {step <= 1 && card(id)}
+            {step === 1 && (
+              <p className="bridge" lang={lang}>
+                {p.bridge}
+              </p>
+            )}
+            {step < 2 && (
+              <button className="primary" onClick={advance}>
+                {next} →
+              </button>
+            )}
+            {step === 2 && (
+              <>
+                <h2>{p.roman}</h2>
+                {order(choices).map((i) => (
+                  <button
+                    key={i}
+                    onClick={() =>
+                      i === id
+                        ? advance()
+                        : feedback(
+                            phrases[i].meaning +
+                              " = " +
+                              phrases[i].roman +
+                              " · Try again",
+                          )
+                    }
+                  >
+                    {phrases[i].meaning}
+                  </button>
+                ))}
+              </>
+            )}
+            {step === 3 && (
+              <>
+                <p>{p.meaning}</p>
+                <article className="assembly" aria-live="polite">
+                  {built.map((i) => (
+                    <span key={i}>
+                      {i &&
+                      id !== 0 &&
+                      !chunks[i].startsWith("-") &&
+                      !(id === 3 && target === "kn")
+                        ? " "
+                        : ""}
+                      {chunks[i]}
+                    </span>
+                  ))}
+                  {built.length === 0 && "Tap the pieces in order"}
+                </article>
+                <div className="chunks">
+                  {order(chunks.map((_, i) => i)).map((i) => (
+                    <button
+                      key={i}
+                      disabled={built.includes(i)}
+                      onClick={() =>
+                        i !== built.length
+                          ? wrong()
+                          : i === chunks.length - 1
+                            ? advance()
+                            : (feedback(""), build([...built, i]))
+                      }
+                    >
+                      {chunks[i]}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {step === 4 && card(id)}
+            {step === 5 && <h2>{phrases[expected].meaning}</h2>}
+            {step === 6 && id === 1 && <h2>{route.place}</h2>}
+            {step >= 4 && input()}
+            {step === 6 && id === 4 && (
+              <p>
+                To agree, say <b>{phrases[5].roman}</b> ({phrases[5].meaning}).
+                To object, say <b>{phrases[6].roman}</b> ({phrases[6].meaning}).
+              </p>
+            )}
+          </>
+        )}
+        {screen === "ride" && (
+          <>
+            {target === "bn" ? <City code="bn" /> : <Auto />}
+            <small>
+              {solo ? "On my own" : "Guided ride"} · {place}
+            </small>
+            <h1>
+              {step < 4
+                ? prompts[step]
+                : step === 4
+                  ? "How does that sound?"
+                  : "Deal?"}
+            </h1>
+            {step >= 4 && (
+              <article>
+                Practice fare <strong key={fare}>₹{fare}</strong>
+              </article>
+            )}
+            {solo
+              ? input(true)
+              : (step < 4
+                  ? order([step, (step + 2) % 5, (step + 1) % 5])
+                  : step === 4
+                    ? [4, 6, 5]
+                    : [5]
+                ).map((i) => (
+                  <button key={i} onClick={() => turn(i)}>
+                    {phrases[i].roman} · {phrases[i].meaning}
+                  </button>
+                ))}
+            {step >= 4 && (
+              <button className="link" onClick={() => turn(-1)}>
+                No thanks · Walk away
+              </button>
+            )}
+          </>
+        )}
+        {screen === "reward" && (
+          <>
+            <small>{titles[id]}</small>
+            <h1>
+              {id < 5
+                ? "Ticket earned!"
+                : solo
+                  ? "On my own!"
+                  : "Ride complete!"}
+            </h1>
+            {id < 5 ? (
+              card(id)
+            ) : (
+              <>
+                {target === "bn" ? <City code="bn" /> : <Auto />}
+                <article>
+                  {place} · {left ? "Walked away" : "₹" + fare}
+                  {solo && (
+                    <p>{firstTries(missed, left, step)}/5 first tries</p>
+                  )}
+                </article>
+              </>
+            )}
+            <button
+              className="primary"
+              onClick={() => (id === 6 ? show("path") : start(id + 1))}
+            >
+              {id === 6 ? back : next + " · " + titles[id + 1]}
+            </button>
+          </>
+        )}
+        {screen === "book" && (
+          <>
+            <h1>My tickets</h1>
+            {progress.done === 0 && (
+              <p>Finish your first lesson to earn a ticket.</p>
+            )}
+            {lessons
+              .slice(0, Math.min(5, progress.done))
+              .map((_, i) => card(i))}
+          </>
+        )}
+        {active && <p role="status">{error}</p>}
+      </section>
+      <footer>
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth="2"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M3 3l18 18M9 5a3 3 0 0 1 6 0v6M9 9v2a3 3 0 0 0 4 3M5 10v1a7 7 0 0 0 12 5m2-4v-2m-7 8v4m-4 0h8" />
+        </svg>
+        Silent practice
+      </footer>
+    </main>
+  );
+}
