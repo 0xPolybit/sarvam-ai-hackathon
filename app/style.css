@@ -103,11 +103,9 @@ header strong {
   background: #ffe5dc;
   --blocks: #edbfac;
 }
-[data-reaction="retry"] .vehicle {
-  transform: translateX(-16px);
-}
-[data-reaction="good"] .vehicle {
-  transform: translateX(12px);
+[data-reaction="retry"] .tail {
+  fill: #ff3017;
+  stroke: #ffbea4;
 }
 .beep {
   opacity: 0;
@@ -557,19 +555,32 @@ article h2 {
   .reward .ticket {
     animation: stamp 0.3s var(--ease-out);
   }
-  .rickshaw {
-    animation: drive 3s ease-in-out infinite;
+  .chassis,
+  .cab {
+    transform-origin: 180px 134px;
+  }
+  .chassis {
+    transition: transform 0.25s var(--ease-out);
+  }
+  [data-reaction="retry"] .chassis {
+    transform: rotate(0.75deg) translateY(1px);
   }
   .cab {
-    animation: bounce 0.65s ease-in-out infinite;
+    animation: ride 2.4s ease-in-out infinite;
+  }
+  .scene[data-city="bn"] .cab {
+    animation-duration: 3.2s;
   }
   .wheel {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: roll 1.25s linear infinite;
+    transform-origin: 0 0;
+    animation-name: roll;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
   }
   .road {
-    animation: passing 0.8s linear infinite;
+    animation-name: passing;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
   }
   .trees {
     animation: travel 8s linear infinite;
@@ -590,9 +601,7 @@ article h2 {
   [data-reaction="good"] .driver {
     animation: nod 0.3s var(--ease-out);
   }
-  .vehicle {
-    transition: transform 0.25s var(--ease-out);
-  }
+
   .speech,
   .saving {
     animation: stamp 0.25s var(--ease-out);
@@ -604,9 +613,7 @@ article h2 {
   .journey {
     transition: background-color 0.2s;
   }
-  :is([data-reaction="retry"])
-    .scene
-    :is(.road, .wheel, .trees, .cab, .skyline, .rickshaw) {
+  [data-reaction="retry"] .scene :is(.road, .wheel, .trees, .cab, .skyline) {
     animation-play-state: paused;
   }
   .choice,
@@ -620,9 +627,23 @@ article h2 {
   .row:nth-child(n + 5) {
     animation-delay: 100ms;
   }
-  @keyframes drive {
-    50% {
-      transform: translateX(6px);
+  @keyframes ride {
+    0%,
+    46%,
+    100% {
+      transform: translateY(0);
+    }
+    16% {
+      transform: translateY(-0.85px) rotate(-0.35deg);
+    }
+    27% {
+      transform: translateY(0.35px) rotate(0.18deg);
+    }
+    68% {
+      transform: translateY(-0.6px) rotate(0.24deg);
+    }
+    84% {
+      transform: translateY(0.3px) rotate(-0.12deg);
     }
   }
   @keyframes roll {
@@ -638,11 +659,6 @@ article h2 {
   @keyframes passing {
     to {
       transform: translateX(-72px);
-    }
-  }
-  @keyframes bounce {
-    50% {
-      transform: translateY(-1.6px);
     }
   }
   @keyframes nod {

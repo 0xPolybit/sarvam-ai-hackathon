@@ -128,7 +128,7 @@ for (const lang of ["bn", "hi"] as const)
 test("motion respects system preference", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  await expect(page.locator(".rickshaw")).toHaveCSS("animation-name", "drive");
+  await expect(page.locator(".cab")).toHaveCSS("animation-name", "ride");
   await expect(page.locator(".wheel").first()).toHaveCSS(
     "animation-iteration-count",
     "infinite",
@@ -140,7 +140,7 @@ test("motion respects system preference", async ({ page }) => {
     "running",
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator(".rickshaw")).toHaveCSS("animation-name", "none");
+  await expect(page.locator(".cab")).toHaveCSS("animation-name", "none");
   await page.getByText("Delhi").click();
   await page.getByText("Bengaluru").click();
   await page.locator(".primary").click();
@@ -170,5 +170,50 @@ test("the driver's discount responds to the chosen phrase", async ({
         .click();
     await expect(page.locator(".speech")).toContainText("₹" + drop);
     await expect(page.locator("article strong")).toHaveText("₹" + (250 - drop));
+  }
+});
+test("tyres roll with the road and stay grounded through a suspension cycle", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  for (const route of ["hi", "hi-bn"]) {
+    await page.evaluate(
+      (value) => localStorage.setItem("parley", value),
+      route,
+    );
+    await page.reload();
+    await page.locator(".stops").waitFor();
+    const samples = await page.locator(".scene").evaluate((svg) => {
+      const road = svg.querySelector(".road")!;
+      const speed =
+        road
+          .getAttribute("stroke-dasharray")!
+          .split(" ")
+          .map(Number)
+          .reduce((a, b) => a + b, 0) /
+        parseFloat(getComputedStyle(road).animationDuration);
+      const cab = svg.querySelector(".cab")!.getAnimations()[0];
+      return Array.from(svg.querySelectorAll(".wheel"), (wheel) => {
+        const tyre = wheel.parentElement!.querySelector("circle")!;
+        const bottom = () =>
+          tyre.getBoundingClientRect().bottom - svg.getBoundingClientRect().top;
+        cab.pause();
+        cab.currentTime = 0;
+        const initial = bottom();
+        cab.currentTime = Number(cab.effect!.getTiming().duration) * 0.16;
+        return {
+          initial,
+          after: bottom(),
+          travel: speed * parseFloat(getComputedStyle(wheel).animationDuration),
+          circumference: 2 * Math.PI * tyre.r.baseVal.value,
+        };
+      });
+    });
+    expect(samples).toHaveLength(2);
+    for (const sample of samples) {
+      expect(sample.travel).toBeCloseTo(sample.circumference, 2);
+      expect(sample.after).toBeCloseTo(sample.initial);
+    }
   }
 });
