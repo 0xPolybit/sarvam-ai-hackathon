@@ -75,6 +75,7 @@ const empty = {
   punched: [] as number[],
   score: 0,
   pending: [] as number[],
+  explored: [] as string[],
 };
 
 export default function Page() {
@@ -330,6 +331,10 @@ export default function Page() {
         : (variant + id + step) % list.length;
     return [...list.slice(offset), ...list.slice(0, offset)];
   }
+  const extraStops = cityPhrases[target];
+  const nextExtraStop = extraStops.find(
+    ({ category }) => !progress.explored.includes(category),
+  )?.category;
   const setup =
     screen === "home" || screen === "interface" || screen === "city";
   const active = screen === "lesson" || screen === "ride";
@@ -592,7 +597,7 @@ export default function Page() {
                   disabled={i > progress.done}
                   onClick={() => start(i)}
                 >
-                  <b>
+                  <b className="stop-marker">
                     {i < progress.done ? (
                       <svg
                         width="16"
@@ -847,42 +852,72 @@ export default function Page() {
             </small>
             <h1>{t("Beyond the ride")}</h1>
             <p>{t("Read a phrase, guess its meaning, then open it.")}</p>
-            <div className="culture-list">
-              {cityPhrases[target].map(
-                ({
-                  category,
-                  phrase,
-                  roman,
-                  note,
-                  source,
-                  reply,
-                  replyRoman,
-                }) => (
-                  <details key={phrase}>
-                    <summary>
-                      <small>{t(category)}</small>
-                      <strong lang={target}>{phrase}</strong>
-                      <span>{roman}</span>
-                    </summary>
-                    <div className="culture-note">
-                      {reply && (
-                        <p>
-                          <strong lang={target}>{reply}</strong>
-                          <br />
-                          {replyRoman}
-                        </p>
-                      )}
-                      <p>{note[appLanguage]}</p>
-                      {source && (
-                        <a href={source} target="_blank" rel="noreferrer">
-                          {t("Source")} ↗
-                        </a>
-                      )}
-                    </div>
-                  </details>
-                ),
+            <p className="culture-progress" role="status">
+              {t("{count} of {total} explored", {
+                count: extraStops.filter(({ category }) =>
+                  progress.explored.includes(category),
+                ).length,
+                total: extraStops.length,
+              })}
+            </p>
+            <ol className="culture-list">
+              {extraStops.map(
+                (
+                  { category, phrase, roman, note, source, reply, replyRoman },
+                  index,
+                ) => {
+                  const explored = progress.explored.includes(category);
+                  return (
+                    <li key={category} data-explored={explored}>
+                      <details
+                        onToggle={(event) => {
+                          if (event.currentTarget.open && !explored) {
+                            save({
+                              ...progress,
+                              explored: [...progress.explored, category],
+                            });
+                          }
+                        }}
+                      >
+                        <summary
+                          aria-current={
+                            category === nextExtraStop ? "step" : undefined
+                          }
+                        >
+                          <span
+                            className="stop-marker"
+                            aria-hidden={explored ? undefined : true}
+                            aria-label={explored ? t("Explored") : undefined}
+                          >
+                            {explored ? "✓" : index + 1}
+                          </span>
+                          <span className="culture-title">
+                            <small>{t(category)}</small>
+                            <strong lang={target}>{phrase}</strong>
+                            <span>{roman}</span>
+                          </span>
+                        </summary>
+                        <div className="culture-note">
+                          {reply && (
+                            <p>
+                              <strong lang={target}>{reply}</strong>
+                              <br />
+                              {replyRoman}
+                            </p>
+                          )}
+                          <p>{note[appLanguage]}</p>
+                          {source && (
+                            <a href={source} target="_blank" rel="noreferrer">
+                              {t("Source")} ↗
+                            </a>
+                          )}
+                        </div>
+                      </details>
+                    </li>
+                  );
+                },
               )}
-            </div>
+            </ol>
           </>
         )}
         {screen === "book" && (

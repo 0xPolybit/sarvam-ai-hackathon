@@ -3,6 +3,11 @@ export type AppLanguage = "en" | "hi" | "bn";
 export const appLanguageNames = { en: "English", hi: "हिन्दी", bn: "বাংলা" };
 
 const messages = {
+  "{count} of {total} explored": [
+    "{total} में से {count} देखे",
+    "{total}টির মধ্যে {count}টি দেখা হয়েছে",
+  ],
+  Explored: ["देख लिया", "দেখা হয়েছে"],
   "Beyond the ride": ["सफ़र के बाद भी", "যাত্রার বাইরেও"],
   "Read a phrase, guess its meaning, then open it.": [
     "वाक्यांश पढ़ें, उसका मतलब सोचें, फिर उसे खोलें।",

@@ -388,12 +388,21 @@ for (const [route, locale, label, firstPhrase, explanation] of [
     const cards = page.locator(".culture-list details");
     await expect(cards).toHaveCount(7);
     const first = cards.first();
+    await expect(first.locator("summary")).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
     await expect(first.locator("summary strong")).toHaveText(firstPhrase);
     await expect(first.locator(".culture-note")).toBeHidden();
     await first.locator("summary").focus();
     await page.keyboard.press("Enter");
     await expect(first.locator(".culture-note")).toContainText(explanation);
     await expect(first.locator(".culture-note")).toBeVisible();
+    await expect(first.locator("..")).toHaveAttribute("data-explored", "true");
+    await expect(cards.nth(1).locator("summary")).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
     await expect(first.locator("a")).toHaveAttribute("href", /^https:\/\//);
     const joke = cards.last();
     await expect(joke.locator(".culture-note strong")).toBeHidden();
@@ -401,11 +410,27 @@ for (const [route, locale, label, firstPhrase, explanation] of [
     await expect(joke.locator(".culture-note strong")).toBeVisible();
     await page.locator("header button").click();
     await expect(page.locator(".stops [aria-current=step]")).toBeVisible();
-    expect(
-      await page.evaluate(
-        (route) => localStorage.getItem("parley-" + route),
-        route,
-      ),
-    ).toBeNull();
+    await page.reload();
+    await page.getByRole("button", { name: new RegExp(label) }).click();
+    await expect(
+      page.locator(".culture-list [data-explored=true]"),
+    ).toHaveCount(2);
+    const saved = await page.evaluate(
+      (route) => JSON.parse(localStorage.getItem("parley-" + route)!),
+      route,
+    );
+    expect(saved.done).toBe(0);
+    expect(saved.explored).toEqual(["Local expression", "Practice joke"]);
+
+    const other = route === "hi" ? "bn" : "hi";
+    await page.evaluate(
+      (other) => localStorage.setItem("parley", other),
+      other,
+    );
+    await page.reload();
+    await page.locator(".path aside .link").first().click();
+    await expect(
+      page.locator(".culture-list [data-explored=true]"),
+    ).toHaveCount(0);
   });
 }
