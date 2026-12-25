@@ -353,44 +353,83 @@ header button {
   color: var(--muted);
   letter-spacing: 0;
 }
-.row {
-  justify-content: start;
-  gap: 16px;
+
+.stops .row,
+.culture-list li {
   position: relative;
-  min-height: 66px;
-  padding: 10px 14px;
+  --shoulder: 72px;
+  isolation: isolate;
 }
-.stop-marker {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #ecece6;
-  text-align: center;
-  font-weight: 650;
-  z-index: 1;
-  font-size: 14px;
+.stops .row:nth-of-type(even),
+.culture-list li:nth-child(even) {
+  --shoulder: 52px;
 }
-.row:not(:last-child):after {
+.stops .row::before,
+.culture-list li::before {
   content: "";
   position: absolute;
-  background: #e2e2da;
-  top: 50%;
-  left: 30px;
-  height: 100%;
-  width: 2px;
+  inset: 0 auto 0 0;
+  width: 76px;
+  background: url("./bend.svg") center / 100% 100% no-repeat;
+  pointer-events: none;
+  z-index: 1;
 }
-.row:enabled:not([aria-current]):after {
-  background: #70af97;
+.stops .row:nth-of-type(even)::before,
+.culture-list li:nth-child(even)::before {
+  transform: scaleX(-1);
 }
-.row[aria-current] {
+.stops .row {
+  justify-content: start;
+  gap: 14px;
+  min-height: 84px;
+  padding: 10px 14px 10px var(--shoulder);
+}
+.stop-marker {
+  --cap: #c4cac6;
+  width: 42px;
+  height: 51px;
+  flex: none;
+  border-radius: 22px 22px 5px 5px;
+  display: grid;
+  place-items: center;
+  padding-top: 13px;
+  background: linear-gradient(var(--cap) 15px, #fffefa 15px);
+  color: #303431;
+  box-shadow:
+    inset -4px 0 #25332612,
+    inset 0 -4px #36433d,
+    0 0 0 1px #39433938,
+    0 4px 0 #25332612;
+  font-size: 18px;
+  font-weight: 800;
+}
+.row[aria-current],
+.culture-list summary[aria-current="step"] {
   background: var(--paper);
+  color: var(--green);
 }
-.row:enabled b {
-  background: var(--green);
-  color: white;
+[aria-current="step"] .stop-marker {
+  --cap: #ffbf23;
+}
+.row:enabled:not([aria-current]) .stop-marker,
+.culture-list li[data-explored="true"] .stop-marker {
+  --cap: var(--green);
+  color: var(--green);
+}
+.row > svg {
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stop-marker {
+    transition: transform 180ms var(--ease-out);
+  }
+  .row:enabled:is(:hover, :focus-visible) .stop-marker,
+  summary:is(:hover, :focus-visible) .stop-marker {
+    transform: translateY(-4px);
+  }
+  .stops .row:enabled:active {
+    transform: none;
+  }
 }
 .row em {
   display: block;
@@ -764,8 +803,8 @@ article h2 {
     padding: 8px 12px;
     font-size: 16px;
   }
-  .row {
-    min-height: 58px;
+  .stops .row {
+    min-height: 78px;
   }
   .stops {
     margin-top: 10px;
@@ -786,7 +825,7 @@ article h2 {
   .path .scene {
     max-height: 100px;
   }
-  .stack,
+  .stack:not(.stops),
   section {
     gap: 12px;
   }
@@ -824,29 +863,12 @@ article h2 {
   padding: 0;
 }
 
-.culture-list li {
-  position: relative;
-  padding-bottom: 8px;
-}
-
-.culture-list li:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  inset: 29px auto -29px 16px;
-  width: 2px;
-  background: #e2e2da;
-}
-
-.culture-list li[data-explored="true"]::before {
-  background: #70af97;
-}
-
 .culture-list summary {
   position: relative;
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 12px 32px 12px 0;
+  padding: 16px 32px 16px var(--shoulder);
   border-radius: 12px;
   cursor: pointer;
   list-style: none;
@@ -857,20 +879,8 @@ article h2 {
   outline-offset: 2px;
 }
 
-.culture-list summary[aria-current="step"],
 .culture-list details[open] summary {
   background: var(--paper);
-}
-
-.culture-list li[data-explored="true"] .stop-marker {
-  background: var(--green);
-  color: #fff;
-}
-
-.culture-list summary[aria-current="step"] .stop-marker {
-  color: var(--green);
-  background: #fff;
-  box-shadow: inset 0 0 0 2px var(--green);
 }
 
 .culture-list summary::-webkit-details-marker {
@@ -906,7 +916,7 @@ article h2 {
 .culture-note {
   display: grid;
   gap: 8px;
-  margin-left: 46px;
+  margin-left: calc(var(--shoulder) + 54px);
   padding: 12px 0 16px;
 }
 
