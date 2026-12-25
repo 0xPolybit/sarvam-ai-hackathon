@@ -29,6 +29,7 @@ for (const lang of ["bn", "hi"] as const)
           await page.locator("input").press("Enter");
         };
         await page.getByText(lang === "bn" ? "Kolkata" : "Delhi").click();
+        await page.getByRole("button", { name: "English" }).click();
         await page.getByText(city).click();
         await page.locator(".primary").click();
         for (const [i, p] of items.slice(0, 5).entries()) {
@@ -121,6 +122,7 @@ for (const lang of ["bn", "hi"] as const)
             other ? (hindi ? "Kolkata" : "Delhi") : hindi ? "Delhi" : "Kolkata",
           )
           .click();
+        await page.getByRole("button", { name: "English" }).click();
         await page.getByText("Bengaluru · ಕನ್ನಡ").click();
         await expect(page.locator(".primary")).toContainText("Start");
       },
@@ -142,6 +144,7 @@ test("motion respects system preference", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".cab")).toHaveCSS("animation-name", "none");
   await page.getByText("Delhi").click();
+  await page.getByRole("button", { name: "English" }).click();
   await page.getByText("Bengaluru").click();
   await page.locator(".primary").click();
   await expect(page.locator(".ticket")).toHaveCSS("animation-name", "none");
@@ -254,4 +257,48 @@ test("reviews an older missed phrase and accepts its alternate spelling", async 
       () => JSON.parse(localStorage.getItem("parley-hi")!).pending,
     ),
   ).toEqual([2]);
+});
+test("interface language is separate from course explanations and the saved route", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByText("Kolkata").click();
+  await expect(
+    page.getByRole("heading", { name: "Which language should the app use?" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "हिन्दी", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "कहाँ जाना चाहते हैं?" }),
+  ).toBeVisible();
+  await page.getByText("Bengaluru").click();
+  await page.getByRole("button", { name: /शुरू करें/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "वाक्यांश से परिचय" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /आगे बढ़ें/ }).click();
+  await expect(page.getByText(course[0].bridge.bn)).toHaveAttribute(
+    "lang",
+    "bn",
+  );
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  await page.getByRole("button", { name: /ऐप की भाषा बदलें/ }).click();
+  await page.getByRole("button", { name: "বাংলা", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "অটোতে আপনার প্রথম যাত্রা" }),
+  ).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+  await expect(page.getByRole("button", { name: /শুরু করুন/ })).toBeVisible();
+});
+
+test("Hindi home shows Hindi once and offers English", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("Delhi").click();
+  await expect(page.locator("section button")).toHaveCount(2);
+  await expect(
+    page.getByRole("button", { name: "हिन्दी", exact: true }),
+  ).toHaveCount(1);
+  await expect(
+    page.getByRole("button", { name: "English", exact: true }),
+  ).toBeVisible();
 });

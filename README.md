@@ -23,9 +23,11 @@ Parley is a mobile-first web app for practising everyday conversations in Indian
 | Bengali | Kannada in Bengaluru or Hindi in Delhi |
 | Hindi | Kannada in Bengaluru or Bengali in Kolkata |
 
-1. Pick your home language and destination. The same Kannada phrase gets a different explanation for a Hindi speaker and a Bengali speaker.
+1. Pick your home language, your app language, and your destination. The same Kannada phrase gets a different explanation for a Hindi speaker and a Bengali speaker.
 2. Match meanings, assemble phrases, and type them in the target script or Latin letters. Missed phrases return in later lessons.
 3. Take a guided ride, then try a rematch to a different destination without hints. Your answers change the driver's response and the fictional fare.
+
+Buttons and instructions can use Hindi, your home language, or English. Phrase explanations stay in your home language. You can change the app language from the route screen.
 
 Earn phrase tickets as you go. Progress and tickets are saved in your browser separately for each route. The browser prototype is playable in silent mode without a microphone, account, or API key.
 

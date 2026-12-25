@@ -6,6 +6,7 @@ import delhi from "../content/delhi.json";
 import kolkata from "../content/kolkata.json";
 import { respond, firstTries } from "../lib/ride";
 import { matchesAnswer, recordReview, reviewPhrase } from "../lib/learning";
+import { appLanguageNames, translate, type AppLanguage } from "../content/ui";
 import City from "./City";
 import Auto from "./Auto";
 
@@ -42,8 +43,16 @@ const cities = {
 type Target = keyof typeof cities;
 const key = (home: Language, target: Target) =>
   target === "kn" ? home : home + "-" + target;
-type Screen = "home" | "city" | "path" | "lesson" | "ride" | "reward" | "book";
-const titles = [
+type Screen =
+  | "home"
+  | "interface"
+  | "city"
+  | "path"
+  | "lesson"
+  | "ride"
+  | "reward"
+  | "book";
+const lessonTitles = [
   "Say hello",
   "Name your stop",
   "Ask for the meter",
@@ -51,14 +60,14 @@ const titles = [
   "Ask for less",
   "Take the ride",
   "Ride on your own",
-];
-const prompts = [
+] as const;
+const ridePrompts = [
   "The driver greets you.",
   "Where are you going?",
   "Ask to use the meter.",
   "Ask what the ride costs.",
   "The quote feels high.",
-];
+] as const;
 const empty = {
   done: 0,
   punched: [] as number[],
@@ -69,6 +78,8 @@ const empty = {
 export default function Page() {
   const [screen, show] = useState<Screen>("home");
   const [lang, setLang] = useState<Language>("bn");
+  const [appLanguage, setAppLanguage] = useState<AppLanguage>("en");
+  const [editingLanguage, setEditingLanguage] = useState(false);
   const [target, setTarget] = useState<Target>("kn");
   const [progress, setProgress] = useState(empty);
   const [id, select] = useState(0);
@@ -115,9 +126,18 @@ export default function Page() {
       : a,
   );
   const p = phrases[id];
-  const local = (b: string, h: string) => (bn ? b : h);
-  const next = local("এগিয়ে যান", "आगे बढ़ें");
-  const back = local("পাঠে ফিরুন", "पाठ पर लौटें");
+  const t = (
+    message: Parameters<typeof translate>[1],
+    values?: Parameters<typeof translate>[2],
+  ) => translate(appLanguage, message, values);
+  const titles = lessonTitles.map((title) => t(title));
+  const prompts = ridePrompts.map((prompt) => t(prompt));
+  const next = t("Continue");
+  const back = t("Back to lessons");
+  const appOptions: AppLanguage[] = bn ? ["hi", "bn", "en"] : ["hi", "en"];
+  useEffect(() => {
+    document.documentElement.lang = appLanguage;
+  }, [appLanguage]);
   function load(l: Language, t: Target) {
     setTarget(t);
     setLang(l);
@@ -127,6 +147,9 @@ export default function Page() {
     });
   }
   useEffect(() => {
+    const preference = localStorage.getItem("parley-app-language");
+    if (preference === "en" || preference === "bn" || preference === "hi")
+      setAppLanguage(preference);
     const l = localStorage.getItem("parley");
     if (l === "bn" || l === "hi" || l === "bn-hi" || l === "hi-bn") {
       load(
@@ -195,15 +218,16 @@ export default function Page() {
     }
   }
   function wrong() {
-    const retry = local("আবার চেষ্টা করুন। ", "फिर कोशिश करें। ");
+    const retry = t("Try again") + ". ";
     if (screen === "ride")
       feedback(retry + (solo ? "" : phrases[Math.min(step, 5)].meaning));
     else if (step === 3)
-      feedback(retry + "Next piece: " + chunks[built.length]);
+      feedback(retry + t("Next piece") + ": " + chunks[built.length]);
     else {
       const word = phrases[expected].roman;
       feedback(
-        retry + (hint ? word : "Starts with “" + word.slice(0, 2) + "…”"),
+        retry +
+          (hint ? word : t("Starts with") + " “" + word.slice(0, 2) + "…”"),
       );
       setHint(1);
     }
@@ -236,7 +260,7 @@ export default function Page() {
       >
         <input
           aria-invalid={!!error}
-          aria-label={route.label + " answer"}
+          aria-label={t("Answer") + " · " + route.label}
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
@@ -245,10 +269,10 @@ export default function Page() {
             type(e.target.value);
             feedback("");
           }}
-          placeholder={"Latin letters or " + route.label}
+          placeholder={t("Latin letters or") + " " + route.label}
         />
         <button className="primary" disabled={!answer.trim()}>
-          {local("মিলিয়ে নিন", "जाँचें")} →
+          {t("Check answer")} →
         </button>
       </form>
     );
@@ -269,14 +293,14 @@ export default function Page() {
         {progress.done > n &&
           (screen === "book" || screen === "reward") &&
           (progress.punched.includes(n) ? (
-            <b>Used in {route.city}</b>
+            <b>{t("Used in {city}", { city: route.city })}</b>
           ) : (
             <button
               onClick={() =>
                 save({ ...progress, punched: [...progress.punched, n] })
               }
             >
-              I used this today
+              {t("I used this today")}
             </button>
           ))}
       </article>
@@ -304,7 +328,8 @@ export default function Page() {
         : (variant + id + step) % list.length;
     return [...list.slice(offset), ...list.slice(0, offset)];
   }
-  const setup = screen === "home" || screen === "city";
+  const setup =
+    screen === "home" || screen === "interface" || screen === "city";
   const active = screen === "lesson" || screen === "ride";
   const reaction = error
     ? "retry"
@@ -318,26 +343,32 @@ export default function Page() {
     screen === "ride"
       ? [
           "",
-          "Hello!",
-          "Hop in!",
-          "Meter on.",
-          "Here’s my quote.",
-          saving === 40 ? "₹40 off!" : "₹20 off!",
+          t("Hello!"),
+          t("Hop in!"),
+          t("Meter on."),
+          t("Here’s my quote."),
+          t("₹{amount} off!", { amount: saving }),
         ][step]
-      : ["", "", "", "You got it!", "Well put!", "Nice work!", "Your turn!"][
-          step
-        ];
+      : [
+          "",
+          "",
+          "",
+          t("You got it!"),
+          t("Well put!"),
+          t("Nice work!"),
+          t("Your turn!"),
+        ][step];
   const scene = (
     <div className="journey">
       <Auto
-        city={setup ? (screen === "city" ? lang : "kn") : target}
+        city={setup ? (screen === "home" ? "kn" : lang) : target}
         reaction={active ? reaction : ""}
         beat={step + built.length}
       />
       {active && (error || built.length > 0 || reply) && (
         <span key={reaction + step + built.length} className="speech">
           {error
-            ? "Try again"
+            ? t("Try again")
             : built.length
               ? built.length + " / " + chunks.length
               : reply}
@@ -347,9 +378,9 @@ export default function Page() {
   );
   return (
     <main
-      className={screen}
+      className={screen === "interface" ? "city" : screen}
       data-reaction={active ? reaction : undefined}
-      data-city={screen === "home" ? "kn" : screen === "city" ? lang : target}
+      data-city={setup ? (screen === "home" ? "kn" : lang) : target}
     >
       <header>
         <strong>
@@ -362,8 +393,18 @@ export default function Page() {
           </button>
         ) : (
           screen !== "home" && (
-            <button onClick={() => show(screen === "city" ? "home" : "path")}>
-              ← {screen === "city" ? "Back" : back}
+            <button
+              onClick={() => {
+                if (screen === "city") show("interface");
+                else if (screen === "interface" && !editingLanguage)
+                  show("home");
+                else {
+                  setEditingLanguage(false);
+                  show("path");
+                }
+              }}
+            >
+              ← {setup ? t("Back") : back}
             </button>
           )
         )}
@@ -372,7 +413,7 @@ export default function Page() {
         {active && (
           <div
             role="progressbar"
-            aria-label="Practice progress"
+            aria-label={t("Practice progress")}
             aria-valuemin={0}
             aria-valuemax={screen === "lesson" ? 7 : 6}
             aria-valuenow={step + 1}
@@ -391,48 +432,86 @@ export default function Page() {
           <>
             <aside>
               {scene}
-              <p>Learn the words for your next ride.</p>
+              <p>{t("Learn the words for your next ride.")}</p>
             </aside>
             <div className="stack">
-              <small>
-                {screen === "home" ? "Your language" : "Your destination"} ·{" "}
-                {screen === "home" ? 1 : 2} of 2
-              </small>
+              {!editingLanguage && (
+                <small>
+                  {t(
+                    screen === "home"
+                      ? "Your language"
+                      : screen === "interface"
+                        ? "App language"
+                        : "Your destination",
+                  )}{" "}
+                  ·{" "}
+                  {t("{step} of {total}", {
+                    step:
+                      screen === "home" ? 1 : screen === "interface" ? 2 : 3,
+                    total: 3,
+                  })}
+                </small>
+              )}
               <h1>
-                {screen === "home"
-                  ? "What do you speak?"
-                  : local("কোথায় যেতে চান?", "कहाँ जाना चाहते हैं?")}
+                {t(
+                  screen === "home"
+                    ? "What do you speak?"
+                    : screen === "interface"
+                      ? "Which language should the app use?"
+                      : "Where do you want to go?",
+                )}
               </h1>
               <p>
-                {screen === "home"
-                  ? "We’ll use it to teach you a new language."
-                  : "Choose where you want to practise."}
+                {t(
+                  screen === "home"
+                    ? "We’ll use it to teach you a new language."
+                    : screen === "interface"
+                      ? "Choose a language for buttons and instructions."
+                      : "Choose where you want to practise.",
+                )}
               </p>
-              {(screen === "home"
-                ? (["bn", "hi"] as const)
-                : (["kn", bn ? "hi" : "bn"] as const)
-              ).map((t) => (
-                <button
-                  className="choice"
-                  key={t}
-                  onClick={() => {
-                    if (screen === "home" && t !== "kn") {
-                      setLang(t);
-                      show("city");
-                      return;
-                    }
-                    load(lang, t);
-                    localStorage.setItem("parley", key(lang, t));
-                    show("path");
-                  }}
-                >
-                  <City code={t} />
-                  <span>
-                    {cities[t].city} · {cities[t].label}
-                  </span>
-                  <span aria-hidden="true">→</span>
-                </button>
-              ))}
+              {screen === "interface"
+                ? appOptions.map((language) => (
+                    <button
+                      className="choice"
+                      key={language}
+                      onClick={() => {
+                        setAppLanguage(language);
+                        localStorage.setItem("parley-app-language", language);
+                        show(editingLanguage ? "path" : "city");
+                        setEditingLanguage(false);
+                      }}
+                    >
+                      <span lang={language}>{appLanguageNames[language]}</span>
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  ))
+                : (screen === "home"
+                    ? (["bn", "hi"] as const)
+                    : (["kn", bn ? "hi" : "bn"] as const)
+                  ).map((t) => (
+                    <button
+                      className="choice"
+                      key={t}
+                      onClick={() => {
+                        if (screen === "home" && t !== "kn") {
+                          setLang(t);
+                          setEditingLanguage(false);
+                          show("interface");
+                          return;
+                        }
+                        load(lang, t);
+                        localStorage.setItem("parley", key(lang, t));
+                        show("path");
+                      }}
+                    >
+                      <City code={t} />
+                      <span>
+                        {cities[t].city} · {cities[t].label}
+                      </span>
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  ))}
             </div>
           </>
         )}
@@ -441,46 +520,70 @@ export default function Page() {
             <aside className="stack">
               {scene}
               <small>
-                Unit 1 · {route.city} · {route.label}
+                {t("Unit 1")} · {route.city} · {route.label}
               </small>
-              <h1>Your first {target === "bn" ? "taxi" : "auto"} ride</h1>
+              <h1>
+                {t(
+                  target === "bn"
+                    ? "Your first taxi ride"
+                    : "Your first auto ride",
+                )}
+              </h1>
               <p>
-                {target === "hi"
-                  ? "হিন্দিতে কথা বলে সাকেত পৌঁছান।"
-                  : target === "bn"
-                    ? "बंगाली में बात करके पार्क स्ट्रीट पहुँचें।"
-                    : local(
-                        "কন্নড়ে কথা বলে এম জি রোডে পৌঁছান।",
-                        "कन्नड़ में बात करके एम जी रोड पहुँचें।",
-                      )}
+                {t("Get to {place} using {language}.", {
+                  place: route.place,
+                  language: t(
+                    target === "kn"
+                      ? "Kannada"
+                      : target === "bn"
+                        ? "Bengali"
+                        : "Hindi",
+                  ),
+                })}
               </p>
               {progress.done === 7 && (
-                <article>On my own · Best {progress.score}/5</article>
+                <article>
+                  {t("On my own")} ·{" "}
+                  {t("Best {score}/5", { score: progress.score })}
+                </article>
               )}
               <button
                 className="primary"
                 onClick={() => start(Math.min(progress.done, 6))}
               >
                 {progress.done === 7
-                  ? "Replay"
+                  ? t("Replay")
                   : progress.done
-                    ? "Continue"
-                    : "Start"}{" "}
+                    ? t("Continue")
+                    : t("Start")}{" "}
                 · {titles[Math.min(progress.done, 6)]} →
               </button>
               <button className="link" onClick={() => show("book")}>
-                My tickets · {Math.min(progress.done, 5)}/5
+                {t("My tickets")} · {Math.min(progress.done, 5)}/5
+              </button>
+              <button
+                className="link"
+                onClick={() => {
+                  setEditingLanguage(true);
+                  show("interface");
+                }}
+              >
+                {t("Change app language")} ·{" "}
+                <span lang={appLanguage}>{appLanguageNames[appLanguage]}</span>
               </button>
             </aside>
             <div className="stack stops">
               <h2>
-                Your route <span>{progress.done} of 7 complete</span>
+                {t("Your route")}{" "}
+                <span>
+                  {t("{count} of 7 complete", { count: progress.done })}
+                </span>
               </h2>
-              {titles.map((t, i) => (
+              {titles.map((title, i) => (
                 <button
                   className="row"
                   aria-current={i === progress.done ? "step" : undefined}
-                  key={t}
+                  key={title}
                   disabled={i > progress.done}
                   onClick={() => start(i)}
                 >
@@ -490,7 +593,7 @@ export default function Page() {
                         width="16"
                         height="12"
                         viewBox="0 0 16 12"
-                        aria-label="Completed"
+                        aria-label={t("Completed")}
                       >
                         <path
                           d="m1 6 5 5 9-10"
@@ -504,7 +607,7 @@ export default function Page() {
                     )}
                   </b>
                   <span>
-                    {t}
+                    {title}
                     {i < Math.min(progress.done, 5) && (
                       <em>{lessons[i].roman}</em>
                     )}
@@ -517,7 +620,7 @@ export default function Page() {
                       stroke="currentColor"
                       fill="none"
                       strokeWidth="1.6"
-                      aria-label="Locked"
+                      aria-label={t("Locked")}
                     >
                       <rect x="4" y="9" width="12" height="9" rx="3" />
                       <path d="M6 9V6a4 4 0 0 1 8 0v3" />
@@ -533,29 +636,30 @@ export default function Page() {
         {screen === "lesson" && (
           <>
             <small>
-              {titles[id]} · {step + 1} of 7{" "}
+              {titles[id]} ·{" "}
+              {t("{step} of {total}", { step: step + 1, total: 7 })}{" "}
               {step >= 3 && (
                 <span className="success" key={step}>
-                  {step === 6 ? "Recalled" : "Correct"}
+                  {step === 6 ? t("Recalled") : t("Correct")}
                 </span>
               )}
             </small>
             <h1 key={"prompt-" + step} aria-live="polite">
               {
                 [
-                  "Meet the phrase",
-                  "Make the connection",
-                  "What does it mean?",
-                  "Put it together",
-                  "Type the phrase",
+                  t("Meet the phrase"),
+                  t("Make the connection"),
+                  t("What does it mean?"),
+                  t("Put it together"),
+                  t("Type the phrase"),
                   review
                     ? progress.pending.includes(reviewId)
-                      ? "Try that phrase again"
+                      ? t("Try that phrase again")
                       : reviewId === id
-                        ? "From memory"
-                        : "Recall an earlier phrase"
-                    : "From memory",
-                  id === 4 ? "Ask for a lower fare." : prompts[id],
+                        ? t("From memory")
+                        : t("Recall an earlier phrase")
+                    : t("From memory"),
+                  id === 4 ? t("Ask for a lower fare.") : prompts[id],
                 ][step]
               }
             </h1>
@@ -586,19 +690,20 @@ export default function Page() {
                           phrases[i].meaning +
                             " = " +
                             phrases[i].roman +
-                            " · Try again",
+                            " · " +
+                            t("Try again"),
                         );
                       }
                     }}
                   >
-                    {phrases[i].meaning}
+                    <span lang={lang}>{phrases[i].meaning}</span>
                   </button>
                 ))}
               </>
             )}
             {step === 3 && (
               <>
-                <p>{p.meaning}</p>
+                <p lang={lang}>{p.meaning}</p>
                 <article className="assembly" aria-live="polite">
                   {built.map((i) => (
                     <span key={i}>
@@ -611,7 +716,7 @@ export default function Page() {
                       {chunks[i]}
                     </span>
                   ))}
-                  {built.length === 0 && "Tap the pieces in order"}
+                  {built.length === 0 && t("Tap the pieces in order")}
                 </article>
                 <div className="chunks">
                   {order(pieces.map((_, i) => i)).map((i) => (
@@ -634,13 +739,15 @@ export default function Page() {
               </>
             )}
             {step === 4 && card(id)}
-            {step === 5 && <h2>{phrases[expected].meaning}</h2>}
+            {step === 5 && <h2 lang={lang}>{phrases[expected].meaning}</h2>}
             {step === 6 && id === 1 && <h2>{route.place}</h2>}
             {step >= 4 && input()}
             {step === 6 && id === 4 && (
               <p>
-                To agree, say <b>{phrases[5].roman}</b> ({phrases[5].meaning}).
-                To object, say <b>{phrases[6].roman}</b> ({phrases[6].meaning}).
+                {t("To agree, say")} <b>{phrases[5].roman}</b> (
+                {phrases[5].meaning}).
+                {t("To object, say")} <b>{phrases[6].roman}</b> (
+                {phrases[6].meaning}).
               </p>
             )}
           </>
@@ -648,19 +755,23 @@ export default function Page() {
         {screen === "ride" && (
           <>
             <small>
-              {solo ? "On my own" : "Guided ride"} · {place}
+              {solo ? t("On my own") : t("Guided ride")} · {place}
             </small>
             <h1>
               {step < 4
                 ? prompts[step]
                 : step === 4
-                  ? "How does that sound?"
-                  : "Deal?"}
+                  ? t("How does that sound?")
+                  : t("Deal?")}
             </h1>
             {step >= 4 && (
               <article>
-                Practice fare <strong key={fare}>₹{fare}</strong>
-                {saving > 0 && <span className="saving">₹{saving} lower</span>}
+                {t("Practice fare")} <strong key={fare}>₹{fare}</strong>
+                {saving > 0 && (
+                  <span className="saving">
+                    {t("₹{amount} lower", { amount: saving })}
+                  </span>
+                )}
               </article>
             )}
             {solo
@@ -676,12 +787,13 @@ export default function Page() {
                     data-wrong={picked === i}
                     onClick={() => turn(i)}
                   >
-                    {phrases[i].roman} · {phrases[i].meaning}
+                    {phrases[i].roman} ·{" "}
+                    <span lang={lang}>{phrases[i].meaning}</span>
                   </button>
                 ))}
             {step >= 4 && (
               <button className="link" onClick={() => turn(-1)}>
-                No thanks · Walk away
+                {t("No thanks · Walk away")}
               </button>
             )}
           </>
@@ -691,10 +803,10 @@ export default function Page() {
             <small>{titles[id]}</small>
             <h1>
               {id < 5
-                ? "Ticket earned!"
+                ? t("Ticket earned!")
                 : solo
                   ? "On my own!"
-                  : "Ride complete!"}
+                  : t("Ride complete!")}
             </h1>
             {id < 5 ? (
               card(id)
@@ -702,9 +814,13 @@ export default function Page() {
               <>
                 {scene}
                 <article>
-                  {place} · {left ? "Walked away" : "₹" + fare}
+                  {place} · {left ? t("Walked away") : "₹" + fare}
                   {solo && (
-                    <p>{firstTries(missed, left, step)}/5 first tries</p>
+                    <p>
+                      {t("{score}/5 first tries", {
+                        score: firstTries(missed, left, step),
+                      })}
+                    </p>
                   )}
                 </article>
               </>
@@ -719,9 +835,9 @@ export default function Page() {
         )}
         {screen === "book" && (
           <>
-            <h1>My tickets</h1>
+            <h1>{t("My tickets")}</h1>
             {progress.done === 0 && (
-              <p>Finish your first lesson to earn a ticket.</p>
+              <p>{t("Finish your first lesson to earn a ticket.")}</p>
             )}
             {lessons
               .slice(0, Math.min(5, progress.done))
@@ -742,7 +858,7 @@ export default function Page() {
         >
           <path d="M3 3l18 18M9 5a3 3 0 0 1 6 0v6M9 9v2a3 3 0 0 0 4 3M5 10v1a7 7 0 0 0 12 5m2-4v-2m-7 8v4m-4 0h8" />
         </svg>
-        Silent practice
+        {t("Silent practice")}
       </footer>
     </main>
   );
