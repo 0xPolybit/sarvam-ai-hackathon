@@ -27,6 +27,9 @@ export function TicketBook({
   play: (effect: SoundEffect) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const next = useRef<HTMLButtonElement>(null);
+  const summary = useRef<HTMLHeadingElement>(null);
   const [detail, setDetail] = useState<number | null>(null);
   const [quiz, setQuiz] = useState<number[]>([]);
   const [index, setIndex] = useState(0);
@@ -43,18 +46,24 @@ export function TicketBook({
       { length: count },
       () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0],
     );
-    setDetail(null);
-    setQuiz(sample);
-    setIndex(0);
-    setAnswer("");
-    setResult(null);
-    setScore(0);
+    flushSync(() => {
+      setDetail(null);
+      setQuiz(sample);
+      setIndex(0);
+      setAnswer("");
+      setResult(null);
+      setScore(0);
+    });
     dialog.current?.showModal();
+    input.current?.focus();
   }
 
   function check(correct: boolean) {
-    setResult(correct);
-    if (correct) setScore(score + 1);
+    flushSync(() => {
+      setResult(correct);
+      if (correct) setScore(score + 1);
+    });
+    next.current?.focus();
     play(correct ? "correct" : "retry");
   }
 
@@ -120,7 +129,9 @@ export function TicketBook({
           ticket(detail, close)
         ) : finished ? (
           <div className="ticket-quiz">
-            <h3>{t("Quiz complete")}</h3>
+            <h3 ref={summary} tabIndex={-1}>
+              {t("Quiz complete")}
+            </h3>
             <p role="status">
               {t("{score} of {total} correct", { score, total: quiz.length })}
             </p>
@@ -142,11 +153,14 @@ export function TicketBook({
             {result === null ? (
               <>
                 <input
+                  ref={input}
                   aria-label={t("Answer")}
                   value={answer}
                   onChange={(event) => setAnswer(event.target.value)}
                   autoComplete="off"
                   autoCapitalize="none"
+                  autoCorrect="off"
+                  enterKeyHint="go"
                   spellCheck={false}
                 />
                 <button className="key primary" disabled={!answer.trim()}>
@@ -174,10 +188,14 @@ export function TicketBook({
                 <button
                   className="key primary"
                   type="button"
+                  ref={next}
                   onClick={() => {
-                    setIndex(index + 1);
-                    setAnswer("");
-                    setResult(null);
+                    flushSync(() => {
+                      setIndex(index + 1);
+                      setAnswer("");
+                      setResult(null);
+                    });
+                    (input.current ?? summary.current)?.focus();
                   }}
                 >
                   {t("Continue")}

@@ -76,7 +76,7 @@ header {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  height: 64px;
+  flex: 0 0 64px;
   padding: 0 var(--space-lg);
 }
 main:is(.path, .book, .culture) .chip {
@@ -485,6 +485,9 @@ main:is(.home, .interface, .city) {
   background: var(--surface);
 }
 .dock:has(> [role="status"]:empty:only-child) {
+  display: none;
+}
+.dock > [role="status"]:empty {
   display: none;
 }
 .dock[data-retry="true"] {
@@ -1362,8 +1365,10 @@ input:focus-visible {
   font: var(--type-heading);
   overflow-wrap: anywhere;
 }
-.ticket-mini:hover {
-  background-color: var(--yellow);
+@media (hover: hover) {
+  .ticket-mini:hover {
+    background-color: var(--yellow);
+  }
 }
 .ticket-dialog {
   width: min(440px, calc(100% - 32px));
@@ -1441,5 +1446,44 @@ input:focus-visible {
     .ticket-expanded[open]::backdrop {
       background: rgb(0 0 0 / 0%);
     }
+  }
+}
+
+@media (max-height: 650px) {
+  .hello {
+    min-height: 164px;
+  }
+  .hello .pom {
+    width: 128px;
+    height: 128px;
+  }
+  .hello .bubble {
+    padding: 6px 11px;
+  }
+  .hello [data-at="hi"],
+  .hello [data-at="kn"] {
+    bottom: 101px;
+  }
+  .hello [data-at="bn"] {
+    bottom: 144px;
+  }
+  .sheet {
+    gap: var(--space-sm);
+    padding-block: 20px calc(20px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 360px) and (max-height: 650px) {
+  .chapter-card svg {
+    max-height: 76px;
+  }
+  .chapter-card strong {
+    padding-top: 10px;
+  }
+  .chapter-library {
+    padding-bottom: 20px;
+  }
+  .stop-test {
+    gap: 4px;
+    padding-inline: 8px;
   }
 }

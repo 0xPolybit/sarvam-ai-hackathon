@@ -748,7 +748,7 @@ export default function Page() {
             <button
               className="key primary"
               form="answer"
-              disabled={!parley.answer.trim()}
+              disabled={confirmed || !parley.answer.trim()}
             >
               {t("Check answer")}
             </button>

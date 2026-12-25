@@ -728,15 +728,40 @@ test("ticket revision samples up to four unique earned phrases", async ({
       prompts.add(prompt);
       const phrase = course
         .slice(0, count)
-        .find((item) => item.meaning.en.replace("{place}", "MG Road") === prompt)!;
+        .find(
+          (item) => item.meaning.en.replace("{place}", "MG Road") === prompt,
+        )!;
+      await expect(dialog.getByRole("textbox")).toBeFocused();
       await dialog.getByRole("textbox").fill(phrase.roman);
       await dialog.getByRole("button", { name: "Check answer" }).click();
       await expect(dialog.getByRole("status")).toContainText("Correct");
-      await dialog.getByRole("button", { name: "Continue" }).click();
+      await expect(
+        dialog.getByRole("button", { name: "Continue" }),
+      ).toBeFocused();
+      await page.keyboard.press("Enter");
     }
     expect(prompts.size).toBe(total);
     await expect(dialog.getByRole("status")).toHaveText(
       `${total} of ${total} correct`,
     );
   }
+});
+
+test("a malformed chapter save leaves the route and other chapters available", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("parley", "hi");
+    localStorage.setItem("parley-hi-Getting around", "{");
+    localStorage.setItem(
+      "parley-hi-Local sayings",
+      JSON.stringify({ completed: [0] }),
+    );
+  });
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Getting around", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Chapters" }).click();
+  await expect(page.locator(".chapter-card").nth(1)).toContainText("8%");
 });

@@ -84,15 +84,25 @@ const empty = {
   earnedAt: {} as Record<number, string>,
 };
 
+function readSavedProgress(
+  key: string,
+): Partial<typeof empty> & { done?: number } {
+  try {
+    return JSON.parse(localStorage.getItem(key) || "{}") ?? {};
+  } catch {
+    return {};
+  }
+}
+
 // Older saves counted a prefix of each road. The two roads can have different
 // amounts of progress, so retain individual milestones when combining them.
 function readProgress(base: string, chapter: Chapter): typeof empty {
-  const saved = JSON.parse(localStorage.getItem(base + "-" + chapter) || "{}");
+  const saved = readSavedProgress(base + "-" + chapter);
   if (saved.completed) return { ...empty, ...saved };
   const completed = Array.from({ length: saved.done ?? 0 }, (_, i) => i);
   if (chapter !== "Getting around") return { ...empty, ...saved, completed };
 
-  const ride = JSON.parse(localStorage.getItem(base) || "{}");
+  const ride = readSavedProgress(base);
   const oldRide = Array.from({ length: ride.done ?? 0 }, (_, i) =>
     i < 5 ? lessonModule(i) : rideStart + i - 5,
   );
