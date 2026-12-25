@@ -104,8 +104,10 @@ function readProgress(base: string, chapter: Chapter): typeof empty {
   };
 }
 
+export type SoundEffect = "piece" | "correct" | "retry" | "reward" | "ride";
+
 /** All Parley state and rules. No DOM here, so React Native can reuse it; see DESIGN.md. */
-export function useParley() {
+export function useParley(play: (effect: SoundEffect) => void) {
   const [screen, show] = useState<Screen>("home");
   const [lang, setLang] = useState<Language>("bn");
   const [appLanguage, setAppLanguage] = useState<AppLanguage>("en");
@@ -256,7 +258,8 @@ export function useParley() {
     build([]);
   }
   /** Show the right answer for a beat, then move on. */
-  function settle(next: () => void) {
+  function settle(next: () => void, finished = false) {
+    play(finished ? "reward" : "correct");
     feedback("");
     confirm(true);
     timer.current = setTimeout(() => {
@@ -266,6 +269,7 @@ export function useParley() {
   }
   function start(index: number) {
     const driving = isRide(chapter, index);
+    play(driving ? "ride" : "piece");
     const n = driving ? 0 : lessonIndex(index);
     setModuleId(index);
     vary(Math.floor(Math.random() * 6));
@@ -306,6 +310,7 @@ export function useParley() {
     else setStep(step + 1);
   }
   function rememberMistake() {
+    play("retry");
     if (missed.includes(step)) return;
     miss([...missed, step]);
     if (screen === "lesson" && !test) {
@@ -338,6 +343,7 @@ export function useParley() {
       return wrong();
     }
     if (choice === -1) {
+      play("piece");
       reset();
       leave(true);
       record(true);
@@ -350,7 +356,7 @@ export function useParley() {
       quote(result.fare);
       if (result.step === 6) show("reward");
       else setStep(result.step);
-    });
+    }, result.step === 6);
   }
   function submit() {
     if (confirmed) return;
@@ -366,10 +372,10 @@ export function useParley() {
           reset();
           if (step === 2) show("reward");
           else setStep(step + 1);
-        });
+        }, step === 2);
       } else {
         if (step === 6) record();
-        settle(advance);
+        settle(advance, step === 6);
       }
     } else wrong();
   }
@@ -393,6 +399,7 @@ export function useParley() {
       feedback("");
       build([...built, i]);
       if (built.length === chunks.length - 1) settle(advance);
+      else play("piece");
     }
   }
   function chooseHome(language: Language) {
@@ -426,6 +433,7 @@ export function useParley() {
     }
   }
   function punch(n: number) {
+    play("piece");
     save({ ...progress, punched: [...progress.punched, n] });
   }
   const words = p.roman.split(" ");

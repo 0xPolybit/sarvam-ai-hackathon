@@ -11,6 +11,8 @@ import {
   Route01Icon,
   Ticket01Icon,
   Award01Icon,
+  VolumeHighIcon,
+  VolumeOffIcon,
 } from "@hugeicons/core-free-icons";
 import { appLanguageNames } from "../content/ui";
 import { cities, useParley } from "../lib/useParley";
@@ -23,6 +25,7 @@ import { Logo, Pom } from "./Pom";
 import { RoadMap } from "./RoadMap";
 import { ChapterGrid, ChapterScene } from "./ChapterGrid";
 import { lessonIndex, isTest, isRide, rideStart } from "../content/chapters";
+import { useSound } from "./useSound";
 import { Ticket } from "./Ticket";
 
 const greetings = { bn: "নমস্কার!", hi: "नमस्ते!", kn: "ನಮಸ್ಕಾರ!", en: "Hello!" };
@@ -47,7 +50,8 @@ function LaunchScreen() {
 }
 
 export default function Page() {
-  const parley = useParley();
+  const sound = useSound();
+  const parley = useParley(sound.play);
   const { screen, step, id, t, target, lang, appLanguage, route, error } =
     parley;
   const { phrases, progress, titles, solo, confirmed } = parley;
@@ -238,6 +242,19 @@ export default function Page() {
               />
             </div>
           </>
+        )}
+        {(tabbed || parley.active) && (
+          <button
+            className="icon sound-toggle"
+            aria-label={t("Sound effects")}
+            aria-pressed={sound.enabled}
+            onClick={sound.toggle}
+          >
+            <HugeiconsIcon
+              icon={sound.enabled ? VolumeHighIcon : VolumeOffIcon}
+              strokeWidth={2.2}
+            />
+          </button>
         )}
       </header>
 

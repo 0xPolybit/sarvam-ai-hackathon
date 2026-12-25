@@ -3,6 +3,7 @@ export type AppLanguage = "en" | "hi" | "bn";
 export const appLanguageNames = { en: "English", hi: "हिन्दी", bn: "বাংলা" };
 
 const messages = {
+  "Sound effects": ["ध्वनि प्रभाव", "শব্দের প্রভাব"],
   "Where is the station?": ["स्टेशन कहाँ है?", "স্টেশন কোথায়?"],
   "Thank you": ["धन्यवाद", "ধন্যবাদ"],
   "Sorry": ["माफ़ कीजिए", "মাফ করবেন"],

@@ -423,7 +423,7 @@ for (const [route, lessons, locales] of [
         await expect(page.locator(".bridge")).toHaveText(
           lessons[index].bridge[locale],
         );
-        await page.locator("header button").click();
+        await page.locator("header button:not(.sound-toggle)").click();
       }
     });
   }
@@ -471,7 +471,7 @@ for (const [route, locale, label, firstPhrase] of [
       "aria-valuemax",
       "7",
     );
-    await page.locator("header button").click();
+    await page.locator("header button:not(.sound-toggle)").click();
     await tabs.nth(1).click();
     await expect(cards.nth(1)).toContainText("0%");
     await expect(page.locator(".chapter-library button")).toHaveCount(4);
@@ -621,4 +621,53 @@ test("Getting around merges both previous roads without skipping tests", async (
   await expect(page.locator(".stamp")).toHaveCount(2);
   await page.getByRole("button", { name: "Chapters" }).click();
   await expect(page.locator(".chapter-card").first()).toContainText("50%");
+});
+
+test("sound follows practice actions and remembers mute across reloads", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    localStorage.setItem("parley", "hi");
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      this.addEventListener(
+        "playing",
+        () => {
+          document.title = this.src;
+        },
+        { once: true },
+      );
+      return play.call(this);
+    };
+  });
+  await page.goto("/");
+  const sound = page.getByRole("button", { name: "Sound effects" });
+  await expect(sound).toHaveAttribute("aria-pressed", "true");
+  await page.locator(".primary").click();
+  await expect(page).toHaveTitle(/piece.wav$/);
+  await page.locator(".primary").click();
+  await page.locator(".primary").click();
+  await page
+    .locator(".step button")
+    .filter({ hasNotText: "Hello" })
+    .first()
+    .click();
+  await expect(page).toHaveTitle(/retry.wav$/);
+  await page.getByRole("button", { name: "Hello", exact: true }).click();
+  await expect(page).toHaveTitle(/correct.wav$/);
+  await sound.click();
+  await page.reload();
+  await expect(sound).toHaveAttribute("aria-pressed", "false");
+  await page.locator(".primary").click();
+  await page.locator(".primary").click();
+  await expect(page).not.toHaveTitle(/wav$/);
+  await sound.click();
+  await page.evaluate(() => {
+    HTMLMediaElement.prototype.play = () =>
+      Promise.reject(new DOMException("Blocked", "NotAllowedError"));
+  });
+  await page.locator(".primary").click();
+  await page.getByRole("button", { name: "Hello", exact: true }).click();
+  await expect(page.locator(".tray")).toBeVisible();
 });

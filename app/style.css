@@ -79,8 +79,11 @@ header {
   height: 64px;
   padding: 0 var(--space-lg);
 }
-main:is(.path, .book, .culture) header {
-  justify-content: space-between;
+main:is(.path, .book, .culture) .chip {
+  margin-left: auto;
+}
+header .sound-toggle {
+  margin-left: 0;
 }
 .home .dots {
   margin-right: auto;

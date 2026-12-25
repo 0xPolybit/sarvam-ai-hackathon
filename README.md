@@ -33,7 +33,7 @@ Choose a topic in **Chapters** to make it your active course in **Your route**. 
 
 Progress and tickets are saved separately for each chapter and language pair. Existing ride and Getting around progress are combined when you open the chapter. Previously opened phrase notes do not count as completed lessons.
 
-Earn phrase tickets as you go. Progress and tickets are saved in your browser separately for each route. The browser prototype is playable in silent mode without a microphone, account, or API key.
+Earn phrase tickets as you go. Progress and tickets are saved in your browser separately for each route. Practice works without a microphone, account, or API key. Short sound effects play from local files. Use the speaker button in the header to mute them. The browser remembers your choice.
 
 ## Installation
 
