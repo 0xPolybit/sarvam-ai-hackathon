@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createSarvamClient } from "../server/sarvam.ts";
+
+test("transcription uses the documented form and server-side key", async () => {
+  const clip = new File(["fixture"], "clip.wav", { type: "audio/wav" });
+  const client = createSarvamClient("fixture-key", async (url, request) => {
+    assert.equal(url, "https://api.sarvam.ai/speech-to-text");
+    assert.equal(request.method, "POST");
+    assert.equal(request.headers.get("api-subscription-key"), "fixture-key");
+    assert.equal(request.headers.has("content-type"), false);
+    assert.equal(request.body.get("file").name, "clip.wav");
+    assert.equal(await request.body.get("file").text(), "fixture");
+    assert.equal(request.body.get("model"), "saaras:v4");
+    assert.equal(request.body.get("mode"), "transcribe");
+    assert.equal(request.body.get("language_code"), "bn-IN");
+    return Response.json({ transcript: " নমস্কার " });
+  });
+  assert.equal(await client.transcribe(clip, "bn-IN"), "নমস্কার");
+});
+
+test("speech synthesis decodes the WAV response", async () => {
+  const wav = Buffer.from("524946462400000057415645", "hex");
+  const client = createSarvamClient("fixture-key", async (url, request) => {
+    assert.equal(url, "https://api.sarvam.ai/text-to-speech");
+    assert.equal(request.headers.get("content-type"), "application/json");
+    assert.deepEqual(JSON.parse(request.body), {
+      text: "ನಮಸ್ಕಾರ",
+      language_code: "kn-IN",
+      model: "bulbul:v4-flash",
+      output_audio_codec: "wav",
+    });
+    return Response.json({ audios: [wav.toString("base64")] });
+  });
+  assert.deepEqual(await client.synthesize(" ನಮಸ್ಕಾರ ", "kn-IN"), wav);
+});
+
+test("invalid input, provider failures, and malformed replies are handled", async () => {
+  assert.throws(() => createSarvamClient(" "), /SARVAM_API_KEY/);
+  const rejected = createSarvamClient("fixture-key", async () => {
+    assert.fail("Invalid inputs must never reach the provider");
+  });
+  await assert.rejects(
+    rejected.transcribe(new File([], "clip.wav"), "hi-IN"),
+    /2 MiB/,
+  );
+  await assert.rejects(rejected.synthesize("", "hi-IN"), /characters/);
+
+  const limited = createSarvamClient(
+    "fixture-key",
+    async () => new Response("sensitive upstream details", { status: 429 }),
+  );
+  await assert.rejects(limited.synthesize("नमस्ते", "hi-IN"), {
+    message: "Sarvam text-to-speech returned HTTP 429.",
+  });
+
+  const malformed = createSarvamClient("fixture-key", async () =>
+    Response.json({}),
+  );
+  await assert.rejects(
+    malformed.transcribe(new File(["fixture"], "clip.wav"), "hi-IN"),
+    /invalid transcription/,
+  );
+  await assert.rejects(malformed.synthesize("नमस्ते", "hi-IN"), /invalid WAV/);
+});

@@ -19,3 +19,12 @@ See [the plan](docs/PLAN.md) for phrase source codes and the proposed voice work
 Run `npm test` for rules and content checks. For the phone-width tests, run
 `npx playwright install chromium`, `npm run build` and `npx playwright test`.
 Set PW_BROWSER to use an existing Chromium executable.
+## Sarvam development
+
+The Node adapter in `server/sarvam.ts` implements Saaras v4 transcription and Bulbul v4 Flash speech synthesis for Kannada, Hindi and Bengali. The app still uses silent practice. The adapter has no browser-facing route.
+
+`npm test` verifies the adapter with an injected mock transport. To preview the local transcription command without an API call, run `npm run sarvam:transcribe -- clip.wav bn-IN`.
+
+For an authorized live transcription, add `--live` and supply a real audio file of up to 30 seconds. This sends one request using `SARVAM_API_KEY` from the server environment or the ignored `.env.local`. Output is local JSON containing the transcript. Use `hi-IN` for Hindi or `kn-IN` for Kannada.
+
+See Sarvam’s [transcription reference](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) and [speech synthesis reference](https://docs.sarvam.ai/api-reference/text-to-speech/convert).

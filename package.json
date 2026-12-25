@@ -5,7 +5,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test tests/*.mjs"
+    "test": "node --test tests/*.mjs",
+    "sarvam:transcribe": "node --env-file-if-exists=.env.local scripts/transcribe.mjs"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",

@@ -1,0 +1,78 @@
+import { Buffer } from "node:buffer";
+
+export const speechLanguages = ["bn-IN", "hi-IN", "kn-IN"] as const;
+export type SpeechLanguage = (typeof speechLanguages)[number];
+export const maxClipBytes = 2 * 1024 * 1024;
+
+export function createSarvamClient(
+  key: string,
+  transport: typeof fetch = fetch,
+) {
+  if (!key.trim()) throw new Error("Set SARVAM_API_KEY in .env.local.");
+
+  async function post(
+    endpoint: string,
+    body: FormData | string,
+  ): Promise<unknown> {
+    const headers = new Headers({ "api-subscription-key": key.trim() });
+    if (typeof body === "string")
+      headers.set("content-type", "application/json");
+
+    const response = await transport(`https://api.sarvam.ai/${endpoint}`, {
+      method: "POST",
+      headers,
+      body,
+      redirect: "error",
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!response.ok)
+      throw new Error(`Sarvam ${endpoint} returned HTTP ${response.status}.`);
+    return response.json();
+  }
+
+  return {
+    async transcribe(file: File, language: SpeechLanguage) {
+      if (!file.size || file.size > maxClipBytes) {
+        throw new Error("Provide an audio file between 1 byte and 2 MiB.");
+      }
+      const body = new FormData();
+      body.set("file", file);
+      body.set("model", "saaras:v4");
+      body.set("language_code", language);
+      body.set("mode", "transcribe");
+
+      const data = (await post("speech-to-text", body)) as {
+        transcript?: unknown;
+      } | null;
+      if (typeof data?.transcript !== "string") {
+        throw new Error("Sarvam returned an invalid transcription.");
+      }
+      return data.transcript.trim();
+    },
+
+    async synthesize(text: string, language: SpeechLanguage) {
+      const phrase = text.trim();
+      if (!phrase || phrase.length > 2500)
+        throw new Error("Provide 1 to 2500 characters.");
+      const body = JSON.stringify({
+        text: phrase,
+        language_code: language,
+        model: "bulbul:v4-flash",
+        output_audio_codec: "wav",
+      });
+      const data = (await post("text-to-speech", body)) as {
+        audios?: unknown;
+      } | null;
+      const encoded = Array.isArray(data?.audios) ? data.audios[0] : undefined;
+      const audio =
+        typeof encoded === "string" ? Buffer.from(encoded, "base64") : null;
+      if (
+        audio?.subarray(0, 4).toString() !== "RIFF" ||
+        audio.subarray(8, 12).toString() !== "WAVE"
+      ) {
+        throw new Error("Sarvam returned invalid WAV audio.");
+      }
+      return audio;
+    },
+  };
+}
