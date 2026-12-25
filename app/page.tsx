@@ -5,6 +5,7 @@ import course from "../content/course.json";
 import delhi from "../content/delhi.json";
 import kolkata from "../content/kolkata.json";
 import { respond, firstTries } from "../lib/ride";
+import { matchesAnswer, recordReview, reviewPhrase } from "../lib/learning";
 import City from "./City";
 import Auto from "./Auto";
 
@@ -58,12 +59,12 @@ const prompts = [
   "Ask what the ride costs.",
   "The quote feels high.",
 ];
-const empty = { done: 0, punched: [] as number[], score: 0 };
-const normalize = (s: string) =>
-  s
-    .normalize("NFC")
-    .toLowerCase()
-    .replace(/[\s?.!,।-]/g, "");
+const empty = {
+  done: 0,
+  punched: [] as number[],
+  score: 0,
+  pending: [] as number[],
+};
 
 export default function Page() {
   const [screen, show] = useState<Screen>("home");
@@ -81,8 +82,9 @@ export default function Page() {
   const [left, leave] = useState(false);
   const [variant, vary] = useState(0);
   const [hint, setHint] = useState(0);
-  const review = step === 5 && id > 0 && screen === "lesson";
-  const expected = review ? id - 1 : id;
+  const [reviewId, setReviewId] = useState(0);
+  const review = step === 5 && screen === "lesson";
+  const expected = review ? reviewId : id;
   useEffect(() => {
     if (!(document.activeElement instanceof HTMLInputElement))
       window.scrollTo(0, 0);
@@ -101,6 +103,7 @@ export default function Page() {
             roman: a.roman,
             meaning: a[lang],
             bridge: a.bridge[lang],
+            alternatives: a.alternatives,
           }));
   const phrases = lessons.map((a) =>
     solo && screen === "ride"
@@ -118,10 +121,10 @@ export default function Page() {
   function load(l: Language, t: Target) {
     setTarget(t);
     setLang(l);
-    setProgress(
-      JSON.parse(localStorage.getItem("parley-" + key(l, t)) || "null") ??
-        empty,
-    );
+    setProgress({
+      ...empty,
+      ...JSON.parse(localStorage.getItem("parley-" + key(l, t)) || "null"),
+    });
   }
   useEffect(() => {
     const l = localStorage.getItem("parley");
@@ -147,6 +150,7 @@ export default function Page() {
   function start(n: number) {
     vary(Math.floor(Math.random() * 6));
     select(n);
+    setReviewId(reviewPhrase(progress.pending, n));
     setStep(0);
     reset();
     miss([]);
@@ -166,9 +170,29 @@ export default function Page() {
     show("reward");
   }
   function advance() {
+    if (
+      review &&
+      !missed.includes(step) &&
+      progress.pending.includes(reviewId)
+    ) {
+      save({
+        ...progress,
+        pending: recordReview(progress.pending, reviewId, false),
+      });
+    }
     reset();
     if (step === 6) finish();
     else setStep(step + 1);
+  }
+  function rememberMistake() {
+    if (missed.includes(step)) return;
+    miss([...missed, step]);
+    if (screen === "lesson") {
+      save({
+        ...progress,
+        pending: recordReview(progress.pending, expected, true),
+      });
+    }
   }
   function wrong() {
     const retry = local("আবার চেষ্টা করুন। ", "फिर कोशिश करें। ");
@@ -183,7 +207,7 @@ export default function Page() {
       );
       setHint(1);
     }
-    if (!missed.includes(step)) miss([...missed, step]);
+    rememberMistake();
   }
   function turn(choice: number) {
     const result = respond(step, choice, fare, solo ? 170 : 210);
@@ -201,13 +225,12 @@ export default function Page() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          const found = phrases.findIndex(
-            (a) =>
-              normalize(a.roman) === normalize(answer) ||
-              normalize(a.native) === normalize(answer),
-          );
-          if (ride) turn(found < 0 ? 99 : found);
-          else if (found === expected) advance();
+          if (ride) {
+            const found = phrases.findIndex((phrase) =>
+              matchesAnswer(answer, phrase),
+            );
+            turn(found < 0 ? 99 : found);
+          } else if (matchesAnswer(answer, phrases[expected])) advance();
           else wrong();
         }}
       >
@@ -269,6 +292,10 @@ export default function Page() {
           : id === 3 && target === "kn"
             ? ["Esh", "tu?"]
             : p.roman.split(/(?=-)| /);
+  const extra = [phrases[0].roman, phrases[3].roman, phrases[5].roman].find(
+    (option) => option !== phrases[id].roman,
+  );
+  const pieces = extra ? [...chunks, extra] : chunks;
   const choices = [id, (id + 1) % 5, (id + 3) % 5];
   function order(list: number[]) {
     const offset =
@@ -521,7 +548,13 @@ export default function Page() {
                   "What does it mean?",
                   "Put it together",
                   "Type the phrase",
-                  review ? "Remember the last stop?" : "From memory",
+                  review
+                    ? progress.pending.includes(reviewId)
+                      ? "Try that phrase again"
+                      : reviewId === id
+                        ? "From memory"
+                        : "Recall an earlier phrase"
+                    : "From memory",
                   id === 4 ? "Ask for a lower fare." : prompts[id],
                 ][step]
               }
@@ -546,14 +579,16 @@ export default function Page() {
                     data-wrong={picked === i}
                     onClick={() => {
                       pick(i);
-                      i === id
-                        ? advance()
-                        : feedback(
-                            phrases[i].meaning +
-                              " = " +
-                              phrases[i].roman +
-                              " · Try again",
-                          );
+                      if (i === id) advance();
+                      else {
+                        rememberMistake();
+                        feedback(
+                          phrases[i].meaning +
+                            " = " +
+                            phrases[i].roman +
+                            " · Try again",
+                        );
+                      }
                     }}
                   >
                     {phrases[i].meaning}
@@ -567,7 +602,7 @@ export default function Page() {
                 <article className="assembly" aria-live="polite">
                   {built.map((i) => (
                     <span key={i}>
-                      {i &&
+                      {i > 0 &&
                       id !== 0 &&
                       !chunks[i].startsWith("-") &&
                       !(id === 3 && target === "kn")
@@ -579,7 +614,7 @@ export default function Page() {
                   {built.length === 0 && "Tap the pieces in order"}
                 </article>
                 <div className="chunks">
-                  {order(chunks.map((_, i) => i)).map((i) => (
+                  {order(pieces.map((_, i) => i)).map((i) => (
                     <button
                       key={i}
                       data-wrong={!!error && picked === i}
@@ -592,7 +627,7 @@ export default function Page() {
                             : (feedback(""), build([...built, i]))
                       }
                     >
-                      {chunks[i]}
+                      {pieces[i]}
                     </button>
                   ))}
                 </div>

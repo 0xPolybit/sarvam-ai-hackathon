@@ -217,3 +217,41 @@ test("tyres roll with the road and stay grounded through a suspension cycle", as
     }
   }
 });
+
+test("reviews an older missed phrase and accepts its alternate spelling", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem("parley", "hi");
+    localStorage.setItem(
+      "parley-hi",
+      JSON.stringify({ done: 2, punched: [], score: 0, pending: [0] }),
+    );
+  });
+  await page.reload();
+  await page.locator(".primary").click();
+  await page.locator(".primary").click();
+  await page.locator(".primary").click();
+  const choose = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await choose(course[2].hi);
+  await choose(course[0].roman);
+  await expect(page.getByRole("status")).toContainText("Next piece: Meter");
+  await choose("Meter");
+  await choose("haaki");
+  const answer = page.locator("input");
+  await answer.fill("Meter haki");
+  await answer.press("Enter");
+  await expect(page.getByRole("heading", { name: course[0].hi })).toBeVisible();
+  await answer.fill("Namaskaara");
+  await answer.press("Enter");
+  await answer.fill("Meter haaki");
+  await answer.press("Enter");
+  await page.reload();
+  expect(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("parley-hi")!).pending,
+    ),
+  ).toEqual([2]);
+});
