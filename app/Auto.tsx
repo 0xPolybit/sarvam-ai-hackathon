@@ -207,7 +207,7 @@ export default function Auto({
           </g>
         ))}
       </g>
-      <path fill="#a8c7bc" d="M-360 142h1080v32H-360z" />
+      <path fill="#4b5557" d="M-360 142h1080v32H-360z" />
       <path
         className="road"
         style={{ animationDuration: `${72 / roadSpeed}s` }}
@@ -216,7 +216,7 @@ export default function Auto({
         strokeWidth="4"
         strokeDasharray="35 37"
       />
-      <ellipse fill="#71998c" cx="179" cy="155" rx={taxi ? 144 : 110} ry="5" />
+      <ellipse fill="#394244" cx="179" cy="155" rx={taxi ? 144 : 110} ry="5" />
       <g
         stroke="#173934"
         strokeWidth="4"

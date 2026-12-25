@@ -29,7 +29,9 @@ for (const lang of ["bn", "hi"] as const)
           await page.locator("input").fill(text);
           await page.locator("input").press("Enter");
         };
-        await page.getByText(lang === "bn" ? "Kolkata" : "Delhi").click();
+        await page
+          .getByRole("button", { name: hindi ? "Bengali" : "Hindi" })
+          .click();
         await page.getByRole("button", { name: "English" }).click();
         await page.getByText(city).click();
         await page.locator(".primary").click();
@@ -47,16 +49,15 @@ for (const lang of ["bn", "hi"] as const)
             "background-color",
             "rgb(255, 235, 226)",
           );
-          await expect(page.locator(".road")).toHaveCSS(
-            "animation-play-state",
-            "paused",
+          await expect(page.locator(".pom")).toHaveAttribute(
+            "data-mood",
+            "oops",
           );
           await click(p.meaning);
-          await expect(page.locator(".road")).toHaveCSS(
-            "animation-play-state",
-            "running",
+          await expect(page.locator(".pom")).toHaveAttribute(
+            "data-mood",
+            "cheer",
           );
-          await expect(page.locator("main")).toBeVisible();
           for (const part of other
             ? i === 0
               ? hindi
@@ -90,11 +91,15 @@ for (const lang of ["bn", "hi"] as const)
         }
         for (const p of items.slice(0, 6))
           await page
-            .getByRole("button", { name: p.roman + " · " + p.meaning })
+            .getByRole("button", { name: p.roman + " " + p.meaning })
             .click();
         await expect(page.locator("article")).toContainText("₹210");
         await page.locator(".primary").click();
         await submit("hello");
+        await expect(page.locator(".road")).toHaveCSS(
+          "animation-play-state",
+          "paused",
+        );
         await expect(page.getByRole("status")).not.toContainText(
           items[0].roman,
         );
@@ -108,29 +113,28 @@ for (const lang of ["bn", "hi"] as const)
           );
         await expect(page.locator("article")).toContainText("₹170");
         await page.reload();
-        await expect(page.locator("small")).toContainText(city);
-        await page.getByText("My tickets").click();
+        await click("My tickets");
         await expect(page.getByText("Used in " + city)).toHaveCount(5);
         await expect(page.getByText(items[1].native)).toBeVisible();
-        await page.locator("header button").click();
-        await expect(page.locator("article")).toContainText("4/5");
+        await click("Your route");
+        await expect(page.getByText("Best 4/5")).toBeVisible();
         await expect(
           page.evaluate(() => document.body.scrollWidth),
         ).resolves.toBe(360);
-        await page.locator("header button").click();
+        await click("Change route");
         await page
-          .getByText(
-            other ? (hindi ? "Kolkata" : "Delhi") : hindi ? "Delhi" : "Kolkata",
-          )
+          .getByRole("button", { name: hindi === other ? "Bengali" : "Hindi" })
           .click();
         await page.getByRole("button", { name: "English" }).click();
-        await page.getByText("Bengaluru · ಕನ್ನಡ").click();
+        await page.getByText("Bengaluru").click();
         await expect(page.locator(".primary")).toContainText("Start");
       },
     );
 test("motion respects system preference", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("parley", "hi"));
+  await page.reload();
   await expect(page.locator(".cab")).toHaveCSS("animation-name", "ride");
   await expect(page.locator(".wheel").first()).toHaveCSS(
     "animation-iteration-count",
@@ -144,9 +148,6 @@ test("motion respects system preference", async ({ page }) => {
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".cab")).toHaveCSS("animation-name", "none");
-  await page.getByText("Delhi").click();
-  await page.getByRole("button", { name: "English" }).click();
-  await page.getByText("Bengaluru").click();
   await page.locator(".primary").click();
   await expect(page.locator(".ticket")).toHaveCSS("animation-name", "none");
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
@@ -173,7 +174,7 @@ test("the driver's discount responds to the chosen phrase", async ({
         .getByRole("button", {
           name:
             course[n].roman +
-            " · " +
+            " " +
             course[n].meaning.en.replace("{place}", "MG Road"),
         })
         .click();
@@ -192,7 +193,7 @@ test("tyres roll with the road and stay grounded through a suspension cycle", as
       route,
     );
     await page.reload();
-    await page.locator(".stops").waitFor();
+    await page.locator(".map").waitFor();
     const samples = await page.locator(".scene").evaluate((svg) => {
       const road = svg.querySelector(".road")!;
       const speed =
@@ -270,7 +271,7 @@ test("interface language is separate from course explanations and the saved rout
   page,
 }) => {
   await page.goto("/");
-  await page.getByText("Kolkata").click();
+  await page.getByRole("button", { name: "Bengali" }).click();
   await expect(
     page.getByRole("heading", { name: "Which language should the app use?" }),
   ).toBeVisible();
@@ -301,7 +302,7 @@ test("interface language is separate from course explanations and the saved rout
 
 test("Hindi home shows Hindi once and offers English", async ({ page }) => {
   await page.goto("/");
-  await page.getByText("Delhi").click();
+  await page.getByRole("button", { name: "Hindi" }).click();
   await expect(page.locator("section button")).toHaveCount(2);
   await expect(
     page.getByRole("button", { name: "हिन्दी", exact: true }),
@@ -346,7 +347,7 @@ for (const [route, lessons, locales] of [
             ? "Park Street"
             : "MG Road";
       for (let index = 0; index < 5; index++) {
-        await page.locator(".stops .row").nth(index).click();
+        await page.locator(".stop").nth(index).click();
         await expect(page.locator(".ticket p")).toHaveText(
           lessons[index].meaning[locale].replace("{place}", place),
         );
@@ -383,38 +384,32 @@ for (const [route, locale, label, firstPhrase, explanation] of [
       { route, locale },
     );
     await page.reload();
-    await page.getByRole("button", { name: new RegExp(label) }).click();
+    const open = () => page.getByRole("button", { name: label }).click();
+    await open();
     await expect(page.getByRole("heading", { name: label })).toBeVisible();
-    const cards = page.locator(".culture-list details");
-    await expect(cards).toHaveCount(7);
-    const first = cards.first();
-    await expect(first.locator("summary")).toHaveAttribute(
-      "aria-current",
-      "step",
-    );
-    await expect(first.locator("summary strong")).toHaveText(firstPhrase);
-    await expect(first.locator(".culture-note")).toBeHidden();
-    await first.locator("summary").focus();
+    const stops = page.locator(".stop");
+    const note = page.locator(".note");
+    await expect(stops).toHaveCount(7);
+    await expect(stops.first()).toHaveAttribute("aria-current", "step");
+    await expect(note).toHaveCount(0);
+    await stops.first().focus();
     await page.keyboard.press("Enter");
-    await expect(first.locator(".culture-note")).toContainText(explanation);
-    await expect(first.locator(".culture-note")).toBeVisible();
-    await expect(first.locator("..")).toHaveAttribute("data-explored", "true");
-    await expect(cards.nth(1).locator("summary")).toHaveAttribute(
-      "aria-current",
-      "step",
-    );
-    await expect(first.locator("a")).toHaveAttribute("href", /^https:\/\//);
-    const joke = cards.last();
-    await expect(joke.locator(".culture-note strong")).toBeHidden();
-    await joke.locator("summary").click();
-    await expect(joke.locator(".culture-note strong")).toBeVisible();
-    await page.locator("header button").click();
-    await expect(page.locator(".stops [aria-current=step]")).toBeVisible();
+    await expect(note.locator("h2")).toHaveText(firstPhrase);
+    await expect(note).toContainText(explanation);
+    await expect(note.locator("a")).toHaveAttribute("href", /^https:\/\//);
+    await page.keyboard.press("Escape");
+    await expect(note).toHaveCount(0);
+    await expect(stops.first()).toHaveAttribute("data-state", "done");
+    await expect(stops.nth(1)).toHaveAttribute("aria-current", "step");
+    await stops.last().click();
+    await expect(note.locator(".reply")).toBeVisible();
+    await note.getByRole("button").click();
+    await expect(note).toHaveCount(0);
+    await page.locator("nav button").first().click();
+    await expect(page.locator(".stop[aria-current=step]")).toBeVisible();
     await page.reload();
-    await page.getByRole("button", { name: new RegExp(label) }).click();
-    await expect(
-      page.locator(".culture-list [data-explored=true]"),
-    ).toHaveCount(2);
+    await open();
+    await expect(page.locator(".stop[data-state=done]")).toHaveCount(2);
     const saved = await page.evaluate(
       (route) => JSON.parse(localStorage.getItem("parley-" + route)!),
       route,
@@ -428,9 +423,20 @@ for (const [route, locale, label, firstPhrase, explanation] of [
       other,
     );
     await page.reload();
-    await page.locator(".path aside .link").first().click();
-    await expect(
-      page.locator(".culture-list [data-explored=true]"),
-    ).toHaveCount(0);
+    await open();
+    await expect(stops).toHaveCount(7);
+    await expect(page.locator(".stop[data-state=done]")).toHaveCount(0);
   });
 }
+
+test("the map opens at the current stop", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem("parley", "hi");
+    localStorage.setItem("parley-hi", JSON.stringify({ done: 5 }));
+  });
+  await page.reload();
+  await expect(page.locator(".stop[aria-current=step]")).toBeInViewport({
+    ratio: 1,
+  });
+});

@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 88" preserveAspectRatio="none" fill="none">
-  <path id="bend" d="M31 -12 L38 0 C55 29 55 59 38 88 L31 100" />
-  <use href="#bend" stroke="#c0cfb9" stroke-width="34"/>
-  <use href="#bend" stroke="#fffdf5" stroke-width="29"/>
-  <use href="#bend" stroke="#535d60" stroke-width="25"/>
-  <use href="#bend" stroke="#fff4c9" stroke-width="2" stroke-dasharray="9 7"/>
-</svg>

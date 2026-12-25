@@ -1,0 +1,66 @@
+// Plain values only, so React Native can import this file unchanged.
+export const color = {
+  ink: "#1c1c1c",
+  muted: "#5f5f5f",
+  line: "#e4e4e4",
+  soft: "#f4f4f4",
+  surface: "#ffffff",
+  yellow: "#ffc42e",
+  yellowEdge: "#d68f00",
+  yellowSoft: "#fff0c2",
+  green: "#0a7a5a",
+  greenEdge: "#075944",
+  greenSoft: "#d9f5e6",
+  coral: "#b93a1c",
+  coralEdge: "#e98f77",
+  coralSoft: "#ffebe2",
+  outline: "#173934",
+  road: "#4b5557",
+} as const;
+
+export const world = {
+  kn: { sky: "#c9eef0", ground: "#c4e8bd", blocks: "#9bd0c8" },
+  hi: { sky: "#d9e4ff", ground: "#dbe7b4", blocks: "#aac3ea" },
+  bn: { sky: "#ffe0bd", ground: "#f9dc95", blocks: "#efb48f" },
+} as const;
+
+// One Baloo cut per script. React Native has no font fallback list: pick by language.
+export const font = {
+  en: "Baloo 2 Variable",
+  hi: "Baloo 2 Variable",
+  bn: "Baloo Da 2 Variable",
+  kn: "Baloo Tamma 2 Variable",
+} as const;
+
+// [size, line height, weight]
+export const type = {
+  display: [34, 38, 800],
+  title: [26, 32, 700],
+  heading: [21, 27, 700],
+  body: [17, 24, 500],
+  label: [15, 20, 600],
+} as const;
+
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
+export const radius = { sm: 12, md: 18, lg: 28, full: 999 } as const;
+export const edge = 4; // depth of a pressable's bottom edge
+export const motion = { press: 90, enter: 220, celebrate: 1100 } as const; // ms
+
+const flat = (prefix: string, values: Record<string, string>) =>
+  Object.entries(values).map(([name, value]) => [`--${prefix}${name}`, value]);
+
+/** The same tokens as CSS variables for the web app. */
+export const cssVariables = Object.fromEntries([
+  ...flat("", color),
+  ...Object.entries(space).map(([k, v]) => [`--space-${k}`, v + "px"]),
+  ...Object.entries(radius).map(([k, v]) => [`--radius-${k}`, v + "px"]),
+  ...Object.entries(type).map(([k, [size, line, weight]]) => [
+    `--type-${k}`,
+    `${weight} ${size}px/${line}px var(--font)`,
+  ]),
+  ["--font", [...new Set(Object.values(font))].map((f) => `"${f}"`).join() + ", sans-serif"],
+  ["--edge", edge + "px"],
+]);
+
+export const worldVariables = (city: keyof typeof world) =>
+  Object.fromEntries(flat("", world[city]));

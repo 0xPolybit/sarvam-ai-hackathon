@@ -1,0 +1,178 @@
+.brand {
+  max-width: 1200px;
+  margin: auto;
+  background: var(--surface);
+}
+.brand-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 56px 56px 0;
+}
+.brand-top > div {
+  flex: 1 1 280px;
+  max-width: 560px;
+  padding-bottom: 56px;
+}
+.brand-top h1 {
+  margin: 32px 0 12px;
+  font: 800 52px/56px var(--font);
+}
+.brand section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 48px 56px 0;
+}
+.brand section:last-child {
+  padding-bottom: 56px;
+}
+.brand h2 {
+  font: var(--type-title);
+}
+.brand p {
+  max-width: 640px;
+}
+.tiles,
+.swatches,
+.voice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.tiles > div {
+  flex: 1 1 220px;
+  min-height: 160px;
+  padding: 24px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  border-radius: 28px;
+  background: var(--soft);
+}
+.tiles .column {
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+.tiles .logo,
+.brand-top .logo {
+  margin: 0;
+}
+.swatches > div {
+  flex: 1 1 200px;
+}
+.swatches div > span {
+  display: block;
+  font: var(--type-label);
+}
+.swatches div > span:first-child {
+  height: 88px;
+  margin-bottom: 10px;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+}
+.swatches p {
+  font: var(--type-label);
+  color: var(--muted);
+}
+.tiles.worlds > div {
+  flex-direction: column;
+  gap: 0;
+  padding: 24px 0 0;
+  overflow: hidden;
+}
+.worlds > div > div {
+  width: 100%;
+  padding: 16px 20px 20px;
+}
+.worlds div div span {
+  display: block;
+  font: var(--type-label);
+}
+.sample {
+  font: 700 28px/40px var(--font);
+}
+.scale > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.scale > div > span:last-child {
+  color: var(--muted);
+}
+.tiles.parts .column {
+  gap: 12px;
+  align-items: stretch;
+  text-align: left;
+}
+.parts > div {
+  flex-basis: 280px;
+}
+.tiles .stones {
+  flex-direction: column;
+  gap: 24px;
+}
+.stones > div {
+  display: flex;
+  gap: 16px;
+}
+.rulers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+.rulers > div {
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.corner,
+.gap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.corner span {
+  width: 56px;
+  height: 36px;
+  border: solid var(--outline);
+  border-width: 3px 0 0 3px;
+}
+.gap span {
+  height: 20px;
+  border-radius: 4px;
+  background: var(--yellow);
+}
+.voice > div {
+  flex: 1 1 260px;
+  padding: 20px 24px;
+  border-radius: 28px;
+  background: var(--coralSoft);
+}
+.voice > div:first-child {
+  background: var(--greenSoft);
+}
+@media (max-width: 700px) {
+  .brand-top,
+  .brand section {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .brand-top h1 {
+    font-size: 40px;
+    line-height: 44px;
+  }
+}
+/* Ticket notches match the tile behind them */
+.parts .ticket-tear span {
+  background: var(--soft);
+}
