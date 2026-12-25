@@ -14,30 +14,17 @@
   <img alt="Next.js and TypeScript" src="https://img.shields.io/badge/Next.js-TypeScript-20211f">
 </p>
 
-Parley is a mobile-first web app for practising everyday conversations in Indian languages. It uses a language you already know to teach useful phrases for your destination, starting with how to take an auto or taxi.
+Parley is a mobile-first web app for the conversations you need in a new Indian city. It starts from a language you already know, teaches short everyday phrases out loud, then puts you in an auto to use them.
 
-## Try a ride
+[![Preview of the Parley demo video](docs/video/preview.gif)](docs/video/parley-day-1.mp4)
 
-| You speak | You can practise |
-| --- | --- |
-| Bengali | Kannada in Bengaluru or Hindi in Delhi |
-| Hindi | Kannada in Bengaluru or Bengali in Kolkata |
+**[Watch the demo video](docs/video/parley-day-1.mp4)** (57 seconds, with sound). It shows what was built on day 1 of the hackathon.
 
-1. Pick your home language, your app language, and your destination. The same Kannada phrase gets a different explanation for a Hindi speaker and a Bengali speaker.
-2. Match meanings, assemble phrases, and type them in the target script or Latin letters. Missed phrases return in later lessons.
-3. Take a guided ride, then try a rematch to a different destination without hints. Your answers change the driver's response and the fictional fare.
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Built with Sarvam](#built-with-sarvam) · [Tests](#tests) · [Hackathon status](#hackathon-status)
 
-Buttons and instructions can use Hindi, your home language, or English. Meanings and explanations follow the app language. Examples still compare the language you know with the one you’re learning. You can change the app language from the button in the top bar.
+## Quick start
 
-Choose a topic in **Chapters** to make it your active course in **Your route**. Getting around is the default chapter. Its 15 lessons and five tests lead to a guided ride and a solo ride. Each other chapter has nine lessons and three tests. After every three lessons, translate all three phrases from memory to unlock the next group. Retries are allowed. The result shows how many answers were correct on the first try.
-
-Progress and tickets are saved separately for each chapter and language pair. Existing ride and Getting around progress are combined when you open the chapter. Previously opened phrase notes do not count as completed lessons.
-
-Earn phrase tickets as you go. Progress and tickets are saved in your browser separately for each route. Practice works without a microphone, account, or API key. Phrases play their recordings automatically as they appear and after a right answer, and you can tap the speaker button beside a phrase to hear it again. Short sound effects play from local files. Use the speaker button in the header to mute all sound. The browser remembers your choice.
-
-## Installation
-
-Install [Node.js 24](https://nodejs.org/) and [Git](https://git-scm.com/), then run the following commands.
+You need [Node.js 24](https://nodejs.org/) and [Git](https://git-scm.com/). You don't need an account or an API key, because the phrase recordings are included.
 
 ```sh
 git clone https://github.com/0xPolybit/sarvam-ai-hackathon.git
@@ -46,72 +33,125 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and choose a language pair to start the first lesson.
+Open [http://localhost:3000](http://localhost:3000), choose the language you speak, and start the first lesson with your sound on.
 
-## Brand and design
+## Why Parley
 
-The brand sheet is a page in the app. Start the server and open [/brand](http://localhost:3000/brand) for the logo, Pom the mascot, colours, type and components. [DESIGN.md](DESIGN.md) holds the rules behind it and how each part carries over to React Native. Every value lives in [`brand/tokens.ts`](brand/tokens.ts).
+If you move from Kolkata to Bengaluru, you need to tell a driver where to go on your first day. Most courses teach everyone the same way. Parley changes the explanation to suit the language you already speak, and each lesson teaches a phrase you can use that day.
 
-## Sarvam integration
-
-The server-side speech adapter lives in [`server/sarvam.ts`](server/sarvam.ts). Both integrations have mocked contract tests. Every word and phrase used in the current courses is recorded with Bulbul and served locally; the app makes no speech API calls at runtime.
-
-| Sarvam product | Implemented in this repo |
+| You speak | You can learn |
 | --- | --- |
-| [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes a short clip in Bengali, Hindi, or Kannada. A local command exercises the adapter. |
-| [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Records unique phrases once in Kannada, Hindi, and Bengali with native Bulbul voices and saves WAV files. The app plays them from local storage. |
+| Bengali | Kannada in Bengaluru or Hindi in Delhi |
+| Hindi | Kannada in Bengaluru or Bengali in Kolkata |
 
-### Phrase audio
+You can use the app in English, Hindi, or, if you speak it, Bengali. Change it at any time from the button in the top bar.
 
-Audio is grouped by target language in `public/audio/{kn,hi,bn}/` and named by a short SHA-1 hash of the phrase. `content/audio.json` maps each exact native phrase to its file for each language. `lib/audio.ts` looks up the recording for a phrase, and `tests/audio.mjs` checks that every phrase in the courses, chapters, joke replies, and solo-ride rematches has a valid WAV file.
+## How it works
 
-Preview which phrases would be recorded without calling the API:
+### Learn from what you know
+
+A Bengali speaker and a Hindi speaker see different explanations of the same Kannada phrase. In each seven-step lesson, you hear the phrase, connect it to your language, match its meaning, build it from pieces, and type it from memory. Answers can be in the local script or Latin letters. Phrases you miss come back in later lessons.
+
+![The same Kannada phrase explained in Bengali and in Hindi, beside the ticket collection](docs/screenshots/bridge.png)
+
+### Follow a chapter
+
+Each chapter is a road with a milestone for every lesson. After every three lessons, a test asks for all three phrases from memory before the road continues.
+
+| Chapter | Lessons | Tests | You learn to |
+| --- | --- | --- | --- |
+| Getting around | 15 | 5 | Greet a driver, agree a fare, ask for directions, and buy a ticket. Ends with two rides |
+| Local sayings | 9 | 3 | Use everyday expressions, a proverb, and a joke |
+| Family relations | 9 | 3 | Talk about your family |
+| Customs | 9 | 3 | Thank, apologize, welcome, and decline politely |
+
+All four routes have the same chapters.
+
+![Choosing a home language, the route map, and the chapter grid](docs/screenshots/overview.png)
+
+### Take the ride
+
+Getting around ends in a practice auto or taxi. The driver answers what you say, and asking for less brings the fictional fare down. The second ride goes somewhere new, and you type every line without hints.
+
+![Bargaining the practice fare from ₹250 to ₹210](docs/screenshots/ride.png)
+
+### Keep your tickets
+
+Every lesson earns a phrase ticket. Open one in **My tickets** to hear it again and see its meaning and the date you earned it. **Revise** starts a quick quiz on up to four random tickets from the current chapter.
+
+Progress is saved in your browser, separately for each route and chapter. The speaker button in the top bar mutes all sound. Animations respect your device's reduced-motion setting.
+
+## Built with Sarvam
+
+| Product | What it does here | Where it runs |
+| --- | --- | --- |
+| [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Voices every phrase the app teaches, with a separate voice for Kannada, Hindi, and Bengali | Recorded once, then played throughout the app |
+| [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes a short Kannada, Hindi, or Bengali clip | Command line only. Speaking practice isn't in the app yet |
+
+Both use the server-side client in [`server/sarvam.ts`](server/sarvam.ts), so the API key never reaches the browser.
+
+### Phrase recordings
+
+The 135 recordings cover every lesson phrase, joke reply, and ride destination: 45 in each language. Phrases play as they appear and again after a right answer, and the speaker button beside a phrase replays it. Storing them means that practice makes no API calls.
+
+Files are grouped by language in `public/audio/{kn,hi,bn}/`, and [`content/audio.json`](content/audio.json) maps each phrase to its file. After adding a phrase to the course, check what is missing and then record it:
 
 ```sh
-npm run sarvam:record
+npm run sarvam:record                       # count missing recordings, no API calls
+npm run sarvam:record -- --live             # record them, uses Sarvam credits
+npm run sarvam:record -- --live --lang kn   # one language: kn, hi, or bn
 ```
 
-Record only missing phrases (`--lang` limits a run to `kn`, `hi`, or `bn`):
+### Transcribe a clip
 
 ```sh
-npm run sarvam:record -- --live
-npm run sarvam:record -- --live --lang kn
+npm run sarvam:transcribe -- clip.wav bn-IN          # preview, no API call
+npm run sarvam:transcribe -- clip.wav bn-IN --live   # send one request
 ```
 
-The recorder skips phrases whose file already exists, so re-running it only fills gaps when new content is added. It uses the `chaitra_kn_conversation`, `simran_hi_conversation`, and `roopa_bn_conversational` voices and updates the manifest after each saved clip.
+Clips can be up to 30 seconds. Use `hi-IN` for Hindi or `kn-IN` for Kannada.
 
-Preview the transcription command without sending audio or making an API call.
+### API key
 
-```sh
-npm run sarvam:transcribe -- clip.wav bn-IN
-```
-
-For an authorized live transcription, set `SARVAM_API_KEY` in your environment or create a local `.env.local` with this setting.
+Only the `--live` commands need a key. Put it in `.env.local`, which Git ignores:
 
 ```dotenv
 SARVAM_API_KEY=your_key_here
 ```
 
-Keep that file local. Git ignores it. With a real audio file of up to 30 seconds, `npm run sarvam:transcribe -- clip.wav bn-IN --live` sends one request and prints the transcript as local JSON. Use `hi-IN` for Hindi or `kn-IN` for Kannada.
+## Project structure
 
-## Verification
+| Path | Contents |
+| --- | --- |
+| `app/` | Screens, illustrations, animation, and sound playback |
+| `lib/` | Course state, answer checking, review, and fare rules |
+| `content/` | Phrases, explanations, chapters, and interface text |
+| `server/`, `scripts/` | Sarvam client and the recording and transcription commands |
+| `brand/` | Colours, type, and motion values |
+| `public/` | Phrase recordings and sound effects |
+
+Parley uses Next.js, React, and TypeScript. The brand sheet is at [/brand](http://localhost:3000/brand) in the running app. [DESIGN.md](DESIGN.md) explains the design rules and how the screens could move to React Native.
+
+## Tests
 
 ```sh
-npm test
+npm test                          # content, recordings, fare rules, mocked Sarvam calls
 npm run build
 npx playwright install chromium
-npx playwright test
+npx playwright test               # all four routes in a real browser
 ```
 
-The unit suite covers course content, recorded audio coverage, fare rules, and mocked speech requests. The browser suite covers all four routes, including saved progress, review, phrase playback, and reduced-motion behavior. Set `PW_BROWSER` if you want Playwright to use an existing Chromium executable.
+The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. None of the tests call Sarvam.
 
-## Hackathon update
+## Hackathon status
 
-- **Track** · Learn a New Skill
-- **Repository** · [0xPolybit/sarvam-ai-hackathon](https://github.com/0xPolybit/sarvam-ai-hackathon)
-- **Progress** · The core ride and all four language routes are playable locally. A hosted demo or demo video is pending.
-- **Sarvam products integrated in code** · Saaras and Bulbul
+Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), in the **Learn a New Skill** track.
 
-Sarvam’s [leaderboard update form](https://www.sarvam.ai/year-end-hackathon#update) asks for the public repository, the email used to register on Luma, and at least one Sarvam product used. Live and video links are optional there. Final submission instructions are shared separately on Discord. [Hackathon FAQ](https://www.sarvam.ai/year-end-hackathon/faq)
+- **Working now** · All four routes, from the first lesson to the solo ride
+- **Languages** · Kannada, Hindi, and Bengali, with an English interface option
+- **Demo video** · [Day 1](docs/video/parley-day-1.mp4)
+- **Live link** · Not available yet
+- **Next** · Speaking practice in the app with Saaras
+- **Needs review** · Fluent speakers haven't checked the phrases and explanations yet
 
-The Delhi and Kolkata phrases are drafts for bilingual review. See the [project plan](docs/PLAN.md) for phrase sources and planned voice work.
+The [original plan](docs/PLAN.md) records the first idea and early phrase sources. Some of it has changed since.
