@@ -1,5 +1,15 @@
 {
   "name": "parley",
+  "description": "Learn everyday phrases for a new Indian city from ten Indian languages, with Sarvam Bulbul voice playback, chapter roads, practice rides, and tickets.",
+  "keywords": [
+    "indian-languages",
+    "language-learning",
+    "sarvam-ai",
+    "bulbul",
+    "text-to-speech",
+    "nextjs",
+    "hackathon"
+  ],
   "private": true,
   "scripts": {
     "dev": "next dev",

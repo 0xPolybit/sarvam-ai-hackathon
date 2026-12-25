@@ -10,11 +10,21 @@
   <a href="https://www.sarvam.ai/year-end-hackathon#update"><img alt="Sarvam Year-End Hackathon" src="https://img.shields.io/badge/Sarvam-Year--End%20Hackathon-075944"></a>
   <img alt="Track: Learn a New Skill" src="https://img.shields.io/badge/Track-Learn%20a%20New%20Skill-ffcb39">
   <a href="https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <img alt="Indian languages: 10" src="https://img.shields.io/badge/Indian%20languages-10-0a7a5a">
   <img alt="Node.js 24" src="https://img.shields.io/badge/Node.js-24-417e38">
   <img alt="Next.js and TypeScript" src="https://img.shields.io/badge/Next.js-TypeScript-20211f">
 </p>
 
 Parley is a mobile-first web app for the conversations you need in a new Indian city. Choose any of ten Indian languages you already know, follow the learning routes suggested for that language, hear short everyday phrases out loud, then put them to use in an auto.
+
+**Highlights**
+
+- **10 Indian languages** as home and target languages: Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, Telugu, and Urdu.
+- **42 suggested routes**, based on Census C-17 bilingualism and kept alongside the original Bengali and Hindi → Kannada routes.
+- **10 interface languages + English**, with translated buttons, lessons, meanings, and explanations.
+- **448 offline phrase recordings** voiced with Sarvam Bulbul, so practice makes no API calls and needs no key.
+- **4 chapters per route**: lessons, recall tests after every three lessons, guided and solo practice rides, phrase tickets, and a quick revision quiz.
+- **Automatic phrase audio**, replay buttons, sound-effect toggle, saved per-route progress, and reduced-motion support.
 
 [![Preview of the Parley demo video](docs/video/preview.gif)](docs/video/parley-day-1.mp4)
 
@@ -77,7 +87,7 @@ Each chapter is a road with a milestone for every lesson. After every three less
 
 All routes have the same chapters, with the phrases taught in the target language you pick.
 
-![Choosing a home language, the route map, and the chapter grid](docs/screenshots/overview.png)
+![Choosing from ten home languages, suggested routes in the city picker, and a Tamil lesson with playback](docs/screenshots/overview.png)
 
 ### Take the ride
 
@@ -95,17 +105,19 @@ Progress is saved in your browser, separately for each route and chapter. The sp
 
 | Product | What it does here | Where it runs |
 | --- | --- | --- |
-| [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Voices every phrase the app teaches in Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, and Telugu, plus a Hindi voice for Urdu (Bulbul has no Urdu voice yet) | Recorded once, then played throughout the app |
-| [Sarvam-Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Produces the Hindi pronunciation text for the Urdu recordings and translates interface and lesson strings into the added app languages | Offline, once, when the recordings and translations are generated |
-| [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes a short clip in the supported languages | Command line only. Speaking practice isn't in the app yet |
+| [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Voices every phrase the app teaches in Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, and Telugu, plus a Hindi voice for Urdu (Bulbul has no Urdu voice yet). Produce all 448 recordings with the `sarvam:record` command | Recorded once, committed to the repo, and played locally throughout the app |
+| [Sarvam-Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Produces the Hindi pronunciation text for the Urdu recordings and drafts the interface, meaning, and explanation translations for the added app languages | Offline content generation; the resulting `content/urdu-speech.json` and `content/translations.ts` are committed, so it is not called at runtime |
+| [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes a short clip in a supported language | Command line only ([`sarvam:transcribe`](scripts/transcribe.mjs)); speaking practice isn't in the app yet |
 
 The speech calls use the server-side client in [`server/sarvam.ts`](server/sarvam.ts), so the API key never reaches the browser.
+
+**Sarvam products used:** Bulbul is used by the app's core learning experience for every phrase recording. Sarvam-Translate was used offline for the committed Urdu pronunciation text and the new app-language translations. Saaras is integrated as a local transcription command, not yet as an in-app feature.
 
 ### Phrase recordings
 
 The 448 recordings cover every lesson phrase, joke reply, and ride destination across all ten target languages. Phrases play as they appear and again after a right answer, and the speaker button beside a phrase replays it. Storing them means that practice makes no API calls. The Urdu recordings are spoken by a Hindi Bulbul voice from Hindi pronunciation text, because Sarvam's text-to-speech API does not yet offer an Urdu voice.
 
-Files are grouped by language in `public/audio/{bn,gu,hi,kn,ml,mr,or,ta,te,ur}/`, and [`content/audio.json`](content/audio.json) maps each phrase to its file. After adding a phrase to the course, check what is missing and then record it:
+Files are grouped by language in `public/audio/{bn,gu,hi,kn,ml,mr,or,ta,te,ur}/`, and [`content/audio.json`](content/audio.json) maps each phrase to its file. The app-language translations live in [`content/translations.ts`](content/translations.ts), route suggestions in [`content/languages.ts`](content/languages.ts), and the newer target-language courses in [`content/targets/`](content/targets/). After adding a phrase to the course, check what is missing and then record it:
 
 ```sh
 npm run sarvam:record                       # count missing recordings, no API calls
@@ -136,10 +148,10 @@ SARVAM_API_KEY=your_key_here
 | --- | --- |
 | `app/` | Screens, illustrations, animation, and sound playback |
 | `lib/` | Course state, answer checking, review, and fare rules |
-| `content/` | Phrases, explanations, chapters, and interface text |
+| `content/` | Phrases, target-language courses, route suggestions, translations, chapters, and interface text |
 | `server/`, `scripts/` | Sarvam client and the recording and transcription commands |
 | `brand/` | Colours, type, and motion values |
-| `public/` | Phrase recordings and sound effects |
+| `public/` | Phrase recordings (448 WAV files) and sound effects |
 
 Parley uses Next.js, React, and TypeScript. The brand sheet is at [/brand](http://localhost:3000/brand) in the running app. [DESIGN.md](DESIGN.md) explains the design rules and how the screens could move to React Native.
 
@@ -152,17 +164,21 @@ npx playwright install chromium
 npx playwright test               # routes and lessons in a real browser
 ```
 
-The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. None of the tests call Sarvam.
+The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. There are 9 Node tests (content, route suggestions, audio coverage, fare rules, mocked Sarvam calls) and 39 Playwright browser tests. None of the tests call Sarvam.
 
 ## Hackathon status
 
-Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), in the **Learn a New Skill** track.
+Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon) in the **Learn a New Skill** track (Resolution 04).
 
-- **Working now** · All ten home languages and their 42 suggested routes, from the first lesson to the solo ride
-- **Languages** · Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, Telugu, and Urdu
-- **Demo video** · [Day 1](docs/video/parley-day-1.mp4)
-- **Live link** · Not available yet
-- **Next** · Speaking practice in the app with Saaras
-- **Needs review** · Fluent speakers haven't checked the new phrases, translations, and explanations yet
+| Points area | Where Parley stands |
+| --- | --- |
+| Project stage | **Building**: the public repo calls Sarvam APIs and the demo video shows the app working; final submission details still need to be sent |
+| Sarvam products | **Bulbul v4 Flash** powers all 448 in-app phrase recordings; **Sarvam-Translate** was used offline for Urdu pronunciation text and interface/lesson translations; **Saaras v4** is available through the CLI transcription command only |
+| Indian languages | **10 languages** work in the app: Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, Telugu, and Urdu |
+| Setup | Quick start above needs only Node.js 24 and Git; no account or API key is required |
+| Demo video | [Day 1 walkthrough](docs/video/parley-day-1.mp4) (57 seconds, with sound; shows the build before the ten-language expansion) |
+| Live link | Not available yet |
+| Next | Publish a live link, refresh the demo video for all ten languages, add in-app speaking practice with Saaras, and get fluent-speaker review |
+| Needs review | New phrases, machine-drafted translations, and explanations haven't been checked by fluent speakers yet |
 
 The [original plan](docs/PLAN.md) records the first idea and early phrase sources. Some of it has changed since.
