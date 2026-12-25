@@ -9,7 +9,7 @@ for (const lang of ["bn", "hi"] as const)
     test(
       lang + (other ? " reciprocal" : " Kannada") + " full unit",
       async ({ page }) => {
-        test.setTimeout(60_000); // about 40 answers, each with a confirm pause
+        test.setTimeout(90_000);
         const hindi = lang === "bn";
         const city = other ? (hindi ? "Delhi" : "Kolkata") : "Bengaluru";
         const entries = other
@@ -88,7 +88,36 @@ for (const lang of ["bn", "hi"] as const)
           await submit(p.roman);
           await click("I used this today");
           await page.locator(".primary").click();
+          if (i === 2) {
+            await expect(page.locator("h1")).toHaveText("Test 1");
+            for (let q = 1; q <= 3; q++) {
+              await expect(page.getByRole("progressbar")).toHaveAttribute(
+                "aria-valuenow",
+                String(q),
+              );
+              const prompt = await page.locator(".step h2").innerText();
+              await submit(
+                items.slice(0, 3).find((item) => item.meaning === prompt)!
+                  .roman,
+              );
+            }
+            await expect(page.locator(".reward")).toContainText(
+              "3/3 first tries",
+            );
+            await page.locator(".primary").click();
+          }
         }
+        await expect(page.locator(".ticket strong")).toHaveText(items[5].roman);
+        // Resume at the two ride milestones with the earlier tickets preserved.
+        await page.evaluate(() => {
+          const key =
+            "parley-" + localStorage.getItem("parley") + "-Getting around";
+          const saved = JSON.parse(localStorage.getItem(key)!);
+          saved.completed = Array.from({ length: 20 }, (_, i) => i);
+          localStorage.setItem(key, JSON.stringify(saved));
+        });
+        await page.reload();
+        await page.locator(".primary").click();
         for (const p of items.slice(0, 6))
           await page
             .getByRole("button", { name: p.roman + " " + p.meaning })
@@ -130,24 +159,56 @@ for (const lang of ["bn", "hi"] as const)
         await expect(page.locator(".primary")).toContainText("Start");
       },
     );
+test("branding only appears during the one-second launch", async ({ page }) => {
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.pauseAt(new Date(Date.now() + 2000));
+  await page.goto("/");
+  await expect(page.locator(".launch .logo")).toHaveText("parley");
+  await page.clock.runFor(999);
+  await expect(page.locator(".launch")).toBeVisible();
+  await page.clock.runFor(1);
+  await expect(page.locator(".logo")).toHaveCount(0);
+  await page.getByRole("button", { name: "Bengali" }).click();
+  await expect(page.locator(".logo")).toHaveCount(0);
+});
+
+test("each chapter has its own animated route scene", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("parley", "hi"));
+  await page.reload();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const [i, selector] of [
+    ".sign-right",
+    ".hello-bubble",
+    ".wave",
+    ".steam",
+  ].entries()) {
+    await page.locator("nav button").nth(1).click();
+    await page.locator(".chapter-card").nth(i).click();
+    const subject = page.locator(".chapter-scene " + selector).first();
+    await expect(subject).toBeVisible();
+    await expect(subject).not.toHaveCSS("animation-name", "none");
+    await expect(page.locator(".logo, .cab")).toHaveCount(0);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(subject).toHaveCSS("animation-name", "none");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+  }
+  await page.locator("nav button").nth(1).click();
+  await expect(page.locator(".chapter-library button")).toHaveCount(4);
+});
+
 test("motion respects system preference", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await page.evaluate(() => localStorage.setItem("parley", "hi"));
   await page.reload();
-  await expect(page.locator(".cab")).toHaveCSS("animation-name", "ride");
-  await expect(page.locator(".wheel").first()).toHaveCSS(
-    "animation-iteration-count",
-    "infinite",
-  );
-  await expect(page.locator(".journey button")).toHaveCount(0);
-  await page.locator(".journey").click();
-  await expect(page.locator(".wheel").first()).toHaveCSS(
-    "animation-play-state",
-    "running",
+  await expect(page.locator(".sign-right")).toHaveCSS(
+    "animation-name",
+    "point",
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator(".cab")).toHaveCSS("animation-name", "none");
+  await expect(page.locator(".sign-right")).toHaveCSS("animation-name", "none");
   await page.locator(".primary").click();
   await expect(page.locator(".ticket")).toHaveCSS("animation-name", "none");
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
@@ -159,8 +220,8 @@ test("the driver's discount responds to the chosen phrase", async ({
   await page.evaluate(() => {
     localStorage.setItem("parley", "hi");
     localStorage.setItem(
-      "parley-hi",
-      JSON.stringify({ done: 5, score: 0, punched: [] }),
+      "parley-hi-Getting around",
+      JSON.stringify({ completed: Array.from({ length: 20 }, (_, i) => i) }),
     );
   });
   for (const [choice, drop] of [
@@ -188,12 +249,16 @@ test("tyres roll with the road and stay grounded through a suspension cycle", as
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   for (const route of ["hi", "hi-bn"]) {
-    await page.evaluate(
-      (value) => localStorage.setItem("parley", value),
-      route,
-    );
+    await page.evaluate((value) => {
+      localStorage.setItem("parley", value);
+      localStorage.setItem(
+        "parley-" + value + "-Getting around",
+        JSON.stringify({ completed: Array.from({ length: 20 }, (_, i) => i) }),
+      );
+    }, route);
     await page.reload();
-    await page.locator(".map").waitFor();
+    await page.locator(".primary").click();
+    await page.locator(".cab").waitFor();
     const samples = await page.locator(".scene").evaluate((svg) => {
       const road = svg.querySelector(".road")!;
       const speed =
@@ -263,7 +328,8 @@ test("reviews an older missed phrase and accepts its alternate spelling", async 
   await page.reload();
   expect(
     await page.evaluate(
-      () => JSON.parse(localStorage.getItem("parley-hi")!).pending,
+      () =>
+        JSON.parse(localStorage.getItem("parley-hi-Getting around")!).pending,
     ),
   ).toEqual([2]);
 });
@@ -293,9 +359,7 @@ test("interface language is separate from course explanations and the saved rout
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
   await page.getByRole("button", { name: /ऐप की भाषा बदलें/ }).click();
   await page.getByRole("button", { name: "বাংলা", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "অটোতে আপনার প্রথম যাত্রা" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "চলাফেরা" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "bn");
   await expect(page.getByRole("button", { name: /শুরু করুন/ })).toBeVisible();
 });
@@ -347,7 +411,10 @@ for (const [route, lessons, locales] of [
             ? "Park Street"
             : "MG Road";
       for (let index = 0; index < 5; index++) {
-        await page.locator(".stop").nth(index).click();
+        await page
+          .locator(".stop")
+          .nth(index + Math.floor(index / 3))
+          .click();
         await expect(page.locator(".ticket p")).toHaveText(
           lessons[index].meaning[locale].replace("{place}", place),
         );
@@ -386,9 +453,11 @@ for (const [route, locale, label, firstPhrase] of [
       await expect(cards).toHaveCount(4);
       await cards.nth(i).click();
       await expect(tabs.first()).toHaveAttribute("aria-current", "page");
-      await expect(page.locator(".stop")).toHaveCount(12);
-      await expect(page.locator(".stop:disabled")).toHaveCount(11);
-      for (const n of [3, 7, 11])
+      await expect(page.locator(".stop")).toHaveCount(i === 0 ? 22 : 12);
+      await expect(page.locator(".stop:disabled")).toHaveCount(
+        i === 0 ? 21 : 11,
+      );
+      for (const n of i === 0 ? [3, 7, 11, 15, 19] : [3, 7, 11])
         await expect(
           page.locator(".stop").nth(n).locator(".stop-test"),
         ).toBeVisible();
@@ -405,8 +474,7 @@ for (const [route, locale, label, firstPhrase] of [
     await page.locator("header button").click();
     await tabs.nth(1).click();
     await expect(cards.nth(1)).toContainText("0%");
-    await page.locator(".ride-link").click();
-    await expect(page.locator(".stop")).toHaveCount(7);
+    await expect(page.locator(".chapter-library button")).toHaveCount(4);
   });
 }
 
@@ -469,7 +537,7 @@ test("three complete lessons unlock a recall test and save chapter progress", as
   await page.getByRole("button", { name: "Chapters" }).click();
   await expect(page.locator(".chapter-card").nth(2)).toContainText("33%");
   await expect(page.locator(".chapter-card").first()).toContainText("0%");
-  await page.locator(".ride-link").click();
+  await page.locator(".chapter-card").first().click();
   await expect(page.locator(".stop").first()).toHaveAttribute(
     "aria-current",
     "step",
@@ -516,10 +584,7 @@ test("Pom drives on after a finished stop", async ({ page }) => {
   await page.locator(".chapter-card").first().click();
   await page.getByRole("button", { name: "Chapters" }).click();
   await page.evaluate(() =>
-    localStorage.setItem(
-      "parley-hi-Getting around",
-      JSON.stringify({ done: 1 }),
-    ),
+    localStorage.setItem("parley-hi", JSON.stringify({ done: 1 })),
   );
   await page.locator(".chapter-card").first().click();
   const pom = page.locator(".map-pom");
@@ -529,4 +594,31 @@ test("Pom drives on after a finished stop", async ({ page }) => {
   await expect
     .poll(() => pom.evaluate((el) => el.getAnimations().length))
     .toBe(0);
+});
+
+test("Getting around merges both previous roads without skipping tests", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem("parley", "hi");
+    localStorage.setItem(
+      "parley-hi",
+      JSON.stringify({ done: 7, score: 4, punched: [0] }),
+    );
+    localStorage.setItem(
+      "parley-hi-Getting around",
+      JSON.stringify({ done: 4, punched: [1] }),
+    );
+  });
+  await page.reload();
+  await expect(page.locator("h1")).toHaveText("Getting around");
+  await expect(page.locator(".stop[data-state=done]")).toHaveCount(11);
+  await expect(page.locator(".stop[aria-current]")).toContainText("Test 1");
+  await expect(page.locator(".stop").last()).toContainText("Best 4/5");
+  await page.getByRole("button", { name: "My tickets" }).click();
+  await expect(page.locator(".ticket")).toHaveCount(8);
+  await expect(page.locator(".stamp")).toHaveCount(2);
+  await page.getByRole("button", { name: "Chapters" }).click();
+  await expect(page.locator(".chapter-card").first()).toContainText("50%");
 });

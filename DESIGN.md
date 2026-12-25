@@ -25,7 +25,7 @@ Durations are `motion` in `brand/tokens.ts`. Curves are at the top of `app/style
 
 | Moment | What moves |
 | --- | --- |
-| Change screen | Screens slide the way the learner is heading. Pom, the bottom sheet, the button dock and the tab highlight carry over instead of redrawing |
+| Change screen | Screens slide the way the learner is heading. Pom, the bottom sheet and the button dock carry over. The tab bar stays still and the active icon changes immediately |
 | Next step | The new question slides in from the right. The text field stays put so the keyboard does too |
 | Right answer | It turns green and hops, the rest fade and Pom cheers for `confirm`, then the lesson moves on. Progress is saved before the pause |
 | Wrong answer | The answer shakes and turns coral, and Pom looks worried |

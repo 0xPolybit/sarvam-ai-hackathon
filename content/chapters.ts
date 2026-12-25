@@ -700,4 +700,10 @@ export const isTest = (index: number) => index % 4 === 3;
 export const lessonIndex = (index: number) =>
   Math.floor(index / 4) * 3 + (isTest(index) ? 0 : index % 4);
 export const moduleCount = (chapter: Chapter) =>
-  (chapters[chapter].length / 3) * 4;
+  (chapters[chapter].length / 3) * 4 + (chapter === "Getting around" ? 10 : 0);
+
+// Getting around starts with two groups of ride phrases and ends with two practice rides.
+export const rideStart = moduleCount("Getting around") - 2;
+export const isRide = (chapter: Chapter, index: number) =>
+  chapter === "Getting around" && index >= rideStart;
+export const lessonModule = (lesson: number) => lesson + Math.floor(lesson / 3);

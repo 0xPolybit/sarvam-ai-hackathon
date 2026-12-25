@@ -79,6 +79,24 @@ header {
   height: 64px;
   padding: 0 var(--space-lg);
 }
+main:is(.path, .book, .culture) header {
+  justify-content: space-between;
+}
+.home .dots {
+  margin-right: auto;
+}
+.launch {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: var(--greenSoft);
+}
+.launch .logo {
+  margin: 0;
+  gap: 12px;
+}
 .logo {
   display: flex;
   align-items: center;
@@ -489,6 +507,7 @@ nav {
   bottom: 0;
   z-index: 2;
   margin-top: auto;
+  border-top: 1px solid var(--line);
   display: flex;
   height: calc(72px + env(safe-area-inset-bottom));
   padding: 0 var(--space-sm) env(safe-area-inset-bottom);
@@ -516,10 +535,6 @@ nav [aria-current] {
 }
 nav [aria-current] svg {
   background: var(--yellow);
-}
-.culture nav,
-.book nav {
-  border-top: 1px solid var(--line);
 }
 
 /* Lessons and rides */
@@ -808,11 +823,67 @@ input:focus-visible {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .launch {
+    animation: launch-exit 1s ease-in both;
+  }
+  @keyframes launch-exit {
+    0%, 85% { opacity: 1; }
+    100% { opacity: 0; visibility: hidden; }
+  }
+  .chapter-scene .sign-right {
+    --offset: 9px;
+    animation: point 3s ease-in-out infinite;
+  }
+  .chapter-scene .sign-left {
+    --offset: -9px;
+    animation: point 3s ease-in-out -1.5s infinite;
+  }
+  @keyframes point {
+    0%, 40%, 100% { transform: translateX(0); }
+    20% { transform: translateX(var(--offset)); }
+  }
+  .chapter-scene :is(.hello-bubble, .answer-bubble) {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: chat 3.2s ease-in-out infinite;
+  }
+  .chapter-scene .answer-bubble {
+    animation-delay: -1.6s;
+  }
+  @keyframes chat {
+    0%, 38%, 100% { transform: none; }
+    18% { transform: translateY(-5px) scale(1.06); }
+  }
+  .chapter-scene .wave {
+    transform-origin: 26px 71px;
+    animation: wave 3s ease-in-out infinite;
+  }
+  @keyframes wave {
+    0%, 40%, 100% { transform: none; }
+    10%, 30% { transform: rotate(16deg); }
+    20% { transform: rotate(-6deg); }
+  }
+  .chapter-scene .relative {
+    animation: family-bob 3s ease-in-out infinite;
+  }
+  .chapter-scene g:nth-child(3) > .relative { animation-delay: -1s; }
+  .chapter-scene g:nth-child(4) > .relative { animation-delay: -2s; }
+  @keyframes family-bob {
+    50% { transform: translateY(-3px); }
+  }
+  .chapter-scene .steam {
+    animation: steam 1.8s ease-out infinite;
+  }
+  @keyframes steam {
+    0% { opacity: 0; transform: translateY(5px); }
+    32% { opacity: 1; }
+    100% { opacity: 0; transform: translate(3px, -15px); }
+  }
+
   .key,
   .icon,
   .chip,
-  .link,
-  nav button {
+  .link {
     transition: transform var(--motion-press) var(--ease-out);
   }
   .step .key,
@@ -823,7 +894,7 @@ input:focus-visible {
       border-color 160ms ease,
       opacity 160ms ease;
   }
-  :is(.icon, .chip, .link, nav button):active:enabled {
+  :is(.icon, .chip, .link):active:enabled {
     transform: scale(0.95);
   }
   .dock {
@@ -982,9 +1053,6 @@ input:focus-visible {
   nav {
     view-transition-name: tabs;
   }
-  nav [aria-current] svg {
-    view-transition-name: tab;
-  }
   [data-nav="forward"] {
     --arrive: 36px 0;
     --leave: -24px 0;
@@ -1007,6 +1075,18 @@ input:focus-visible {
   ::view-transition-group(*) {
     animation-duration: var(--motion-screen);
     animation-timing-function: var(--ease-in-out);
+  }
+  /* Keep the bar still and switch the selected icon immediately. */
+  ::view-transition-group(tabs) {
+    z-index: 1;
+    animation: none;
+  }
+  ::view-transition-old(tabs):not(:only-child) {
+    display: none;
+  }
+  ::view-transition-new(tabs):not(:only-child) {
+    animation: none;
+    mix-blend-mode: normal;
   }
   ::view-transition-old(root) {
     animation: leave 0.16s var(--ease-out) both;
@@ -1218,7 +1298,6 @@ input:focus-visible {
   font: var(--type-label);
 }
 .chapter-library > p { margin: -12px 0 18px; }
-.ride-link { margin-top: 24px; width: 100%; }
 .chapter-progress {
   width: 100%;
   margin-top: auto;

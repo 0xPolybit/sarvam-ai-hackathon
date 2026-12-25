@@ -27,7 +27,7 @@ export function Ticket({
       <div className="ticket-stub">
         <span>{city}</span>
         <span>
-          {code} 0{number}
+          {code} {String(number).padStart(2, "0")}
         </span>
       </div>
       <div className="ticket-tear">
