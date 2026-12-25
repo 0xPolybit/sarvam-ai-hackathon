@@ -1487,3 +1487,9 @@ input:focus-visible {
     padding-inline: 8px;
   }
 }
+
+.lesson-reply {
+  display: grid;
+  gap: 4px;
+  margin-top: var(--space-sm);
+}

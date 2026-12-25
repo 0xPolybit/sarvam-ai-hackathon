@@ -465,6 +465,7 @@ export default function Page() {
               earned={earned}
               phrases={phrases}
               language={target}
+              recallLanguage={parley.recallLanguage}
               t={t}
               ticket={ticket}
               play={sound.play}
@@ -514,7 +515,9 @@ export default function Page() {
             {test ? (
               <>
                 <p>{t("Translate from memory")}</p>
-                <h2 lang={appLanguage}>{phrases[parley.expected].meaning}</h2>
+                <h2 lang={parley.recallLanguage}>
+                  {phrases[parley.expected].recall}
+                </h2>
               </>
             ) : (
               <>
@@ -522,17 +525,25 @@ export default function Page() {
                 {step === 1 && (
                   <p className="bridge" lang={appLanguage}>
                     {phrase.bridge}
-                    {parley.source && (
+                    {parley.chapterEntry?.source && (
                       <>
                         {" "}
                         <a
-                          href={parley.source}
+                          href={parley.chapterEntry.source}
                           target="_blank"
                           rel="noreferrer"
                         >
                           {t("Source")}
                         </a>
                       </>
+                    )}
+                    {parley.chapterEntry?.reply && (
+                      <span className="lesson-reply">
+                        <strong lang={target}>
+                          {parley.chapterEntry.reply}
+                        </strong>
+                        <span>{parley.chapterEntry.replyRoman}</span>
+                      </span>
                     )}
                   </p>
                 )}
@@ -594,9 +605,13 @@ export default function Page() {
                   </>
                 )}
                 {step === 5 && (
-                  <h2 lang={appLanguage}>{phrases[parley.expected].meaning}</h2>
+                  <h2 lang={parley.recallLanguage}>
+                    {phrases[parley.expected].recall}
+                  </h2>
                 )}
-                {step === 6 && !parley.ridePhrase && <h2>{phrase.meaning}</h2>}
+                {step === 6 && !parley.ridePhrase && (
+                  <h2 lang={parley.recallLanguage}>{phrase.recall}</h2>
+                )}
                 {step === 6 && parley.ridePhrase && id === 1 && (
                   <h2>{route.place}</h2>
                 )}

@@ -335,11 +335,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
       roman: "Aj cha ke khaowabe?",
       note: {
         en: "“Who’s buying the tea today?” “You… I’m buying the biscuits!” The speaker splits the treat to avoid paying for the tea.",
-        hi: "“आज चाय कौन पिलाएगा?” “आप… बिस्कुट मैं खिलाऊँगा!” बोलने वाला चाय का खर्च टालने के लिए दावत बाँट रहा है।",
-        bn: "“আজ চা কে খাওয়াবে?” “আপনি… বিস্কুট আমি খাওয়াব!” চায়ের খরচ এড়াতে আপ্যায়নটা ভাগ করাই রসিকতা।",
+        hi: "“आज चाय कौन पिलाएगा?” “तुम… बिस्कुट मैं खिलाऊँगा!” बोलने वाला चाय का खर्च टालने के लिए दावत बाँट रहा है।",
+        bn: "“আজ চা কে খাওয়াবে?” “তুমি… বিস্কুট আমি খাওয়াব!” চায়ের খরচ এড়াতে আপ্যায়নটা ভাগ করাই রসিকতা।",
       },
-      reply: "আপনি… বিস্কুট আমি খাওয়াব!",
-      replyRoman: "Apni… biskut ami khaowabo!",
+      reply: "তুমি… বিস্কুট আমি খাওয়াব!",
+      replyRoman: "Tumi… biskut ami khaowabo!",
     },
   ],
 };
@@ -431,7 +431,7 @@ const vocabulary = {
     note: {
       en: "Offer tea after your guest sits down.",
       hi: "बैठने के बाद मेहमान को चाय दें।",
-      bn: "অতিথি বসলে চা দিতে চান কি না জিজ্ঞেস করুন।",
+      bn: "অতিথি বসলে তিনি চা খাবেন কি না জিজ্ঞেস করুন।",
     },
   },
   "Please sit": {

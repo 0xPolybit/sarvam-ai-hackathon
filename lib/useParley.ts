@@ -159,10 +159,12 @@ export function useParley(play: (effect: SoundEffect) => void) {
       : target === "bn"
         ? kolkata
         : course.map((entry) => ({ ...entry, bridge: entry.bridge[lang] }));
+  const recallLanguage = appLanguage === target ? lang : appLanguage;
   const rideLessons = entries.map((entry) => ({
     ...entry,
     meaning: entry.meaning[appLanguage].replace("{place}", route.place),
     bridge: entry.bridge[appLanguage],
+    recall: entry.meaning[recallLanguage].replace("{place}", route.place),
   }));
   const t = (
     message: Parameters<typeof translate>[1],
@@ -182,9 +184,9 @@ export function useParley(play: (effect: SoundEffect) => void) {
       native: entry.phrase,
       roman: entry.roman,
       meaning: entry.meaning?.[appLanguage] ?? t(label),
-      bridge: [entry.note[appLanguage], entry.reply, entry.replyRoman]
-        .filter(Boolean)
-        .join(" "),
+      recall:
+        entry.meaning?.[recallLanguage] ?? translate(recallLanguage, label),
+      bridge: entry.note[appLanguage],
       alternatives: [] as string[],
     };
   });
@@ -198,20 +200,19 @@ export function useParley(play: (effect: SoundEffect) => void) {
           roman: a.roman.replace(route.place, place),
           native: a.native.replace(route.script, route.replacement),
           meaning: a.meaning.replace(route.place, place),
+          recall: a.recall.replace(route.place, place),
         }
       : a,
   );
   const p = phrases[id];
-  const labels = [
-    ...(travel ? lessonTitles : []),
-    ...chapterEntries.map((entry) => entry.category),
-  ];
   const titles = Array.from({ length: moduleCount(chapter) }, (_, i) => {
     if (isRide(chapter, i))
       return t(i === rideStart ? "Take the ride" : "Ride on your own");
     return isTest(i)
       ? t("Test {number}", { number: (i + 1) / 4 })
-      : t(labels[lessonIndex(i)]);
+      : travel && lessonIndex(i) < lessonTitles.length
+        ? t(lessonTitles[lessonIndex(i)])
+        : lessons[lessonIndex(i)].meaning;
   });
   const next = titles.findIndex((_, i) => !progress.completed.includes(i));
   const earned = lessons.flatMap((_, i) =>
@@ -338,7 +339,8 @@ export function useParley(play: (effect: SoundEffect) => void) {
   }
   function wrong() {
     const retry = t("Try again") + ". ";
-    if (screen === "ride")
+    if (test) feedback(t("Try again"));
+    else if (screen === "ride")
       feedback(retry + (solo ? "" : phrases[Math.min(step, 5)].meaning));
     else if (!test && step === 3)
       feedback(retry + t("Next piece") + ": " + chunks[built.length]);
@@ -531,7 +533,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
     editingLanguage,
     error,
     expected,
-    source: chapterEntries[id - (travel ? lessonTitles.length : 0)]?.source,
+    chapterEntry: chapterEntries[id - (travel ? lessonTitles.length : 0)],
     objection: rideLessons[6],
     ride,
     ridePhrase,
@@ -550,6 +552,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
     lang,
     left,
     lessons,
+    recallLanguage,
     order,
     phrases,
     picked,

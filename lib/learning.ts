@@ -3,7 +3,8 @@ function normalize(answer: string) {
     .normalize("NFC")
     .toLowerCase()
     .replace(/[\s\-‐‑–—]+/gu, " ")
-    .replace(/[?.!,।]+$/u, "")
+    .replace(/[,،]/gu, "")
+    .replace(/[?.!।॥]+$/u, "")
     .trim();
 }
 

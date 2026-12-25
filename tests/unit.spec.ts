@@ -765,3 +765,28 @@ test("a malformed chapter save leaves the route and other chapters available", a
   await page.getByRole("button", { name: "Chapters" }).click();
   await expect(page.locator(".chapter-card").nth(1)).toContainText("8%");
 });
+
+test("Delhi recall uses Bengali cues when the interface is Hindi", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("parley", "bn-hi");
+    localStorage.setItem("parley-app-language", "hi");
+    localStorage.setItem(
+      "parley-bn-hi-Getting around",
+      JSON.stringify({ completed: [0, 1, 2] }),
+    );
+  });
+  await page.goto("/");
+  await page.locator(".stop").nth(3).click();
+  await expect(page.getByRole("heading", { name: "परीक्षा 1" })).toBeVisible();
+  const prompt = page.locator(".step h2");
+  await expect(prompt).toHaveAttribute("lang", "bn");
+  await expect(prompt).toHaveText(/নমস্কার|সাকেত|Saket|মিটার/);
+  const answer = page.getByRole("textbox");
+  for (let i = 0; i < 2; i++) {
+    await answer.fill("wrong");
+    await answer.press("Enter");
+    await expect(page.getByRole("status")).toHaveText("फिर कोशिश करें");
+  }
+});

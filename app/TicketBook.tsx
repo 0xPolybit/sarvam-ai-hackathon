@@ -6,12 +6,13 @@ import type { translate } from "../content/ui";
 import { matchesAnswer } from "../lib/learning";
 import type { SoundEffect } from "../lib/useParley";
 
-type Phrase = Parameters<typeof matchesAnswer>[1] & { meaning: string };
+type Phrase = Parameters<typeof matchesAnswer>[1] & { recall: string };
 
 export function TicketBook({
   earned,
   phrases,
   language,
+  recallLanguage,
   t,
   ticket,
   play,
@@ -19,6 +20,7 @@ export function TicketBook({
   earned: number[];
   phrases: Phrase[];
   language: string;
+  recallLanguage: string;
   t: (
     message: Parameters<typeof translate>[1],
     values?: Parameters<typeof translate>[2],
@@ -149,7 +151,7 @@ export function TicketBook({
               {t("{step} of {total}", { step: index + 1, total: quiz.length })}{" "}
               · {t("Translate from memory")}
             </p>
-            <h3>{question.meaning}</h3>
+            <h3 lang={recallLanguage}>{question.recall}</h3>
             {result === null ? (
               <>
                 <input
