@@ -9,6 +9,7 @@ for (const lang of ["bn", "hi"] as const)
     test(
       lang + (other ? " reciprocal" : " Kannada") + " full unit",
       async ({ page }) => {
+        test.setTimeout(60_000); // about 40 answers, each with a confirm pause
         const hindi = lang === "bn";
         const city = other ? (hindi ? "Delhi" : "Kolkata") : "Bengaluru";
         const entries = other
@@ -54,10 +55,9 @@ for (const lang of ["bn", "hi"] as const)
             "oops",
           );
           await click(p.meaning);
-          await expect(page.locator(".pom")).toHaveAttribute(
-            "data-mood",
-            "cheer",
-          );
+          await expect(
+            page.getByRole("heading", { name: "Put it together" }),
+          ).toBeVisible();
           for (const part of other
             ? i === 0
               ? hindi
@@ -439,4 +439,40 @@ test("the map opens at the current stop", async ({ page }) => {
   await expect(page.locator(".stop[aria-current=step]")).toBeInViewport({
     ratio: 1,
   });
+});
+
+test("a right answer is confirmed before the next step", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("parley", "hi"));
+  await page.reload();
+  await page.locator(".primary").click();
+  await page.locator(".primary").click();
+  await page.locator(".primary").click();
+  const answer = page.getByRole("button", { name: "Hello", exact: true });
+  await answer.click();
+  await expect(answer).toHaveAttribute("data-right", "true");
+  await expect(answer).toBeDisabled();
+  await expect(page.locator(".pom")).toHaveAttribute("data-mood", "cheer");
+  // Leaving during the pause must not pull the learner back in.
+  await page.getByRole("button", { name: "Back to lessons" }).click();
+  await page.clock.runFor(1000);
+  await expect(page.locator(".map")).toBeVisible();
+});
+
+test("Pom drives on after a finished stop", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("parley", "hi"));
+  await page.reload();
+  await page.getByRole("button", { name: "Beyond the ride" }).click();
+  await page.locator(".stop").first().click();
+  await page.locator(".note .key").click();
+  const pom = page.locator(".map-pom");
+  await expect
+    .poll(() => pom.evaluate((el) => el.getAnimations().length))
+    .toBe(1);
+  await expect
+    .poll(() => pom.evaluate((el) => el.getAnimations().length))
+    .toBe(0);
 });

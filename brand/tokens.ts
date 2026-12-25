@@ -44,7 +44,13 @@ export const type = {
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 12, md: 18, lg: 28, full: 999 } as const;
 export const edge = 4; // depth of a pressable's bottom edge
-export const motion = { press: 90, enter: 220, celebrate: 1100 } as const; // ms
+export const motion = {
+  press: 120,
+  screen: 280,
+  confirm: 420, // how long a right answer stays green before the next step
+  drive: 900, // Pom, per stop
+  celebrate: 1100,
+} as const; // ms
 
 const flat = (prefix: string, values: Record<string, string>) =>
   Object.entries(values).map(([name, value]) => [`--${prefix}${name}`, value]);
@@ -60,6 +66,7 @@ export const cssVariables = Object.fromEntries([
   ]),
   ["--font", [...new Set(Object.values(font))].map((f) => `"${f}"`).join() + ", sans-serif"],
   ["--edge", edge + "px"],
+  ...Object.entries(motion).map(([k, v]) => [`--motion-${k}`, v + "ms"]),
 ]);
 
 export const worldVariables = (city: keyof typeof world) =>

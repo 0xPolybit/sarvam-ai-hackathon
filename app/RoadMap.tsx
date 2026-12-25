@@ -1,7 +1,10 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { SquareLock02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
-import { color } from "../brand/tokens";
+import { color, motion } from "../brand/tokens";
+import { easeInOut, easeOut, reduced } from "./motion";
 import { Pom } from "./Pom";
 
 const width = 360;
@@ -9,6 +12,19 @@ const row = 140;
 const finish = 290;
 const roadX = (i: number) => (i % 2 ? 282 : 78);
 const midY = (i: number) => row * i + row / 2;
+
+const curve = (points: number[][]) =>
+  points
+    .map(([x, y], i) => {
+      if (!i) return `M${x} ${y}`;
+      const [px, py] = points[i - 1];
+      const mid = (py + y) / 2;
+      return `C${px} ${mid} ${x} ${mid} ${x} ${y}`;
+    })
+    .join("");
+
+// Where Pom was last seen on each map, so it can drive on from there.
+const parked = new Map<string, number>();
 
 type StoneState = "done" | "now" | "open" | "locked";
 export type Stop = {
@@ -29,7 +45,12 @@ export function Stone({
   number: number;
   label?: string;
 }) {
-  const icon = { done: Tick02Icon, locked: SquareLock02Icon, now: null, open: null }[state];
+  const icon = {
+    done: Tick02Icon,
+    locked: SquareLock02Icon,
+    now: null,
+    open: null,
+  }[state];
   return (
     <span className="stone" data-state={state}>
       <span className="stone-cap" />
@@ -73,9 +94,11 @@ function Tree({ x, y, palm }: { x: number; y: number; palm: boolean }) {
 
 /** A winding road with a milestone stone beside each stop. */
 export function RoadMap({
+  name,
   stops,
   destination,
 }: {
+  name: string;
   stops: Stop[];
   destination?: ReactNode;
 }) {
@@ -86,17 +109,52 @@ export function RoadMap({
     ...stops.map((_, i) => [roadX(i), midY(i)]),
     [180, end],
   ];
-  const road = points
-    .map(([x, y], i) => {
-      if (!i) return `M${x} ${y}`;
-      const [px, py] = points[i - 1];
-      const mid = (py + y) / 2;
-      return `C${px} ${mid} ${x} ${mid} ${x} ${y}`;
-    })
-    .join("");
+  const road = curve(points);
   const current = stops.findIndex(({ state }) => state === "now");
+  const map = useRef<HTMLDivElement>(null);
+  const pom = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const from = parked.get(name);
+    parked.set(name, current);
+    if (from === undefined || from < 0 || current <= from || reduced()) return;
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute(
+      "d",
+      curve(
+        Array.from({ length: current - from + 1 }, (_, i) => [
+          roadX(from + i),
+          midY(from + i),
+        ]),
+      ),
+    );
+    const length = path.getTotalLength();
+    const duration = Math.min(motion.drive * (current - from), 1600);
+    pom.current?.animate(
+      Array.from({ length: 31 }, (_, i) => {
+        const { x, y } = path.getPointAtLength((length * i) / 30);
+        return {
+          transform: `translate(${x - roadX(current)}px, ${y - midY(current)}px)`,
+        };
+      }),
+      { duration, delay: motion.screen, easing: easeInOut, fill: "backwards" },
+    );
+    const stones = map.current!.querySelectorAll(".stone");
+    for (let i = from; i <= current; i++)
+      stones[i].animate(
+        [
+          { transform: "scale(1)" },
+          { transform: "translateY(-8px) scale(1.12)" },
+          { transform: "scale(1)" },
+        ],
+        {
+          duration: 360,
+          delay: motion.screen + (duration * (i - from)) / (current - from),
+          easing: easeOut,
+        },
+      );
+  }, [name, current]);
   return (
-    <div className="map" style={{ height }}>
+    <div className="map" ref={map} style={{ height }}>
       <svg
         className="map-road"
         width={width}
@@ -108,7 +166,12 @@ export function RoadMap({
         <path d={road} stroke={color.outline} strokeWidth="50" />
         <path d={road} stroke="#fffdf5" strokeWidth="44" />
         <path d={road} stroke={color.road} strokeWidth="36" />
-        <path d={road} stroke="#ffe79c" strokeWidth="3" strokeDasharray="14 14" />
+        <path
+          d={road}
+          stroke="#ffe79c"
+          strokeWidth="3"
+          strokeDasharray="14 14"
+        />
         {stops.slice(1).map(({ key }, i) => (
           <Tree
             key={key}
@@ -141,7 +204,11 @@ export function RoadMap({
       {current >= 0 && (
         <span
           className="map-pom"
-          style={{ top: midY(current) - 38, marginLeft: roadX(current) - width / 2 - (current % 2 ? 30 : 42) }}
+          ref={pom}
+          style={{
+            top: midY(current) - 38,
+            marginLeft: roadX(current) - width / 2 - (current % 2 ? 30 : 42),
+          }}
         >
           <Pom size={72} />
         </span>

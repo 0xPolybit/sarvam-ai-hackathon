@@ -19,6 +19,23 @@ Open `/brand` in the running app to see all of this drawn with the real componen
 - **Touch:** primary controls sit at the bottom, and touch targets are at least 44px high.
 - **Motion** reacts to something the learner did. It all stops under reduced motion.
 
+## Motion
+
+Durations are `motion` in `brand/tokens.ts`. Curves are at the top of `app/style.css`.
+
+| Moment | What moves |
+| --- | --- |
+| Change screen | Screens slide the way the learner is heading. Pom, the bottom sheet, the button dock and the tab highlight carry over instead of redrawing |
+| Next step | The new question slides in from the right. The text field stays put so the keyboard does too |
+| Right answer | It turns green and hops, the rest fade and Pom cheers for `confirm`, then the lesson moves on. Progress is saved before the pause |
+| Wrong answer | The answer shakes and turns coral, and Pom looks worried |
+| Build a phrase | The word flies from its key into the tray |
+| Finish a stop | Pom drives along the road to the next stone |
+| Fare changes | The meter counts to the new number |
+| Reward | Pom lands, the title pops, the ticket prints, then the button appears |
+
+Animate only position, scale, opacity and clipping. Keep anything that repeats under 300ms and save longer moments for rewards. Under reduced motion only the colour changes remain.
+
 ## Screens
 
 | Screen | Structure |
@@ -39,6 +56,8 @@ There is no native app yet. The web app is built so the screens can be rewritten
 | `brand/tokens.ts`, `content/`, `lib/ride.ts`, `lib/learning.ts` | Copy unchanged |
 | `lib/useParley.ts` (all state and rules) | Copy unchanged. It needs a synchronous `localStorage`, which `expo-sqlite/localStorage/install` provides |
 | `Pom`, `Auto`, `City`, the road in `RoadMap` | Same paths through `react-native-svg`. Animate with Reanimated |
+| `navigate()` in `app/motion.ts` | Native stack transitions, with Reanimated shared elements for Pom |
+| Word flight, road drive, `Fare` | Reanimated shared values. `curve()` in `RoadMap` gives the same path |
 | `.key` | `Pressable` with `borderBottomWidth` that changes while pressed |
 | `.dock`, `nav` | Fixed footer `View` and a bottom tab navigator |
 | `<dialog class="note">` | `Modal` or a bottom sheet |

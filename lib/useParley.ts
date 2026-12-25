@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import course from "../content/course.json";
 import delhi from "../content/delhi.json";
 import kolkata from "../content/kolkata.json";
+import { motion } from "../brand/tokens";
 import { respond, firstTries } from "./ride";
 import { matchesAnswer, recordReview, reviewPhrase } from "./learning";
 import { translate, type AppLanguage } from "../content/ui";
@@ -94,6 +95,9 @@ export function useParley() {
   const [variant, vary] = useState(0);
   const [hint, setHint] = useState(0);
   const [reviewId, setReviewId] = useState(0);
+  const [confirmed, confirm] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const review = step === 5 && screen === "lesson";
   const expected = review ? reviewId : id;
   const bn = lang === "bn";
@@ -161,6 +165,15 @@ export function useParley() {
     type("");
     build([]);
   }
+  /** Show the right answer for a beat, then move on. */
+  function settle(next: () => void) {
+    feedback("");
+    confirm(true);
+    timer.current = setTimeout(() => {
+      confirm(false);
+      next();
+    }, motion.confirm);
+  }
   function start(n: number) {
     vary(Math.floor(Math.random() * 6));
     select(n);
@@ -172,8 +185,8 @@ export function useParley() {
     quote(n === 6 ? 210 : 250);
     show(n < 5 ? "lesson" : "ride");
   }
-  function finish(walk = false) {
-    leave(walk);
+  /** Saved as soon as the last answer is right, so leaving mid-animation loses nothing. */
+  function record(walk = false) {
     save({
       ...progress,
       done: Math.max(progress.done, id + 1),
@@ -181,7 +194,6 @@ export function useParley() {
         ? Math.max(progress.score, firstTries(missed, walk, step))
         : progress.score,
     });
-    show("reward");
   }
   function advance() {
     if (
@@ -195,7 +207,7 @@ export function useParley() {
       });
     }
     reset();
-    if (step === 6) finish();
+    if (step === 6) show("reward");
     else setStep(step + 1);
   }
   function rememberMistake() {
@@ -230,17 +242,32 @@ export function useParley() {
       pick(choice);
       return wrong();
     }
-    reset();
-    quote(result.fare);
-    if (result.step === 6) finish(choice === -1);
-    else setStep(result.step);
+    if (choice === -1) {
+      reset();
+      leave(true);
+      record(true);
+      return show("reward");
+    }
+    pick(choice);
+    if (result.step === 6) record();
+    settle(() => {
+      reset();
+      quote(result.fare);
+      if (result.step === 6) show("reward");
+      else setStep(result.step);
+    });
   }
   function submit() {
+    if (confirmed) return;
     if (screen === "ride") {
-      const found = phrases.findIndex((phrase) => matchesAnswer(answer, phrase));
+      const found = phrases.findIndex((phrase) =>
+        matchesAnswer(answer, phrase),
+      );
       turn(found < 0 ? 99 : found);
-    } else if (matchesAnswer(answer, phrases[expected])) advance();
-    else wrong();
+    } else if (matchesAnswer(answer, phrases[expected])) {
+      if (step === 6) record();
+      settle(advance);
+    } else wrong();
   }
   function edit(value: string) {
     type(value);
@@ -248,7 +275,7 @@ export function useParley() {
   }
   function chooseMeaning(i: number) {
     pick(i);
-    if (i === id) return advance();
+    if (i === id) return settle(advance);
     rememberMistake();
     feedback(
       t("Try again") + ". " + phrases[i].roman + " = " + phrases[i].meaning,
@@ -258,10 +285,10 @@ export function useParley() {
     if (i !== built.length) {
       pick(i);
       wrong();
-    } else if (i === chunks.length - 1) advance();
-    else {
+    } else {
       feedback("");
       build([...built, i]);
+      if (i === chunks.length - 1) settle(advance);
     }
   }
   function chooseHome(language: Language) {
@@ -285,6 +312,8 @@ export function useParley() {
     show("interface");
   }
   function goBack() {
+    clearTimeout(timer.current);
+    confirm(false);
     if (screen === "city") show("interface");
     else if (screen === "interface" && !editingLanguage) show("home");
     else {
@@ -328,11 +357,13 @@ export function useParley() {
   const active = screen === "lesson" || screen === "ride";
   const reaction = error
     ? "retry"
-    : built.length
-      ? "building"
-      : step >= 3 || (screen === "ride" && step > 0)
-        ? "good"
-        : "ready";
+    : confirmed
+      ? "good"
+      : built.length
+        ? "building"
+        : step >= 3 || (screen === "ride" && step > 0)
+          ? "good"
+          : "ready";
   const saving = (solo ? 210 : 250) - fare;
   const reply =
     screen === "ride"
@@ -367,6 +398,7 @@ export function useParley() {
     choosePiece,
     choices,
     chunks,
+    confirmed,
     edit,
     editingLanguage,
     error,
