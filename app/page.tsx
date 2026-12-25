@@ -104,24 +104,24 @@ export default function Page() {
   const solo = id === 6;
   const route = cities[target];
   const place = solo ? route.rematch : route.place;
-  const lessons =
+  const entries =
     target === "hi"
       ? delhi
       : target === "bn"
         ? kolkata
-        : course.map((a) => ({
-            native: a.kn,
-            roman: a.roman,
-            meaning: a[lang],
-            bridge: a.bridge[lang],
-            alternatives: a.alternatives,
-          }));
+        : course.map((entry) => ({ ...entry, bridge: entry.bridge[lang] }));
+  const lessons = entries.map((entry) => ({
+    ...entry,
+    meaning: entry.meaning[appLanguage].replace("{place}", route.place),
+    bridge: entry.bridge[appLanguage],
+  }));
   const phrases = lessons.map((a) =>
     solo && screen === "ride"
       ? {
           ...a,
           roman: a.roman.replace(route.place, place),
           native: a.native.replace(route.script, route.replacement),
+          meaning: a.meaning.replace(route.place, place),
         }
       : a,
   );
@@ -289,7 +289,7 @@ export default function Page() {
         </small>
         <h2 lang={target}>{item.native}</h2>
         <strong>{item.roman}</strong>
-        <p lang={lang}>{item.meaning}</p>
+        <p lang={appLanguage}>{item.meaning}</p>
         {progress.done > n &&
           (screen === "book" || screen === "reward") &&
           (progress.punched.includes(n) ? (
@@ -665,7 +665,7 @@ export default function Page() {
             </h1>
             {step <= 1 && card(id)}
             {step === 1 && (
-              <p className="bridge" lang={lang}>
+              <p className="bridge" lang={appLanguage}>
                 {p.bridge}
               </p>
             )}
@@ -696,14 +696,14 @@ export default function Page() {
                       }
                     }}
                   >
-                    <span lang={lang}>{phrases[i].meaning}</span>
+                    <span lang={appLanguage}>{phrases[i].meaning}</span>
                   </button>
                 ))}
               </>
             )}
             {step === 3 && (
               <>
-                <p lang={lang}>{p.meaning}</p>
+                <p lang={appLanguage}>{p.meaning}</p>
                 <article className="assembly" aria-live="polite">
                   {built.map((i) => (
                     <span key={i}>
@@ -739,7 +739,9 @@ export default function Page() {
               </>
             )}
             {step === 4 && card(id)}
-            {step === 5 && <h2 lang={lang}>{phrases[expected].meaning}</h2>}
+            {step === 5 && (
+              <h2 lang={appLanguage}>{phrases[expected].meaning}</h2>
+            )}
             {step === 6 && id === 1 && <h2>{route.place}</h2>}
             {step >= 4 && input()}
             {step === 6 && id === 4 && (
@@ -788,7 +790,7 @@ export default function Page() {
                     onClick={() => turn(i)}
                   >
                     {phrases[i].roman} ·{" "}
-                    <span lang={lang}>{phrases[i].meaning}</span>
+                    <span lang={appLanguage}>{phrases[i].meaning}</span>
                   </button>
                 ))}
             {step >= 4 && (

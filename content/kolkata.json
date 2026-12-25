@@ -2,50 +2,106 @@
   {
     "native": "নমস্কার",
     "roman": "Nomoshkar",
-    "meaning": "नमस्ते",
-    "bridge": "हिन्दी के ‘नमस्कार’ को बंगाली में ‘नोमोश्कार’ की तरह बोलें।",
-    "alternatives": ["Nomoskar", "Nomoshkaar"]
+    "alternatives": ["Nomoskar", "Nomoshkaar"],
+    "meaning": {
+      "en": "Hello",
+      "bn": "নমস্কার",
+      "hi": "नमस्ते"
+    },
+    "bridge": {
+      "en": "Think of Hindi ‘नमस्कार’. In Bengali, the greeting is pronounced Nomoshkar.",
+      "bn": "হিন্দির ‘नमस्कार’-এর মতো অভিবাদনটি বাংলায় ‘নমস্কার’ বলে উচ্চারণ করুন।",
+      "hi": "हिन्दी के ‘नमस्कार’ को बंगाली में ‘नोमोश्कार’ की तरह बोलें।"
+    }
   },
   {
     "native": "পার্ক স্ট্রিট যাব",
     "roman": "Park Street jabo",
-    "meaning": "पार्क स्ट्रीट जाना है",
-    "bridge": "जगह का नाम पहले रखें। ‘যাব’ का मतलब है ‘जाऊँगा’ या ‘जाऊँगी’। दोनों के लिए एक ही शब्द है।",
-    "alternatives": []
+    "alternatives": [],
+    "meaning": {
+      "en": "I’m going to {place}",
+      "bn": "আমি {place} যাব",
+      "hi": "मुझे {place} जाना है"
+    },
+    "bridge": {
+      "en": "Say the place first, then ‘যাব’. It works for both Hindi ‘जाऊँगा’ and ‘जाऊँगी’.",
+      "bn": "জায়গার নাম আগে বলুন। হিন্দির ‘जाऊँगा’ ও ‘जाऊँगी’ দুটির জন্যই বাংলায় ‘যাব’ বলুন।",
+      "hi": "जगह का नाम पहले रखें। ‘যাব’ का मतलब है ‘जाऊँगा’ या ‘जाऊँगी’। दोनों के लिए एक ही शब्द है।"
+    }
   },
   {
     "native": "মিটার চালু করুন",
     "roman": "Meter chalu korun",
-    "meaning": "मीटर चालू कीजिए",
-    "bridge": "‘मीटर चालू’ वही रहता है। ‘कीजिए’ की जगह ‘করুন’ बोलें।",
-    "alternatives": ["Meter chalu karun"]
+    "alternatives": ["Meter chalu karun"],
+    "meaning": {
+      "en": "Please turn on the meter",
+      "bn": "মিটার চালু করে দিন",
+      "hi": "मीटर चालू कीजिए"
+    },
+    "bridge": {
+      "en": "Keep the familiar ‘मीटर चालू’ as ‘মিটার চালু’. Use ‘করুন’ where you would say Hindi ‘कीजिए’.",
+      "bn": "হিন্দির ‘मीटर चालू’-র মতোই ‘মিটার চালু’ বলুন। ‘कीजिए’-র জায়গায় ‘করুন’ বলুন।",
+      "hi": "‘मीटर चालू’ वही रहता है। ‘कीजिए’ की जगह ‘করুন’ बोलें।"
+    }
   },
   {
     "native": "ভাড়া কত?",
     "roman": "Bhara koto?",
-    "meaning": "किराया कितना है?",
-    "bridge": "किराया कितना है? → ভাড়া কত? भाड़ा से ভাড়া याद रखें। इस बंगाली सवाल में आखिर में ‘है’ जैसा शब्द नहीं लगता।",
-    "alternatives": ["Bhaara koto"]
+    "alternatives": ["Bhaara koto"],
+    "meaning": {
+      "en": "How much is the fare?",
+      "bn": "ভাড়া কত?",
+      "hi": "किराया कितना है?"
+    },
+    "bridge": {
+      "en": "Hindi ‘भाड़ा’ helps you remember ‘ভাড়া’. ‘কত’ means ‘how much’. This question needs no word for ‘है’.",
+      "bn": "হিন্দির ‘भाड़ा’ থেকে ‘ভাড়া’ মনে রাখুন। ‘কত’ মানে ‘कितना’। এই প্রশ্নে শেষে ‘है’-এর মতো শব্দ লাগে না।",
+      "hi": "किराया कितना है? → ভাড়া কত? भाड़ा से ভাড়া याद रखें। इस बंगाली सवाल में आखिर में ‘है’ जैसा शब्द नहीं लगता।"
+    }
   },
   {
     "native": "একটু কম করুন",
     "roman": "Ektu kom korun",
-    "meaning": "थोड़ा कम कीजिए",
-    "bridge": "थोड़ा → একটু, कम → কম, कीजिए → করুন। ‘कम’ को ‘कोम’ की तरह बोलें।",
-    "alternatives": ["Ektu kom karun"]
+    "alternatives": ["Ektu kom karun"],
+    "meaning": {
+      "en": "Please lower it a little",
+      "bn": "একটু কম করে দিন",
+      "hi": "थोड़ा कम कीजिए"
+    },
+    "bridge": {
+      "en": "Follow the order of Hindi ‘थोड़ा कम कीजिए’. In Bengali, say ‘একটু কম করুন’.",
+      "bn": "হিন্দির ‘थोड़ा कम कीजिए’-র মতো একই ক্রমে ‘একটু কম করুন’ বলুন।",
+      "hi": "थोड़ा → একটু, कम → কম, कीजिए → করুন। ‘कम’ को ‘कोम’ की तरह बोलें।"
+    }
   },
   {
     "native": "ঠিক আছে",
     "roman": "Thik ache",
-    "meaning": "ठीक है",
-    "bridge": "‘ठीक’ वही है। ‘है’ की जगह ‘আছে’ बोलें।",
-    "alternatives": ["Thik achhe"]
+    "alternatives": ["Thik achhe"],
+    "meaning": {
+      "en": "Okay",
+      "bn": "ঠিক আছে",
+      "hi": "ठीक है"
+    },
+    "bridge": {
+      "en": "Keep the familiar ‘ठीक’ as ‘ঠিক’. Use ‘আছে’ where you would say ‘है’.",
+      "bn": "হিন্দির ‘ठीक’-এর মতো ‘ঠিক’ বলুন। শেষে ‘है’-এর জায়গায় ‘আছে’ বলুন।",
+      "hi": "‘ठीक’ वही है। ‘है’ की जगह ‘আছে’ बोलें।"
+    }
   },
   {
     "native": "খুব বেশি",
     "roman": "Khub beshi",
-    "meaning": "बहुत ज़्यादा है",
-    "bridge": "‘খুব’ यानी ‘बहुत’ और ‘বেশি’ यानी ‘ज़्यादा’।",
-    "alternatives": []
+    "alternatives": [],
+    "meaning": {
+      "en": "That’s too much",
+      "bn": "খুব বেশি",
+      "hi": "बहुत ज़्यादा है"
+    },
+    "bridge": {
+      "en": "Use ‘খুব’ for Hindi ‘बहुत’ and ‘বেশি’ for ‘ज़्यादा’.",
+      "bn": "হিন্দির ‘बहुत’-এর জায়গায় ‘খুব’, আর ‘ज़्यादा’-র জায়গায় ‘বেশি’ বলুন।",
+      "hi": "‘খুব’ यानी ‘बहुत’ और ‘বেশি’ यानी ‘ज़्यादा’।"
+    }
   }
 ]

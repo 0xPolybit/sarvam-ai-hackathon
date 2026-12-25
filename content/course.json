@@ -1,86 +1,163 @@
 [
   {
-    "kn": "ನಮಸ್ಕಾರ",
+    "native": "ನಮಸ್ಕಾರ",
     "roman": "Namaskara",
-    "bn": "নমস্কার",
-    "hi": "नमस्ते",
-    "bridge": {
-      "bn": "নমস্কার বলার মতোই। শেষে ‘আ’ শোনাবে।",
-      "hi": "नमस्कार के आखिर में ‘आ’ जोड़कर बोलें।"
-    },
     "sources": "W S",
-    "alternatives": ["Namaskaara"]
+    "alternatives": ["Namaskaara"],
+    "meaning": {
+      "en": "Hello",
+      "bn": "নমস্কার",
+      "hi": "नमस्ते"
+    },
+    "bridge": {
+      "bn": {
+        "en": "Start with Bengali ‘নমস্কার’. Kannada adds a final ‘a’ sound in Namaskara.",
+        "bn": "নমস্কার বলার মতোই। শেষে ‘আ’ শোনাবে।",
+        "hi": "बंगाली ‘নমস্কার’ से याद करें। कन्नड़ Namaskara के अंत में ‘आ’ की ध्वनि आती है।"
+      },
+      "hi": {
+        "en": "Start with Hindi ‘नमस्कार’. Kannada adds a final ‘a’ sound in Namaskara.",
+        "hi": "नमस्कार के आखिर में ‘आ’ जोड़कर बोलें।",
+        "bn": "হিন্দির ‘नमस्कार’ থেকে শুরু করুন। কন্নড় Namaskara-র শেষে ‘আ’ শোনা যায়।"
+      }
+    }
   },
   {
-    "kn": "ಎಂ ಜಿ ರೋಡ್‌ಗೆ",
+    "native": "ಎಂ ಜಿ ರೋಡ್‌ಗೆ",
     "roman": "MG Road-ge",
-    "bn": "এম জি রোডে",
-    "hi": "एम जी रोड तक",
-    "bridge": {
-      "bn": "এম জি রোড + এ → এম জি রোডে। কন্নড়েও গন্তব্যের নাম আগে বলুন, তারপর -ge যোগ করুন।",
-      "hi": "एम जी रोड + तक → MG Road + ge। जगह का नाम पहले ही रहता है। कन्नड़ में -ge नाम से जुड़ता है।"
-    },
     "sources": "W G S",
-    "alternatives": []
+    "alternatives": [],
+    "meaning": {
+      "en": "To {place}",
+      "bn": "{place}-এ",
+      "hi": "{place} तक"
+    },
+    "bridge": {
+      "bn": {
+        "en": "Think of ‘রোডে’ in Bengali. In Kannada, attach -ge to the destination instead.",
+        "bn": "এম জি রোড + এ → এম জি রোডে। কন্নড়েও গন্তব্যের নাম আগে বলুন, তারপর -ge যোগ করুন।",
+        "hi": "बंगाली ‘রোডে’ की तरह कन्नड़ में जगह के नाम के अंत में -ge जोड़ें।"
+      },
+      "hi": {
+        "en": "Think of Hindi ‘तक’ after a place. Kannada puts -ge directly on the destination name.",
+        "hi": "एम जी रोड + तक → MG Road + ge। जगह का नाम पहले ही रहता है। कन्नड़ में -ge नाम से जुड़ता है।",
+        "bn": "হিন্দিতে জায়গার পর ‘तक’ বসে। কন্নড়ে গন্তব্যের নামের শেষে -ge জুড়ে দিন।"
+      }
+    }
   },
   {
-    "kn": "ಮೀಟರ್ ಹಾಕಿ",
+    "native": "ಮೀಟರ್ ಹಾಕಿ",
     "roman": "Meter haaki",
-    "bn": "মিটার চালু করুন",
-    "hi": "मीटर चालू कीजिए",
-    "bridge": {
-      "bn": "মিটার তো চেনাই। চালু করতে বলার জন্য ‘haaki’ যোগ করুন।",
-      "hi": "मीटर तो वही है। उसे चालू करने को कहने के लिए ‘haaki’ जोड़ें।"
-    },
     "sources": "W G S P",
-    "alternatives": ["Meter haki"]
+    "alternatives": ["Meter haki"],
+    "meaning": {
+      "en": "Please turn on the meter",
+      "bn": "মিটার চালু করুন",
+      "hi": "मीटर चालू कीजिए"
+    },
+    "bridge": {
+      "bn": {
+        "en": "Keep ‘মিটার’ (meter) and add haaki to ask the driver to turn it on.",
+        "bn": "মিটার তো চেনাই। চালু করতে বলার জন্য ‘haaki’ যোগ করুন।",
+        "hi": "बंगाली ‘মিটার’ वही रहता है। मीटर चालू करने को कहने के लिए haaki जोड़ें।"
+      },
+      "hi": {
+        "en": "Keep ‘मीटर’ (meter) and add haaki to ask the driver to turn it on.",
+        "hi": "मीटर तो वही है। उसे चालू करने को कहने के लिए ‘haaki’ जोड़ें।",
+        "bn": "হিন্দির ‘मीटर’ একই থাকে। মিটার চালু করতে বলতে haaki যোগ করুন।"
+      }
+    }
   },
   {
-    "kn": "ಎಷ್ಟು?",
+    "native": "ಎಷ್ಟು?",
     "roman": "Eshtu?",
-    "bn": "কত?",
-    "hi": "कितना?",
-    "bridge": {
-      "bn": "ভাড়া জানতে শুধু ‘কত?’ বলার মতোই ‘Eshtu?’ বলুন।",
-      "hi": "किराया पूछने के लिए जैसे ‘कितना?’ कहते हैं, वैसे ही ‘Eshtu?’ बोलें।"
-    },
     "sources": "W S",
-    "alternatives": ["Yeshtu"]
+    "alternatives": ["Yeshtu"],
+    "meaning": {
+      "en": "How much?",
+      "bn": "কত?",
+      "hi": "कितना?"
+    },
+    "bridge": {
+      "bn": {
+        "en": "Use Eshtu? the way you would use Bengali ‘কত?’ to ask the fare.",
+        "bn": "ভাড়া জানতে শুধু ‘কত?’ বলার মতোই ‘Eshtu?’ বলুন।",
+        "hi": "किराया पूछने के लिए बंगाली ‘কত?’ की जगह Eshtu? बोलें।"
+      },
+      "hi": {
+        "en": "Use Eshtu? where you would use Hindi ‘कितना?’ to ask the fare.",
+        "hi": "किराया पूछने के लिए जैसे ‘कितना?’ कहते हैं, वैसे ही ‘Eshtu?’ बोलें।",
+        "bn": "ভাড়া জানতে হিন্দির ‘कितना?’-র জায়গায় Eshtu? বলুন।"
+      }
+    }
   },
   {
-    "kn": "ಸ್ವಲ್ಪ ಕಮ್ಮಿ ಮಾಡಿ",
+    "native": "ಸ್ವಲ್ಪ ಕಮ್ಮಿ ಮಾಡಿ",
     "roman": "Swalpa kammi maadi",
-    "bn": "একটু কম করুন",
-    "hi": "थोड़ा कम कीजिए",
-    "bridge": {
-      "bn": "একটু কম করুন → swalpa kammi maadi। তিনটি অংশ একই ক্রমে থাকে। ভদ্রভাবে অনুরোধ করতে শেষে maadi রাখুন।",
-      "hi": "थोड़ा कम कीजिए → swalpa kammi maadi। क्रम वही है। विनम्र अनुरोध के लिए आखिर में maadi रखें।"
-    },
     "sources": "G W",
-    "alternatives": ["Svalpa kammi maadi", "Swalpa kammi madi"]
+    "alternatives": ["Svalpa kammi maadi", "Swalpa kammi madi"],
+    "meaning": {
+      "en": "Please lower it a little",
+      "bn": "একটু কম করুন",
+      "hi": "थोड़ा कम कीजिए"
+    },
+    "bridge": {
+      "bn": {
+        "en": "Keep the order of ‘একটু কম করুন’. Say swalpa for ‘a little’, kammi for ‘less’, and maadi to make the request.",
+        "bn": "একটু কম করুন → swalpa kammi maadi। তিনটি অংশ একই ক্রমে থাকে। ভদ্রভাবে অনুরোধ করতে শেষে maadi রাখুন।",
+        "hi": "बंगाली ‘একটু কম করুন’ जैसा ही क्रम रखें। ‘थोड़ा’ के लिए swalpa, ‘कम’ के लिए kammi और अनुरोध के लिए maadi बोलें।"
+      },
+      "hi": {
+        "en": "Follow the order of Hindi ‘थोड़ा कम कीजिए’. Use swalpa for ‘a little’, kammi for ‘less’, and maadi for the request.",
+        "hi": "थोड़ा कम कीजिए → swalpa kammi maadi। क्रम वही है। विनम्र अनुरोध के लिए आखिर में maadi रखें।",
+        "bn": "হিন্দির ‘थोड़ा कम कीजिए’-র মতো একই ক্রম রাখুন। ‘একটু’ হলো swalpa, ‘কম’ হলো kammi, আর অনুরোধ করতে maadi বলুন।"
+      }
+    }
   },
   {
-    "kn": "ಸರಿ",
+    "native": "ಸರಿ",
     "roman": "Sari",
-    "bn": "ঠিক আছে",
-    "hi": "ठीक है",
-    "bridge": {
-      "bn": "রাজি হলে বলুন ‘Sari’।",
-      "hi": "राज़ी हों तो कहें ‘Sari’।"
-    },
     "sources": "W G",
-    "alternatives": []
+    "alternatives": [],
+    "meaning": {
+      "en": "Okay",
+      "bn": "ঠিক আছে",
+      "hi": "ठीक है"
+    },
+    "bridge": {
+      "bn": {
+        "en": "Say Sari where you would use Bengali ‘ঠিক আছে’ to agree.",
+        "bn": "রাজি হলে বলুন ‘Sari’।",
+        "hi": "सहमति जताने के लिए बंगाली ‘ঠিক আছে’ की जगह Sari कहें।"
+      },
+      "hi": {
+        "en": "Say Sari where you would use Hindi ‘ठीक है’ to agree.",
+        "hi": "राज़ी हों तो कहें ‘Sari’।",
+        "bn": "রাজি হলে হিন্দির ‘ठीक है’-এর জায়গায় Sari বলুন।"
+      }
+    }
   },
   {
-    "kn": "ಜಾಸ್ತಿ",
+    "native": "ಜಾಸ್ತಿ",
     "roman": "Jaasti",
-    "bn": "বেশি",
-    "hi": "ज़्यादा",
-    "bridge": {
-      "bn": "ভাড়া বেশি হলে বলুন ‘Jaasti’।",
-      "hi": "किराया ज़्यादा हो तो कहें ‘Jaasti’।"
-    },
     "sources": "G S",
-    "alternatives": ["Jasti"]
+    "alternatives": ["Jasti"],
+    "meaning": {
+      "en": "Too much",
+      "bn": "বেশি",
+      "hi": "ज़्यादा"
+    },
+    "bridge": {
+      "bn": {
+        "en": "Use Jaasti where you would say Bengali ‘বেশি’ about a high fare.",
+        "bn": "ভাড়া বেশি হলে বলুন ‘Jaasti’।",
+        "hi": "किराया अधिक लगे तो बंगाली ‘বেশি’ की जगह Jaasti कहें।"
+      },
+      "hi": {
+        "en": "Use Jaasti where you would say Hindi ‘ज़्यादा’ about a high fare.",
+        "hi": "किराया ज़्यादा हो तो कहें ‘Jaasti’।",
+        "bn": "ভাড়া বেশি লাগলে হিন্দির ‘ज़्यादा’-র জায়গায় Jaasti বলুন।"
+      }
+    }
   }
 ]

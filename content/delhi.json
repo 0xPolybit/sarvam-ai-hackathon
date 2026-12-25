@@ -2,50 +2,106 @@
   {
     "native": "नमस्ते",
     "roman": "Namaste",
-    "meaning": "নমস্কার",
-    "bridge": "‘নমস্কার’ বলার মতোই ‘নমস্তে’ বলে কথা শুরু করুন।",
-    "alternatives": ["नमस्कार", "Namaskar"]
+    "alternatives": ["नमस्कार", "Namaskar"],
+    "meaning": {
+      "en": "Hello",
+      "hi": "नमस्ते",
+      "bn": "নমস্কার"
+    },
+    "bridge": {
+      "en": "Use ‘नमस्ते’ to greet someone, just as you would say ‘নমস্কার’ in Bengali.",
+      "hi": "बंगाली ‘নমস্কার’ की तरह अभिवादन के लिए ‘नमस्ते’ कहें।",
+      "bn": "‘নমস্কার’ বলার মতোই ‘নমস্তে’ বলে কথা শুরু করুন।"
+    }
   },
   {
     "native": "साकेत जाना है",
     "roman": "Saket jaana hai",
-    "meaning": "সাকেত যেতে হবে",
-    "bridge": "‘যেতে হবে’ বলার জায়গায় ‘জানা হ্যায়’ বলুন। জায়গার নাম আগে থাকবে।",
-    "alternatives": []
+    "alternatives": [],
+    "meaning": {
+      "en": "I need to go to {place}",
+      "hi": "मुझे {place} जाना है",
+      "bn": "{place} যেতে হবে"
+    },
+    "bridge": {
+      "en": "Keep the destination first. Say ‘जाना है’ where you would say Bengali ‘যেতে হবে’.",
+      "hi": "जगह का नाम पहले रखें। बंगाली ‘যেতে হবে’ के लिए ‘जाना है’ कहें।",
+      "bn": "‘যেতে হবে’ বলার জায়গায় ‘জানা হ্যায়’ বলুন। জায়গার নাম আগে থাকবে।"
+    }
   },
   {
     "native": "मीटर चालू कीजिए",
     "roman": "Meter chaalu kijiye",
-    "meaning": "মিটার চালু করুন",
-    "bridge": "‘মিটার চালু’ একই থাকে। ভদ্রভাবে ‘করুন’ বলতে ‘কীজিয়ে’ যোগ করুন।",
-    "alternatives": ["Meter chalu kijiye", "Meter chaalu keejiye"]
+    "alternatives": ["Meter chalu kijiye", "Meter chaalu keejiye"],
+    "meaning": {
+      "en": "Please turn on the meter",
+      "hi": "मीटर चालू कर दीजिए",
+      "bn": "মিটার চালু করুন"
+    },
+    "bridge": {
+      "en": "‘মিটার চালু’ maps directly to ‘मीटर चालू’. Add ‘कीजिए’ to make a polite request.",
+      "hi": "बंगाली ‘মিটার চালু’ की तरह ‘मीटर चालू’ कहें। विनम्र अनुरोध के लिए ‘कीजिए’ जोड़ें।",
+      "bn": "‘মিটার চালু’ একই থাকে। ভদ্রভাবে ‘করুন’ বলতে ‘কীজিয়ে’ যোগ করুন।"
+    }
   },
   {
     "native": "किराया कितना है?",
     "roman": "Kiraya kitna hai?",
-    "meaning": "ভাড়া কত?",
-    "bridge": "ভাড়া কত? → किराया कितना है? দুটোতেই ভাড়ার কথা আগে আসে। এই হিন্দি বাক্যে শেষে है বসে।",
-    "alternatives": ["Kiraaya kitna hai"]
+    "alternatives": ["Kiraaya kitna hai"],
+    "meaning": {
+      "en": "How much is the fare?",
+      "hi": "किराया कितना है?",
+      "bn": "ভাড়া কত?"
+    },
+    "bridge": {
+      "en": "Like Bengali ‘ভাড়া কত?’, name the fare first. Finish the Hindi question with ‘है’.",
+      "hi": "बंगाली ‘ভাড়া কত?’ की तरह पहले ‘किराया’ आता है। इस सवाल के अंत में ‘है’ लगाएँ।",
+      "bn": "ভাড়া কত? → किराया कितना है? দুটোতেই ভাড়ার কথা আগে আসে। এই হিন্দি বাক্যে শেষে है বসে।"
+    }
   },
   {
     "native": "थोड़ा कम कीजिए",
     "roman": "Thoda kam kijiye",
-    "meaning": "একটু কম করুন",
-    "bridge": "‘একটু’ হয়ে যায় ‘थोड़ा’। ‘কম’ আর ‘कम’ শুনতে কাছাকাছি।",
-    "alternatives": ["Thoda kam keejiye"]
+    "alternatives": ["Thoda kam keejiye"],
+    "meaning": {
+      "en": "Please lower it a little",
+      "hi": "थोड़ा कम कर दीजिए",
+      "bn": "একটু কম করুন"
+    },
+    "bridge": {
+      "en": "Use ‘थोड़ा’ for Bengali ‘একটু’. The next word, ‘कम’, sounds close to Bengali ‘কম’.",
+      "hi": "बंगाली ‘একটু’ के लिए ‘थोड़ा’ कहें। ‘कम’ और ‘কম’ की ध्वनि मिलती-जुलती है।",
+      "bn": "‘একটু’ হয়ে যায় ‘थोड़ा’। ‘কম’ আর ‘कम’ শুনতে কাছাকাছি।"
+    }
   },
   {
     "native": "ठीक है",
     "roman": "Theek hai",
-    "meaning": "ঠিক আছে",
-    "bridge": "‘ঠিক’ শব্দটা চেনা। ‘আছে’ বদলে ‘है’ বলুন।",
-    "alternatives": ["Thik hai"]
+    "alternatives": ["Thik hai"],
+    "meaning": {
+      "en": "Okay",
+      "hi": "ठीक है",
+      "bn": "ঠিক আছে"
+    },
+    "bridge": {
+      "en": "The first word in Bengali ‘ঠিক আছে’ carries over as ‘ठीक’. Use ‘है’ at the end.",
+      "hi": "बंगाली ‘ঠিক আছে’ में ‘ঠিক’ की जगह ‘ठीक’ और ‘আছে’ की जगह ‘है’ कहें।",
+      "bn": "‘ঠিক’ শব্দটা চেনা। ‘আছে’ বদলে ‘है’ বলুন।"
+    }
   },
   {
     "native": "बहुत ज़्यादा है",
     "roman": "Bahut zyada hai",
-    "meaning": "খুব বেশি",
-    "bridge": "‘খুব বেশি’ বলতে ‘बहुत ज़्यादा’ বলুন। শেষে ‘है’ যোগ করুন।",
-    "alternatives": ["बहुत ज्यादा है", "Bahut jyada hai"]
+    "alternatives": ["बहुत ज्यादा है", "Bahut jyada hai"],
+    "meaning": {
+      "en": "That’s too much",
+      "hi": "बहुत ज़्यादा है",
+      "bn": "খুব বেশি"
+    },
+    "bridge": {
+      "en": "‘খুব বেশি’ maps to ‘बहुत ज़्यादा’. Finish the Hindi phrase with ‘है’.",
+      "hi": "बंगाली ‘খুব বেশি’ के लिए ‘बहुत ज़्यादा’ कहें और अंत में ‘है’ लगाएँ।",
+      "bn": "‘খুব বেশি’ বলতে ‘बहुत ज़्यादा’ বলুন। শেষে ‘है’ যোগ করুন।"
+    }
   }
 ]

@@ -11,16 +11,17 @@ for (const lang of ["bn", "hi"] as const)
       async ({ page }) => {
         const hindi = lang === "bn";
         const city = other ? (hindi ? "Delhi" : "Kolkata") : "Bengaluru";
-        const items = other
+        const entries = other
           ? hindi
             ? delhi
             : kolkata
-          : course.map((p) => ({
-              native: p.kn,
-              roman: p.roman,
-              meaning: p[lang],
-              bridge: p.bridge[lang],
-            }));
+          : course.map((p) => ({ ...p, bridge: p.bridge[lang] }));
+        const place = other ? (hindi ? "Saket" : "Park Street") : "MG Road";
+        const items = entries.map((p) => ({
+          ...p,
+          meaning: p.meaning.en.replace("{place}", place),
+          bridge: p.bridge.en,
+        }));
         await page.goto("/");
         const click = (name: string) =>
           page.getByRole("button", { name, exact: true }).click();
@@ -169,7 +170,12 @@ test("the driver's discount responds to the chosen phrase", async ({
     await page.locator(".primary").click();
     for (const n of [0, 1, 2, 3, choice])
       await page
-        .getByRole("button", { name: course[n].roman + " · " + course[n].hi })
+        .getByRole("button", {
+          name:
+            course[n].roman +
+            " · " +
+            course[n].meaning.en.replace("{place}", "MG Road"),
+        })
         .click();
     await expect(page.locator(".speech")).toContainText("₹" + drop);
     await expect(page.locator("article strong")).toHaveText("₹" + (250 - drop));
@@ -238,7 +244,7 @@ test("reviews an older missed phrase and accepts its alternate spelling", async 
   await page.locator(".primary").click();
   const choose = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
-  await choose(course[2].hi);
+  await choose(course[2].meaning.en);
   await choose(course[0].roman);
   await expect(page.getByRole("status")).toContainText("Next piece: Meter");
   await choose("Meter");
@@ -246,7 +252,9 @@ test("reviews an older missed phrase and accepts its alternate spelling", async 
   const answer = page.locator("input");
   await answer.fill("Meter haki");
   await answer.press("Enter");
-  await expect(page.getByRole("heading", { name: course[0].hi })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: course[0].meaning.en }),
+  ).toBeVisible();
   await answer.fill("Namaskaara");
   await answer.press("Enter");
   await answer.fill("Meter haaki");
@@ -276,9 +284,9 @@ test("interface language is separate from course explanations and the saved rout
     page.getByRole("heading", { name: "वाक्यांश से परिचय" }),
   ).toBeVisible();
   await page.getByRole("button", { name: /आगे बढ़ें/ }).click();
-  await expect(page.getByText(course[0].bridge.bn)).toHaveAttribute(
+  await expect(page.getByText(course[0].bridge.bn.hi)).toHaveAttribute(
     "lang",
-    "bn",
+    "hi",
   );
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
@@ -302,3 +310,53 @@ test("Hindi home shows Hindi once and offers English", async ({ page }) => {
     page.getByRole("button", { name: "English", exact: true }),
   ).toBeVisible();
 });
+
+for (const [route, lessons, locales] of [
+  [
+    "bn",
+    course.map((p) => ({ ...p, bridge: p.bridge.bn })),
+    ["en", "hi", "bn"],
+  ],
+  ["hi", course.map((p) => ({ ...p, bridge: p.bridge.hi })), ["en", "hi"]],
+  ["bn-hi", delhi, ["en", "hi", "bn"]],
+  ["hi-bn", kolkata, ["en", "hi"]],
+] as const) {
+  for (const locale of locales) {
+    test(`all lesson explanations follow ${locale} on ${route}`, async ({
+      page,
+    }) => {
+      await page.goto("/");
+      await page.evaluate(
+        ({ route, locale }) => {
+          localStorage.setItem("parley", route);
+          localStorage.setItem("parley-app-language", locale);
+          localStorage.setItem(
+            "parley-" + route,
+            JSON.stringify({ done: 7, score: 0, punched: [] }),
+          );
+        },
+        { route, locale },
+      );
+      await page.reload();
+      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      const place =
+        route === "bn-hi"
+          ? "Saket"
+          : route === "hi-bn"
+            ? "Park Street"
+            : "MG Road";
+      for (let index = 0; index < 5; index++) {
+        await page.locator(".stops .row").nth(index).click();
+        await expect(page.locator(".ticket p")).toHaveText(
+          lessons[index].meaning[locale].replace("{place}", place),
+        );
+        await page.locator(".primary").click();
+        await expect(page.locator(".bridge")).toHaveAttribute("lang", locale);
+        await expect(page.locator(".bridge")).toHaveText(
+          lessons[index].bridge[locale],
+        );
+        await page.locator("header button").click();
+      }
+    });
+  }
+}

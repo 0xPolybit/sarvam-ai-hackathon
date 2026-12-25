@@ -5,7 +5,11 @@ import course from "../content/course.json" with { type: "json" };
 
 test("both paths have bridges and source references", () => {
   for (const p of course) {
-    assert.ok(p.bridge.bn && p.bridge.hi && p.bn && p.hi);
+    for (const language of ["en", "hi", "bn"]) {
+      assert.ok(
+        p.bridge.bn[language] && p.bridge.hi[language] && p.meaning[language],
+      );
+    }
     assert.ok(new Set(p.sources.split(" ")).size >= 2);
   }
 });
