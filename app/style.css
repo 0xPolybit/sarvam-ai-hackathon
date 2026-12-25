@@ -1,6 +1,12 @@
 @import "@fontsource-variable/baloo-2/index.css";
 @import "@fontsource-variable/baloo-da-2/index.css";
 @import "@fontsource-variable/baloo-tamma-2/index.css";
+@import "@fontsource-variable/baloo-bhai-2/index.css";
+@import "@fontsource-variable/baloo-bhaina-2/index.css";
+@import "@fontsource-variable/baloo-bhaijaan-2/index.css";
+@import "@fontsource-variable/baloo-chettan-2/index.css";
+@import "@fontsource-variable/baloo-tammudu-2/index.css";
+@import "@fontsource-variable/baloo-thambi-2/index.css";
 
 /* Values live in brand/tokens.ts. Layout is flex only so it maps to React Native styles. */
 * {
@@ -343,6 +349,30 @@ main:is(.home, .interface, .city) {
 }
 .sheet h1 + .key {
   margin-top: var(--space-sm);
+}
+.language-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+.language-grid .choice {
+  min-height: 64px;
+  padding: 8px 12px;
+  gap: var(--space-xs);
+}
+.language-grid .choice > span {
+  min-width: 0;
+}
+.language-grid .choice strong {
+  display: block;
+  font: var(--type-body);
+  font-weight: 750;
+  line-height: 1.2;
+}
+.language-grid .choice svg:last-child {
+  margin-left: auto;
+  flex: none;
 }
 .bubble {
   background: var(--surface);

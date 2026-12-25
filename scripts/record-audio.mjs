@@ -7,6 +7,7 @@ import {
   normalizePhrase,
   phraseCatalog,
   speech,
+  speechText,
 } from "./audio-catalog.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -110,7 +111,11 @@ for (const [index, { language, text }] of pending.entries()) {
   let audio;
   for (let attempt = 1; ; attempt++) {
     try {
-      audio = await client.synthesize(text, speech[language].code, speech[language].speaker);
+      audio = await client.synthesize(
+        speechText(language, text),
+        speech[language].code,
+        speech[language].speaker,
+      );
       requestCount++;
       break;
     } catch (error) {

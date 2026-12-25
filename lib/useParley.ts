@@ -9,7 +9,15 @@ import {
   lessonIndex,
   moduleCount,
   type Chapter,
+  type Target,
 } from "../content/chapters";
+import {
+  cities,
+  parseRoute,
+  routeKey as routeKeyFor,
+  type LanguageCode,
+} from "../content/languages";
+import { newTargets } from "../content/targets";
 import course from "../content/course.json";
 import delhi from "../content/delhi.json";
 import kolkata from "../content/kolkata.json";
@@ -18,39 +26,79 @@ import { respond, firstTries } from "./ride";
 import { matchesAnswer, recordReview, reviewPhrase } from "./learning";
 import { translate, type AppLanguage } from "../content/ui";
 
-export type Language = "bn" | "hi";
-export const cities = {
-  kn: {
-    city: "Bengaluru",
-    label: "ಕನ್ನಡ",
-    code: "BLR",
-    place: "MG Road",
-    rematch: "Brigade Road",
-    script: "ಎಂ ಜಿ ರೋಡ್",
-    replacement: "ಬ್ರಿಗೇಡ್ ರೋಡ್",
-  },
-  hi: {
-    city: "Delhi",
-    label: "हिन्दी",
-    code: "DEL",
-    place: "Saket",
-    rematch: "Rohini",
-    script: "साकेत",
-    replacement: "रोहिणी",
-  },
-  bn: {
-    city: "Kolkata",
-    label: "বাংলা",
-    code: "CCU",
-    place: "Park Street",
-    rematch: "Gariahat",
-    script: "পার্ক স্ট্রিট",
-    replacement: "গড়িয়াহাট",
-  },
+export { cities };
+export type Language = LanguageCode;
+export type { Target };
+
+type LocalText = Partial<Record<AppLanguage, string>> & { en: string };
+type RideSource = {
+  native: string;
+  roman: string;
+  alternatives?: string[];
+  meaning: LocalText;
+  bridge?: LocalText;
 };
-export type Target = keyof typeof cities;
-const key = (home: Language, target: Target) =>
-  target === "kn" ? home : home + "-" + target;
+const legacyRides: Record<"kn" | "hi" | "bn", RideSource[]> = {
+  kn: course as unknown as RideSource[],
+  hi: delhi as unknown as RideSource[],
+  bn: kolkata as unknown as RideSource[],
+};
+const sharedRideMeaning: Record<string, { hi: string; bn: string }> = {
+  Hello: { hi: "नमस्ते", bn: "নমস্কার" },
+  "I need to go to {place}": {
+    hi: "मुझे {place} जाना है",
+    bn: "{place} যেতে হবে",
+  },
+  "Please turn on the meter": {
+    hi: "मीटर चालू कीजिए",
+    bn: "মিটার চালু করুন",
+  },
+  "How much is the fare?": { hi: "किराया कितना है?", bn: "ভাড়া কত?" },
+  "Please lower it a little": {
+    hi: "थोड़ा कम कीजिए",
+    bn: "একটু কম করুন",
+  },
+  Okay: { hi: "ठीक है", bn: "ঠিক আছে" },
+  "That’s too much": { hi: "बहुत ज़्यादा है", bn: "খুব বেশি" },
+};
+
+function genericBridge(
+  target: Target,
+  roman: string,
+  meaning: LocalText,
+): Record<AppLanguage, string> {
+  const text = (language: AppLanguage) => meaning[language] ?? meaning.en;
+  const name = (language: AppLanguage) => cities[target].names[language];
+  return {
+    en: `In ${name("en")}, say “${roman}” to mean “${text("en")}”.`,
+    hi: `${name("hi")} में “${roman}” का मतलब “${text("hi")}” है।`,
+    bn: `${name("bn")}-এ “${roman}” মানে “${text("bn")}”।`,
+  };
+}
+
+function rideSource(home: Language, target: Target): RideSource[] {
+  if (target !== "kn" && target !== "hi" && target !== "bn")
+    return newTargets[target].ride;
+  const entries = legacyRides[target];
+  if (target === "kn" && (home === "bn" || home === "hi"))
+    return entries.map((entry) => ({
+      ...entry,
+      bridge: (entry as RideSource & {
+        bridge?: Record<"bn" | "hi", LocalText>;
+      }).bridge?.[home],
+    }));
+  if (target === "hi" && home === "bn")
+    return entries.map((entry) => ({
+      ...entry,
+      bridge: (entry as { bridge: LocalText }).bridge,
+    }));
+  if (target === "bn" && home === "hi")
+    return entries.map((entry) => ({
+      ...entry,
+      bridge: (entry as { bridge: LocalText }).bridge,
+    }));
+  return entries.map((entry) => ({ ...entry, bridge: undefined }));
+}
 export type Screen =
   | "home"
   | "interface"
@@ -153,19 +201,39 @@ export function useParley(play: (effect: SoundEffect) => void) {
   const ridePhrase = travel && id < 5;
   const route = cities[target];
   const place = solo ? route.rematch : route.place;
-  const entries =
-    target === "hi"
-      ? delhi
-      : target === "bn"
-        ? kolkata
-        : course.map((entry) => ({ ...entry, bridge: entry.bridge[lang] }));
-  const recallLanguage = appLanguage === target ? lang : appLanguage;
-  const rideLessons = entries.map((entry) => ({
-    ...entry,
-    meaning: entry.meaning[appLanguage].replace("{place}", route.place),
-    bridge: entry.bridge[appLanguage],
-    recall: entry.meaning[recallLanguage].replace("{place}", route.place),
-  }));
+  const entries = rideSource(lang, target).map((entry) => {
+    const shared = sharedRideMeaning[entry.meaning.en];
+    const meaning: Record<AppLanguage, string> = {
+      en: entry.meaning.en,
+      hi: entry.meaning.hi ?? shared?.hi ?? entry.meaning.en,
+      bn: entry.meaning.bn ?? shared?.bn ?? entry.meaning.en,
+    };
+    const bridge: Record<AppLanguage, string> = entry.bridge
+      ? {
+          en: entry.bridge.en ?? meaning.en,
+          hi: entry.bridge.hi ?? entry.bridge.en ?? meaning.hi,
+          bn: entry.bridge.bn ?? entry.bridge.en ?? meaning.bn,
+        }
+      : genericBridge(target, entry.roman, meaning);
+    return { ...entry, meaning, bridge };
+  });
+  const recallLanguage: AppLanguage =
+    appLanguage === target && (lang === "hi" || lang === "bn")
+      ? lang
+      : appLanguage;
+  const rideLessons = entries.map((entry) => {
+    const meaning = (language: AppLanguage) =>
+      (entry.meaning[language] ?? entry.meaning.en).replace(
+        "{place}",
+        route.place,
+      );
+    return {
+      ...entry,
+      meaning: meaning(appLanguage),
+      bridge: entry.bridge[appLanguage] ?? entry.bridge.en,
+      recall: meaning(recallLanguage),
+    };
+  });
   const t = (
     message: Parameters<typeof translate>[1],
     values?: Parameters<typeof translate>[2],
@@ -183,10 +251,12 @@ export function useParley(play: (effect: SoundEffect) => void) {
     return {
       native: entry.phrase,
       roman: entry.roman,
-      meaning: entry.meaning?.[appLanguage] ?? t(label),
+      meaning: entry.meaning?.[appLanguage] ?? entry.meaning?.en ?? t(label),
       recall:
-        entry.meaning?.[recallLanguage] ?? translate(recallLanguage, label),
-      bridge: entry.note[appLanguage],
+        entry.meaning?.[recallLanguage] ??
+        entry.meaning?.en ??
+        translate(recallLanguage, label),
+      bridge: entry.note[appLanguage] ?? entry.note.en,
       alternatives: [] as string[],
     };
   });
@@ -219,10 +289,14 @@ export function useParley(play: (effect: SoundEffect) => void) {
     progress.completed.includes(lessonModule(i)) ? [i] : [],
   );
   const prompts = ridePrompts.map((prompt) => t(prompt));
-  const appOptions: AppLanguage[] = bn ? ["hi", "bn", "en"] : ["hi", "en"];
-  const routeKey = "parley-" + key(lang, target);
+  const appOptions: AppLanguage[] = bn
+    ? ["hi", "bn", "en"]
+    : lang === "hi"
+      ? ["hi", "en"]
+      : ["en"];
+  const routeKey = "parley-" + routeKeyFor(lang, target);
   function load(l: Language, target: Target, selected?: Chapter) {
-    const base = "parley-" + key(l, target);
+    const base = "parley-" + routeKeyFor(l, target);
     const saved = localStorage.getItem(base + "-active");
     const topic =
       selected !== undefined
@@ -250,12 +324,9 @@ export function useParley(play: (effect: SoundEffect) => void) {
     const preference = localStorage.getItem("parley-app-language");
     if (preference === "en" || preference === "bn" || preference === "hi")
       setAppLanguage(preference);
-    const l = localStorage.getItem("parley");
-    if (l === "bn" || l === "hi" || l === "bn-hi" || l === "hi-bn") {
-      load(
-        l.startsWith("bn") ? "bn" : "hi",
-        l === "bn-hi" ? "hi" : l === "hi-bn" ? "bn" : "kn",
-      );
+    const saved = parseRoute(localStorage.getItem("parley"));
+    if (saved) {
+      load(saved.home, saved.target);
       show("path");
     }
   }, []);
@@ -433,7 +504,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
   }
   function chooseCity(city: Target) {
     load(lang, city);
-    localStorage.setItem("parley", key(lang, city));
+    localStorage.setItem("parley", routeKeyFor(lang, city));
     show("path");
   }
   function changeAppLanguage() {
@@ -466,7 +537,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
       ? ["Nama", "ste"]
       : id === 0 && target === "bn"
         ? ["Nomo", "shkar"]
-        : id === 0
+        : id === 0 && target === "kn"
           ? ["Nama", "skara"]
           : id === 3 && target === "kn"
             ? ["Esh", "tu?"]

@@ -22,6 +22,13 @@ export const world = {
   kn: { sky: "#c9eef0", ground: "#c4e8bd", blocks: "#9bd0c8" },
   hi: { sky: "#d9e4ff", ground: "#dbe7b4", blocks: "#aac3ea" },
   bn: { sky: "#ffe0bd", ground: "#f9dc95", blocks: "#efb48f" },
+  mr: { sky: "#d7f0e4", ground: "#cfe7bd", blocks: "#9bcdb0" },
+  te: { sky: "#f3e3c4", ground: "#dfe3ad", blocks: "#e5b992" },
+  ta: { sky: "#ffe1c9", ground: "#e2e8b5", blocks: "#e8b58e" },
+  gu: { sky: "#e8e2ff", ground: "#d9e7b8", blocks: "#c5b6ea" },
+  ur: { sky: "#e6ecdf", ground: "#dce6c2", blocks: "#b7c9a8" },
+  or: { sky: "#ffe8c8", ground: "#d7e7b9", blocks: "#eeb898" },
+  ml: { sky: "#d4f1e8", ground: "#cce8c4", blocks: "#9fd5c0" },
 } as const;
 
 // One Baloo cut per script. React Native has no font fallback list: pick by language.
@@ -30,6 +37,13 @@ export const font = {
   hi: "Baloo 2 Variable",
   bn: "Baloo Da 2 Variable",
   kn: "Baloo Tamma 2 Variable",
+  mr: "Baloo 2 Variable",
+  gu: "Baloo Bhai 2 Variable",
+  or: "Baloo Bhaina 2 Variable",
+  ur: "Baloo Bhaijaan 2 Variable",
+  ml: "Baloo Chettan 2 Variable",
+  te: "Baloo Tammudu 2 Variable",
+  ta: "Baloo Thambi 2 Variable",
 } as const;
 
 // [size, line height, weight]

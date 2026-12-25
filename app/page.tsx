@@ -21,6 +21,7 @@ import {
   VolumeOffIcon,
 } from "@hugeicons/core-free-icons";
 import { appLanguageNames } from "../content/ui";
+import { languageOrder, suggestions } from "../content/languages";
 import { cities, useParley } from "../lib/useParley";
 import { phraseAudio } from "../lib/audio";
 import { worldVariables } from "../brand/tokens";
@@ -37,8 +38,19 @@ import { TicketBook } from "./TicketBook";
 import { Ticket } from "./Ticket";
 import { Listen } from "./Listen";
 
-const greetings = { bn: "নমস্কার!", hi: "नमस्ते!", kn: "ನಮಸ್ಕಾರ!", en: "Hello!" };
-const languageNames = { bn: "Bengali", hi: "Hindi", kn: "Kannada" } as const;
+const greetings = {
+  bn: "নমস্কার!",
+  hi: "नमस्ते!",
+  mr: "नमस्कार!",
+  te: "నమస్కారం!",
+  ta: "வணக்கம்!",
+  gu: "નમસ્તે!",
+  ur: "سلام!",
+  kn: "ನಮಸ್ಕಾರ!",
+  or: "ନମସ୍କାର!",
+  ml: "നമസ്കാരം!",
+  en: "Hello!",
+} as const;
 const tabs = [
   { screen: "path", label: "Your route", icon: Route01Icon },
   { screen: "culture", label: "Chapters", icon: BubbleChatIcon },
@@ -388,24 +400,31 @@ export default function Page() {
                   <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2.4} />
                 </button>
               ))}
-            {screen === "home" &&
-              (["bn", "hi"] as const).map((language) => (
-                <button
-                  className="key choice"
-                  key={language}
-                  onClick={() =>
-                    navigate("forward", () => parley.chooseHome(language))
-                  }
-                >
-                  <span>
-                    <strong lang={language}>{cities[language].label}</strong>
-                    <span>{t(languageNames[language])}</span>
-                  </span>
-                  <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2.4} />
-                </button>
-              ))}
+            {screen === "home" && (
+              <div className="language-grid">
+                {languageOrder.map((language) => (
+                  <button
+                    className="key choice"
+                    key={language}
+                    onClick={() =>
+                      navigate("forward", () => parley.chooseHome(language))
+                    }
+                  >
+                    <span>
+                      <strong lang={language}>{cities[language].label}</strong>
+                      <span>{cities[language].names[appLanguage]}</span>
+                    </span>
+                    <HugeiconsIcon
+                      icon={ArrowRight01Icon}
+                      size={20}
+                      strokeWidth={2.4}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
             {screen === "city" &&
-              (["kn", lang === "bn" ? "hi" : "bn"] as const).map((city) => (
+              suggestions[lang].map((city) => (
                 <button
                   className="key choice"
                   key={city}
@@ -416,7 +435,7 @@ export default function Page() {
                   <City code={city} />
                   <span>
                     <strong>{cities[city].city}</strong>
-                    <span>{t(languageNames[city])}</span>
+                    <span>{cities[city].names[appLanguage]}</span>
                   </span>
                   <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2.4} />
                 </button>

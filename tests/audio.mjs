@@ -6,6 +6,7 @@ import {
   normalizePhrase,
   phraseCatalog,
   speech,
+  speechText,
 } from "../scripts/audio-catalog.mjs";
 
 const manifest = JSON.parse(
@@ -14,6 +15,9 @@ const manifest = JSON.parse(
 const catalog = phraseCatalog();
 
 test("every lesson, chapter, reply, and rematch phrase has a recording", async () => {
+  assert.equal(Object.keys(speech).length, 10);
+  for (const phrase of catalog.ur)
+    assert.ok(speechText("ur", phrase).trim().length > 0);
   for (const language of Object.keys(speech)) {
     const expected = catalog[language];
     assert.ok(expected.length > 0);

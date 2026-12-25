@@ -1,4 +1,4 @@
-export default function City({ code }: { code: "bn" | "hi" | "kn" }) {
+export default function City({ code }: { code: string }) {
   return (
     <svg className="city" viewBox="0 0 116 76" aria-hidden="true">
       <circle cx="80" cy="28" r="21" fill="#ffcc65" />

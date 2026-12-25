@@ -1,11 +1,15 @@
-import type { AppLanguage, translate } from "./ui";
+import type { LanguageCode } from "./languages.ts";
+import { newTargets } from "./targets/index.ts";
+import type { AppLanguage, translate } from "./ui.ts";
+
+type LocalText = Partial<Record<AppLanguage, string>> & { en: string };
 
 type Entry = {
   category: Parameters<typeof translate>[1];
-  meaning?: Record<AppLanguage, string>;
+  meaning?: LocalText;
   phrase: string;
   roman: string;
-  note: Record<AppLanguage, string>;
+  note: LocalText;
   source?: string;
   reply?: string;
   replyRoman?: string;
@@ -391,7 +395,7 @@ export const chapters = {
 } as const;
 
 export type Chapter = keyof typeof chapters;
-type Target = keyof typeof cityPhrases;
+export type Target = LanguageCode;
 
 const vocabulary = {
   "No, thank you": {
@@ -690,9 +694,14 @@ export function chapterStops(target: Target, chapter: Chapter): Entry[] {
   return chapters[chapter].map((category) => {
     if (category in vocabulary) {
       const entry = vocabulary[category as keyof typeof vocabulary];
-      return { category, ...entry[target], note: entry.note };
+      if (target === "kn" || target === "hi" || target === "bn")
+        return { category, ...entry[target], note: entry.note };
+      const local = newTargets[target].vocab[category];
+      return { category, ...local, note: entry.note };
     }
-    return cityPhrases[target].find((entry) => entry.category === category)!;
+    if (target === "kn" || target === "hi" || target === "bn")
+      return cityPhrases[target].find((entry) => entry.category === category)!;
+    return { category, ...newTargets[target].city[category] };
   });
 }
 

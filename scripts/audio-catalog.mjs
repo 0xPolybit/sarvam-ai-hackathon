@@ -1,32 +1,63 @@
 import { readFileSync } from "node:fs";
 import { chapters, chapterStops } from "../content/chapters.ts";
+import { cities } from "../content/languages.ts";
+import { newTargets } from "../content/targets/index.ts";
 
 export const speech = {
   kn: { code: "kn-IN", speaker: "chaitra_kn_conversation" },
   hi: { code: "hi-IN", speaker: "simran_hi_conversation" },
   bn: { code: "bn-IN", speaker: "roopa_bn_conversational" },
+  mr: { code: "mr-IN", speaker: "ishita_mr_conversational" },
+  te: { code: "te-IN", speaker: "kavitha_te_conversation" },
+  ta: { code: "ta-IN", speaker: "meenakshi_ta_narration" },
+  gu: { code: "gu-IN", speaker: "pooja_gu_conversational" },
+  ur: { code: "hi-IN", speaker: "simran_hi_conversation" },
+  or: { code: "od-IN", speaker: "subhashree_or_customer" },
+  ml: { code: "ml-IN", speaker: "anagha_ml_companion" },
 };
 
-// The solo ride swaps the home destination for a rematch destination.
-const soloPlaces = {
-  kn: ["ಎಂ ಜಿ ರೋಡ್", "ಬ್ರಿಗೇಡ್ ರೋಡ್"],
-  hi: ["साकेत", "रोहिणी"],
-  bn: ["পার্ক স্ট্রিট", "গড়িয়াহাট"],
-};
+const legacyFiles = { kn: "course.json", hi: "delhi.json", bn: "kolkata.json" };
+let urduSpeech;
 
 export function normalizePhrase(text) {
   return text.normalize("NFC").trim().replace(/\s+/gu, " ");
 }
 
-export function phraseCatalog() {
-  const catalog = {};
-  for (const language of Object.keys(speech)) {
-    const route = JSON.parse(
+export function speechText(language, text) {
+  if (language !== "ur") return text;
+  if (urduSpeech === undefined) {
+    try {
+      urduSpeech = JSON.parse(
+        readFileSync(
+          new URL("../content/urdu-speech.json", import.meta.url),
+          "utf8",
+        ),
+      );
+    } catch {
+      urduSpeech = {};
+    }
+  }
+  const spoken = urduSpeech[normalizePhrase(text)];
+  if (!spoken)
+    throw new Error(`Missing Urdu pronunciation for: ${normalizePhrase(text)}`);
+  return spoken;
+}
+
+function routeEntries(language) {
+  if (language in legacyFiles)
+    return JSON.parse(
       readFileSync(
-        new URL(`../content/${language === "kn" ? "course" : language === "hi" ? "delhi" : "kolkata"}.json`, import.meta.url),
+        new URL(`../content/${legacyFiles[language]}`, import.meta.url),
         "utf8",
       ),
     );
+  return newTargets[language].ride;
+}
+
+export function phraseCatalog() {
+  const catalog = {};
+  for (const language of Object.keys(speech)) {
+    const route = routeEntries(language);
     const phrases = new Set();
     const add = (text) => {
       if (text) phrases.add(normalizePhrase(text));
@@ -38,7 +69,7 @@ export function phraseCatalog() {
         add(entry.reply);
       }
     }
-    const [from, to] = soloPlaces[language];
+    const [from, to] = [cities[language].script, cities[language].replacement];
     for (const entry of route)
       if (entry.native.includes(from))
         add(entry.native.replaceAll(from, to));

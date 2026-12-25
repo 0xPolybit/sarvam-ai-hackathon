@@ -383,6 +383,120 @@ test("Hindi home shows Hindi once and offers English", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("new language routes open their road and play phrase audio", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      this.addEventListener(
+        "playing",
+        () => {
+          document.title = this.src;
+        },
+        { once: true },
+      );
+      return play.call(this);
+    };
+  });
+  await page.goto("/");
+  const routes = [
+    ["hi-mr", "mr", "नमस्कार"],
+    ["te-ta", "ta", "வணக்கம்"],
+    ["ta-te", "te", "నమస్కారం"],
+    ["mr-gu", "gu", "નમસ્તે"],
+    ["gu-ur", "ur", "سلام"],
+    ["te-or", "or", "ନମସ୍କାର"],
+    ["ta-ml", "ml", "നമസ്കാരം"],
+    ["ur-hi", "hi", "नमस्ते"],
+    ["bn-or", "or", "ନମସ୍କାର"],
+    ["hi-ur", "ur", "سلام"],
+    ["or-bn", "bn", "নমস্কার"],
+    ["kn-te", "te", "నమస్కారం"],
+    ["ml-kn", "kn", "ನಮಸ್ಕಾರ"],
+  ] as const;
+  for (const [route, target, first] of routes) {
+    await page.evaluate(
+      ({ route }) => {
+        localStorage.setItem("parley", route);
+        localStorage.removeItem("parley-app-language");
+        document.title = "";
+      },
+      { route },
+    );
+    await page.reload();
+    await expect(page.locator("h1")).toHaveText("Getting around");
+    await expect(page.locator(".stop")).toHaveCount(22);
+    await page.locator(".stop").first().click();
+    await expect(page.locator("main.lesson .ticket h2")).toHaveText(first);
+    await expect(page.locator(".ticket .listen")).toBeVisible();
+    await expect(page).toHaveTitle(
+      new RegExp(`/audio/${target}/[a-f0-9]{12}\\.wav$`),
+    );
+  }
+});
+
+test("ten home languages suggest matching learning routes", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".language-grid button")).toHaveCount(10);
+  for (const name of [
+    "Hindi",
+    "Bengali",
+    "Marathi",
+    "Telugu",
+    "Tamil",
+    "Gujarati",
+    "Urdu",
+    "Kannada",
+    "Odia",
+    "Malayalam",
+  ])
+    await expect(
+      page.locator(".language-grid button", { hasText: name }),
+    ).toHaveCount(1);
+
+  // Telugu suggests Hindi, Tamil, Kannada, Marathi, and Odia.
+  await page
+    .locator(".language-grid button", { hasText: "Telugu" })
+    .click();
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page.locator("section.sheet .choice")).toHaveCount(5);
+  for (const city of [
+    "Delhi",
+    "Chennai",
+    "Bengaluru",
+    "Mumbai",
+    "Bhubaneswar",
+  ])
+    await expect(page.getByText(city, { exact: true })).toBeVisible();
+  await page.getByText("Chennai", { exact: true }).click();
+  await expect(page.locator("h1")).toHaveText("Getting around");
+  await expect(page.locator(".stop")).toHaveCount(22);
+  await page.locator(".stop").first().click();
+  await expect(page.locator("main.lesson .ticket h2")).toHaveText("வணக்கம்");
+  await expect(page.locator(".ticket .listen")).toBeVisible();
+  await page.getByRole("button", { name: "Back to lessons" }).click();
+
+  // Hindi offers Urdu, Marathi, Bengali, and Kannada routes.
+  await page.getByRole("button", { name: "Change route" }).click();
+  await page
+    .locator(".language-grid button", { hasText: "Hindi" })
+    .click();
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page.locator("section.sheet .choice")).toHaveCount(4);
+  for (const city of ["Lucknow", "Mumbai", "Kolkata", "Bengaluru"])
+    await expect(page.getByText(city, { exact: true })).toBeVisible();
+  await page.getByText("Mumbai", { exact: true }).click();
+  await expect(page.locator("h1")).toHaveText("Getting around");
+  await page.locator(".stop").first().click();
+  await expect(page.locator("main.lesson .ticket h2")).toHaveText("नमस्कार");
+});
+
 for (const [route, lessons, locales] of [
   [
     "bn",

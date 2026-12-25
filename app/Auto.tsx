@@ -168,7 +168,7 @@ export default function Auto({
   reaction = "",
   beat = 0,
 }: {
-  city?: "bn" | "kn" | "hi";
+  city?: string;
   reaction?: string;
   beat?: number;
 }) {

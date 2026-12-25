@@ -1,6 +1,16 @@
 import { Buffer } from "node:buffer";
 
-export const speechLanguages = ["bn-IN", "hi-IN", "kn-IN"] as const;
+export const speechLanguages = [
+  "bn-IN",
+  "gu-IN",
+  "hi-IN",
+  "kn-IN",
+  "ml-IN",
+  "mr-IN",
+  "od-IN",
+  "ta-IN",
+  "te-IN",
+] as const;
 export type SpeechLanguage = (typeof speechLanguages)[number];
 export const maxClipBytes = 2 * 1024 * 1024;
 
