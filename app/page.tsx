@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowLeft01Icon,
@@ -8,9 +8,9 @@ import {
   BubbleChatIcon,
   Cancel01Icon,
   LanguageSquareIcon,
-  LinkSquare02Icon,
   Route01Icon,
   Ticket01Icon,
+  Award01Icon,
 } from "@hugeicons/core-free-icons";
 import { appLanguageNames } from "../content/ui";
 import { cities, useParley } from "../lib/useParley";
@@ -18,11 +18,11 @@ import { worldVariables } from "../brand/tokens";
 import Auto from "./Auto";
 import City from "./City";
 import { Fare } from "./Fare";
-import { easeInOut, easeOut, navigate, reduced } from "./motion";
+import { easeInOut, navigate, reduced } from "./motion";
 import { Logo, Pom } from "./Pom";
 import { RoadMap } from "./RoadMap";
 import { ChapterGrid } from "./ChapterGrid";
-import { chapterStops, type Chapter } from "../content/chapters";
+import { lessonIndex, isTest } from "../content/chapters";
 import { Ticket } from "./Ticket";
 
 const greetings = { bn: "নমস্কার!", hi: "नमस्ते!", kn: "ನಮಸ್ಕಾರ!", en: "Hello!" };
@@ -38,8 +38,7 @@ export default function Page() {
   const { screen, step, id, t, target, lang, appLanguage, route, error } =
     parley;
   const { phrases, progress, titles, solo, confirmed } = parley;
-  const [chapter, setChapter] = useState<Chapter | null>(null);
-  const [openStop, setOpenStop] = useState<string | null>(null);
+  const { chapter, moduleId, test, earned } = parley;
   // A chosen word flies from its key into the tray.
   const lifted = useRef<DOMRect>(null);
   const land = useCallback((word: HTMLElement | null) => {
@@ -56,21 +55,6 @@ export default function Page() {
       { duration: 260, easing: easeInOut },
     );
   }, []);
-  async function closeNote(dialog: HTMLDialogElement) {
-    if (!reduced()) {
-      const timing = {
-        duration: 200,
-        easing: easeOut,
-        fill: "forwards",
-      } as const;
-      dialog.animate(
-        { opacity: 0 },
-        { ...timing, pseudoElement: "::backdrop" },
-      );
-      await dialog.animate({ transform: "translateY(100%)" }, timing).finished;
-    }
-    dialog.close();
-  }
   useEffect(() => {
     if (document.activeElement instanceof HTMLInputElement) return;
     window.scrollTo(0, 0);
@@ -85,16 +69,11 @@ export default function Page() {
   const setup =
     screen === "home" || screen === "interface" || screen === "city";
   const tabbed = tabs.some((tab) => tab.screen === screen);
-  const steps = screen === "lesson" ? 7 : 6;
+  const steps = test ? 3 : screen === "lesson" ? 7 : 6;
   const phrase = phrases[id];
-  const stops = chapter ? chapterStops(target, chapter) : [];
-  const nextStop = stops.find(
-    ({ category }) => !progress.explored.includes(category),
-  );
-  const extra = stops.find(({ category }) => category === openStop);
   const typing =
-    (screen === "lesson" && step >= 4) || (screen === "ride" && solo);
-  const next = Math.min(progress.done, 6);
+    (screen === "lesson" && (test || step >= 4)) || (screen === "ride" && solo);
+  const next = Math.min(progress.done, titles.length - 1);
   const mood = error
     ? "oops"
     : confirmed
@@ -139,7 +118,7 @@ export default function Page() {
       meaning={phrases[n].meaning}
       meaningLanguage={appLanguage}
     >
-      {progress.done > n &&
+      {earned > n &&
         (screen === "book" || screen === "reward") &&
         (progress.punched.includes(n) ? (
           <b className="stamp">{t("Used in {city}", { city: route.city })}</b>
@@ -209,12 +188,7 @@ export default function Page() {
             <button
               className="chip"
               aria-label={t("Change route")}
-              onClick={() =>
-                navigate("back", () => {
-                  setChapter(null);
-                  parley.show("home");
-                })
-              }
+              onClick={() => navigate("back", () => parley.show("home"))}
             >
               <span lang={lang}>{cities[lang].label}</span>
               <HugeiconsIcon
@@ -349,28 +323,47 @@ export default function Page() {
         <>
           <div className="hero">
             <h1>
-              {t(
-                target === "bn"
-                  ? "Your first taxi ride"
-                  : "Your first auto ride",
-              )}
+              {chapter
+                ? t(chapter)
+                : t(
+                    target === "bn"
+                      ? "Your first taxi ride"
+                      : "Your first auto ride",
+                  )}
             </h1>
             <p>
-              {progress.done === 7
-                ? t("Best {score}/5", { score: progress.score })
-                : t("Get to {place} using {language}.", {
-                    place: route.place,
-                    language: t(languageNames[target]),
-                  })}
+              {chapter
+                ? t("{done} of {total} complete", {
+                    done: progress.done,
+                    total: titles.length,
+                  })
+                : progress.done === 7
+                  ? t("Best {score}/5", { score: progress.score })
+                  : t("Get to {place} using {language}.", {
+                      place: route.place,
+                      language: t(languageNames[target]),
+                    })}
             </p>
           </div>
           {scene}
           <RoadMap
-            name={lang + target + screen}
+            name={lang + target + (chapter ?? screen)}
             stops={titles.map((title, i) => ({
               key: title,
-              title,
-              sub: i < Math.min(progress.done, 5) && parley.lessons[i].roman,
+              title:
+                chapter && isTest(i) ? (
+                  <span className="stop-test">
+                    <HugeiconsIcon icon={Award01Icon} size={20} />
+                    {title}
+                  </span>
+                ) : (
+                  title
+                ),
+              sub: chapter
+                ? !isTest(i) &&
+                  i < progress.done &&
+                  phrases[lessonIndex(i)].roman
+                : i < earned && phrases[i].roman,
               state:
                 i < progress.done
                   ? "done"
@@ -383,8 +376,14 @@ export default function Page() {
             destination={
               <>
                 <span className="signboard">
-                  <span lang={target}>{route.script}</span>
-                  <span>{route.place}</span>
+                  {chapter ? (
+                    t(chapter)
+                  ) : (
+                    <>
+                      <span lang={target}>{route.script}</span>
+                      <span>{route.place}</span>
+                    </>
+                  )}
                 </span>
                 <City code={target} />
               </>
@@ -396,7 +395,7 @@ export default function Page() {
               onClick={() => navigate("open", () => parley.start(next))}
             >
               {t(
-                progress.done === 7
+                progress.done === titles.length
                   ? "Replay"
                   : progress.done
                     ? "Continue"
@@ -409,104 +408,17 @@ export default function Page() {
         </>
       )}
 
-      {screen === "culture" && !chapter && (
+      {screen === "culture" && (
         <ChapterGrid
-          explored={progress.explored}
+          chapterDone={parley.chapterDone}
           t={t}
-          onSelect={(topic) => navigate("forward", () => setChapter(topic))}
-        />
-      )}
-
-      {screen === "culture" && chapter && (
-        <>
-          <div className="hero">
-            <button
-              className="chapter-back"
-              onClick={() => navigate("back", () => setChapter(null))}
-            >
-              <HugeiconsIcon icon={ArrowLeft01Icon} size={20} /> {t("Chapters")}
-            </button>
-            <h1>{t(chapter)}</h1>
-            <p>{t("Read a phrase, guess its meaning, then open it.")}</p>
-            <p role="status" className="count">
-              {t("{count} of {total} explored", {
-                count: stops.filter(({ category }) =>
-                  progress.explored.includes(category),
-                ).length,
-                total: stops.length,
-              })}
-            </p>
-          </div>
-          <RoadMap
-            name={lang + target + chapter}
-            stops={stops.map(({ category, roman }) => ({
-              key: category,
-              title: roman,
-              sub: t(category),
-              state: progress.explored.includes(category)
-                ? "done"
-                : category === nextStop?.category
-                  ? "now"
-                  : "open",
-              stateLabel: t("Explored"),
-              onPress: () => setOpenStop(category),
-            }))}
-          />
-          {extra && (
-            <dialog
-              className="note"
-              aria-labelledby="note-title"
-              ref={(dialog) => {
-                if (dialog && !dialog.open) dialog.showModal();
-              }}
-              onCancel={(event) => {
-                event.preventDefault();
-                closeNote(event.currentTarget);
-              }}
-              onClose={() => {
-                parley.explore(extra.category);
-                setOpenStop(null);
-              }}
-              onClick={(event) => {
-                if (event.target === event.currentTarget)
-                  closeNote(event.currentTarget);
-              }}
-            >
-              <div>
-                <span className="tag">{t(extra.category)}</span>
-                <h2 id="note-title" lang={target}>
-                  {extra.phrase}
-                </h2>
-                <strong>{extra.roman}</strong>
-                {extra.reply && (
-                  <p className="reply">
-                    <strong lang={target}>{extra.reply}</strong>
-                    <span>{extra.replyRoman}</span>
-                  </p>
-                )}
-                <p>{extra.note[appLanguage]}</p>
-                {extra.source && (
-                  <a href={extra.source} target="_blank" rel="noreferrer">
-                    {t("Source")}
-                    <HugeiconsIcon
-                      icon={LinkSquare02Icon}
-                      size={18}
-                      strokeWidth={2.2}
-                    />
-                  </a>
-                )}
-                <button
-                  className="key primary"
-                  onClick={(event) =>
-                    closeNote(event.currentTarget.closest("dialog")!)
-                  }
-                >
-                  {t("Continue")}
-                </button>
-              </div>
-            </dialog>
+          rideTitle={t(
+            target === "bn" ? "Your first taxi ride" : "Your first auto ride",
           )}
-        </>
+          onSelect={(topic) =>
+            navigate("back", () => parley.selectChapter(topic))
+          }
+        />
       )}
 
       {screen === "book" && (
@@ -524,9 +436,7 @@ export default function Page() {
               </button>
             </div>
           )}
-          {phrases
-            .slice(0, Math.min(5, progress.done))
-            .map((_, i) => ticket(i))}
+          {phrases.slice(0, earned).map((_, i) => ticket(i))}
         </section>
       )}
 
@@ -535,106 +445,134 @@ export default function Page() {
           <div className="ask">
             <Pom mood={mood} size={88} />
             <div className="bubble">
-              {parley.reply && !error && (
+              {!test && parley.reply && !error && (
                 <span className="praise" key={step}>
                   {parley.reply}
                 </span>
               )}
               <h1 aria-live="polite">
                 <span className="swap" key={step}>
-                  {
-                    [
-                      t("Meet the phrase"),
-                      t("Make the connection"),
-                      t("What does it mean?"),
-                      t("Put it together"),
-                      t("Type the phrase"),
-                      parley.review
-                        ? progress.pending.includes(parley.reviewId)
-                          ? t("Try that phrase again")
-                          : parley.reviewId === id
-                            ? t("From memory")
-                            : t("Recall an earlier phrase")
-                        : t("From memory"),
-                      id === 4
-                        ? t("Ask for a lower fare.")
-                        : parley.prompts[id],
-                    ][step]
-                  }
+                  {test
+                    ? titles[moduleId]
+                    : [
+                        t("Meet the phrase"),
+                        t("Make the connection"),
+                        t("What does it mean?"),
+                        t("Put it together"),
+                        t("Type the phrase"),
+                        parley.review
+                          ? progress.pending.includes(parley.reviewId)
+                            ? t("Try that phrase again")
+                            : parley.reviewId === id
+                              ? t("From memory")
+                              : t("Recall an earlier phrase")
+                          : t("From memory"),
+                        chapter
+                          ? t("Translate from memory")
+                          : id === 4
+                            ? t("Ask for a lower fare.")
+                            : parley.prompts[id],
+                      ][step]}
                 </span>
               </h1>
             </div>
           </div>
           <div className="step" key={step}>
-            {(step <= 1 || step === 4) && ticket(id)}
-            {step === 1 && (
-              <p className="bridge" lang={appLanguage}>
-                {phrase.bridge}
-              </p>
-            )}
-            {step === 2 && (
+            {test ? (
               <>
-                <h2>{phrase.roman}</h2>
-                {parley.order(parley.choices).map((i) => (
-                  <button
-                    className="key"
-                    key={i}
-                    data-wrong={!!error && parley.picked === i}
-                    data-right={confirmed && parley.picked === i}
-                    disabled={confirmed}
-                    onClick={() => parley.chooseMeaning(i)}
-                  >
-                    <span lang={appLanguage}>{phrases[i].meaning}</span>
-                  </button>
-                ))}
+                <p>{t("Translate from memory")}</p>
+                <h2 lang={appLanguage}>{phrases[parley.expected].meaning}</h2>
               </>
-            )}
-            {step === 3 && (
+            ) : (
               <>
-                <h2 lang={appLanguage}>{phrase.meaning}</h2>
-                <div className="tray" aria-live="polite" data-right={confirmed}>
-                  {parley.built.map((i) => (
-                    <span
-                      key={i}
-                      ref={i === parley.built.length - 1 ? land : undefined}
+                {(step <= 1 || step === 4) && ticket(id)}
+                {step === 1 && (
+                  <p className="bridge" lang={appLanguage}>
+                    {phrase.bridge}
+                    {parley.source && (
+                      <>
+                        {" "}
+                        <a
+                          href={parley.source}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {t("Source")}
+                        </a>
+                      </>
+                    )}
+                  </p>
+                )}
+                {step === 2 && (
+                  <>
+                    <h2>{phrase.roman}</h2>
+                    {parley.order(parley.choices).map((i) => (
+                      <button
+                        className="key"
+                        key={i}
+                        data-wrong={!!error && parley.picked === i}
+                        data-right={confirmed && parley.picked === i}
+                        disabled={confirmed}
+                        onClick={() => parley.chooseMeaning(i)}
+                      >
+                        <span lang={appLanguage}>{phrases[i].meaning}</span>
+                      </button>
+                    ))}
+                  </>
+                )}
+                {step === 3 && (
+                  <>
+                    <h2 lang={appLanguage}>{phrase.meaning}</h2>
+                    <div
+                      className="tray"
+                      aria-live="polite"
+                      data-right={confirmed}
                     >
-                      {parley.chunks[i]}
-                    </span>
-                  ))}
-                  {parley.built.length === 0 && (
-                    <p>{t("Tap the pieces in order")}</p>
-                  )}
-                </div>
-                <div className="chunks">
-                  {parley.order(parley.pieces.map((_, i) => i)).map((i) => (
-                    <button
-                      className="key"
-                      key={i}
-                      data-wrong={!!error && parley.picked === i}
-                      data-used={parley.built.includes(i)}
-                      disabled={confirmed || parley.built.includes(i)}
-                      onClick={(event) => {
-                        lifted.current =
-                          event.currentTarget.getBoundingClientRect();
-                        parley.choosePiece(i);
-                      }}
-                    >
-                      {parley.pieces[i]}
-                    </button>
-                  ))}
-                </div>
+                      {parley.built.map((i) => (
+                        <span
+                          key={i}
+                          ref={i === parley.built.length - 1 ? land : undefined}
+                        >
+                          {parley.chunks[i]}
+                        </span>
+                      ))}
+                      {parley.built.length === 0 && (
+                        <p>{t("Tap the pieces in order")}</p>
+                      )}
+                    </div>
+                    <div className="chunks">
+                      {parley.order(parley.pieces.map((_, i) => i)).map((i) => (
+                        <button
+                          className="key"
+                          key={i}
+                          data-wrong={!!error && parley.picked === i}
+                          data-used={parley.built.includes(i)}
+                          disabled={confirmed || parley.built.includes(i)}
+                          onClick={(event) => {
+                            lifted.current =
+                              event.currentTarget.getBoundingClientRect();
+                            parley.choosePiece(i);
+                          }}
+                        >
+                          {parley.pieces[i]}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {step === 5 && (
+                  <h2 lang={appLanguage}>{phrases[parley.expected].meaning}</h2>
+                )}
+                {step === 6 && chapter && <h2>{phrase.meaning}</h2>}
+                {step === 6 && !chapter && id === 1 && <h2>{route.place}</h2>}
+                {step === 6 && !chapter && id === 4 && (
+                  <p className="bridge">
+                    {t("To agree, say")} <b>{phrases[5].roman}</b> (
+                    {phrases[5].meaning}). {t("To object, say")}{" "}
+                    <b>{phrases[6].roman}</b> ({phrases[6].meaning}).
+                  </p>
+                )}
               </>
-            )}
-            {step === 5 && (
-              <h2 lang={appLanguage}>{phrases[parley.expected].meaning}</h2>
-            )}
-            {step === 6 && id === 1 && <h2>{route.place}</h2>}
-            {step === 6 && id === 4 && (
-              <p className="bridge">
-                {t("To agree, say")} <b>{phrases[5].roman}</b> (
-                {phrases[5].meaning}). {t("To object, say")}{" "}
-                <b>{phrases[6].roman}</b> ({phrases[6].meaning}).
-              </p>
             )}
           </div>
           {typing && answer}
@@ -715,11 +653,21 @@ export default function Page() {
           </div>
           <section className="content">
             <Pom
-              size={id < 5 ? 128 : 168}
+              size={chapter || id < 5 ? 128 : 168}
               mood={parley.left ? "happy" : "cheer"}
             />
-            <h1>{t(id < 5 ? "Ticket earned!" : "Ride complete!")}</h1>
-            {id < 5 ? (
+            <h1>
+              {t(
+                test
+                  ? "Test passed!"
+                  : chapter || id < 5
+                    ? "Ticket earned!"
+                    : "Ride complete!",
+              )}
+            </h1>
+            {test ? (
+              <p>{t("{score}/3 first tries", { score: parley.testScore })}</p>
+            ) : chapter || id < 5 ? (
               ticket(id)
             ) : (
               <article className="meter">
@@ -739,14 +687,14 @@ export default function Page() {
             <button
               className="key primary"
               onClick={() =>
-                id === 6
+                moduleId === titles.length - 1
                   ? navigate("close", () => parley.show("path"))
-                  : navigate("forward", () => parley.start(id + 1))
+                  : navigate("forward", () => parley.start(moduleId + 1))
               }
             >
-              {id === 6
+              {moduleId === titles.length - 1
                 ? t("Back to lessons")
-                : t("Continue") + ": " + titles[id + 1]}
+                : t("Continue") + ": " + titles[moduleId + 1]}
             </button>
           </div>
         </>
@@ -755,7 +703,7 @@ export default function Page() {
       {parley.active && (
         <div className="dock" data-retry={!!error}>
           <p role="status">{error}</p>
-          {screen === "lesson" && step < 2 && (
+          {screen === "lesson" && !test && step < 2 && (
             <button className="key primary" onClick={parley.advance}>
               {t("Continue")}
             </button>
@@ -779,13 +727,9 @@ export default function Page() {
               key={tab.screen}
               aria-current={tab.screen === screen ? "page" : undefined}
               onClick={() => {
-                if (tab.screen === screen) {
-                  if (chapter) navigate("back", () => setChapter(null));
-                  return;
-                }
+                if (tab.screen === screen) return;
                 const from = tabs.findIndex((other) => other.screen === screen);
                 navigate(i > from ? "forward" : "back", () => {
-                  setChapter(null);
                   parley.show(tab.screen);
                 });
               }}

@@ -362,19 +362,14 @@ for (const [route, lessons, locales] of [
   }
 }
 
-for (const [route, locale, label, firstPhrase, explanation] of [
-  [
-    "bn",
-    "en",
-    "Chapters",
-    "ಸ್ವಲ್ಪ ಅಡ್ಜಸ್ಟ್ ಮಾಡಿ",
-    "Please make a little room",
-  ],
-  ["hi", "hi", "अध्याय", "ಸ್ವಲ್ಪ ಅಡ್ಜಸ್ಟ್ ಮಾಡಿ", "ज़रा जगह दीजिए"],
-  ["bn-hi", "bn", "অধ্যায়", "भैया, ज़रा सुनिए।", "একটু শুনবেন"],
-  ["hi-bn", "en", "Chapters", "আড্ডা", "informal hangout"],
+for (const [route, locale, label, firstPhrase] of [
+  ["bn", "en", "Chapters", "ಸ್ವಲ್ಪ ಅಡ್ಜಸ್ಟ್ ಮಾಡಿ"],
+  ["hi", "hi", "अध्याय", "ಸ್ವಲ್ಪ ಅಡ್ಜಸ್ಟ್ ಮಾಡಿ"],
+  ["bn-hi", "bn", "অধ্যায়", "भैया, ज़रा सुनिए।"],
+  ["hi-bn", "en", "Chapters", "আড্ডা"],
 ]) {
-  test(`opens optional local practice on ${route}`, async ({ page }) => {
+  test(`chapter roads and lessons on ${route}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await page.evaluate(
       ({ route, locale }) => {
@@ -384,62 +379,102 @@ for (const [route, locale, label, firstPhrase, explanation] of [
       { route, locale },
     );
     await page.reload();
-    const open = () => page.getByRole("button", { name: label }).click();
-    await open();
-    await expect(page.getByRole("heading", { name: label })).toBeVisible();
-    const stops = page.locator(".stop");
-    const note = page.locator(".note");
+    const tabs = page.locator("nav button");
     const cards = page.locator(".chapter-card");
-    await expect(cards).toHaveCount(4);
-    await expect(cards.nth(1)).toContainText("0%");
-    await cards.nth(1).click();
-    await expect(stops).toHaveCount(4);
-    await expect(stops.first()).toHaveAttribute("aria-current", "step");
-    await expect(note).toHaveCount(0);
-    await stops.first().focus();
-    await page.keyboard.press("Enter");
-    await expect(note.locator("h2")).toHaveText(firstPhrase);
-    await expect(note).toContainText(explanation);
-    await expect(note.locator("a")).toHaveAttribute("href", /^https:\/\//);
-    await page.keyboard.press("Escape");
-    await expect(note).toHaveCount(0);
-    await expect(stops.first()).toHaveAttribute("data-state", "done");
-    await expect(stops.nth(1)).toHaveAttribute("aria-current", "step");
-    await stops.last().click();
-    await expect(note.locator(".reply")).toBeVisible();
-    await note.getByRole("button").click();
-    await expect(note).toHaveCount(0);
-    await page.locator("nav button").first().click();
-    await expect(page.locator(".stop[aria-current=step]")).toBeVisible();
-    await page.reload();
-    await open();
-    await expect(cards.nth(1)).toContainText("50%");
-    await cards.nth(1).click();
-    await expect(page.locator(".stop[data-state=done]")).toHaveCount(2);
-    const saved = await page.evaluate(
-      (route) => JSON.parse(localStorage.getItem("parley-" + route)!),
-      route,
-    );
-    expect(saved.done).toBe(0);
-    expect(saved.explored).toEqual(["Local expression", "Practice joke"]);
-
-    const other = route === "hi" ? "bn" : "hi";
-    await page.evaluate(
-      (other) => localStorage.setItem("parley", other),
-      other,
-    );
-    await page.reload();
-    await open();
-    for (let i = 0; i < 4; i++) {
-      await expect(cards.nth(i)).toContainText("0%");
+    for (const i of [0, 2, 3, 1]) {
+      await page.getByRole("button", { name: label }).click();
+      await expect(cards).toHaveCount(4);
       await cards.nth(i).click();
-      await expect(stops).toHaveCount(i === 1 ? 4 : 3);
-      await page.locator(".chapter-back").click();
+      await expect(tabs.first()).toHaveAttribute("aria-current", "page");
+      await expect(page.locator(".stop")).toHaveCount(12);
+      await expect(page.locator(".stop:disabled")).toHaveCount(11);
+      for (const n of [3, 7, 11])
+        await expect(
+          page.locator(".stop").nth(n).locator(".stop-test"),
+        ).toBeVisible();
     }
-    await cards.nth(1).click();
-    await expect(page.locator(".stop[data-state=done]")).toHaveCount(0);
+    await page.reload();
+    await page.locator(".stop").first().click();
+    await expect(page.locator("main.lesson .ticket h2")).toHaveText(
+      firstPhrase,
+    );
+    await expect(page.getByRole("progressbar")).toHaveAttribute(
+      "aria-valuemax",
+      "7",
+    );
+    await page.locator("header button").click();
+    await tabs.nth(1).click();
+    await expect(cards.nth(1)).toContainText("0%");
+    await page.locator(".ride-link").click();
+    await expect(page.locator(".stop")).toHaveCount(7);
   });
 }
+
+test("three complete lessons unlock a recall test and save chapter progress", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("parley", "bn"));
+  await page.reload();
+  await page.getByRole("button", { name: "Chapters" }).click();
+  await page.locator(".chapter-card").nth(2).click();
+  await page.locator(".stop").first().click();
+  const expected = [
+    ["Mum and Dad", "Amma mattu appa"],
+    ["Older sister", "Akka"],
+    ["Older brother", "Anna"],
+  ];
+  const submit = async (text: string) => {
+    await page.locator("input").fill(text);
+    await page.locator("input").press("Enter");
+  };
+  for (const [i, [meaning, roman]] of expected.entries()) {
+    await page.locator(".primary").click();
+    await page.locator(".primary").click();
+    await page.getByRole("button", { name: meaning, exact: true }).click();
+    for (const word of i === 0
+      ? roman.split(" ")
+      : [roman.slice(0, 2), roman.slice(2)]) {
+      await page.getByRole("button", { name: word, exact: true }).click();
+    }
+    await submit(roman);
+    await submit(expected[Math.max(i - 1, 0)][1]);
+    await submit(roman);
+    await expect(page.locator(".reward")).toBeVisible();
+    await page.locator(".primary").click();
+  }
+  await expect(page.locator("h1")).toHaveText("Test 1");
+  await expect(page.locator(".ticket")).toHaveCount(0);
+  await submit("wrong");
+  await expect(page.getByRole("status")).toContainText("Try again");
+  const seen = new Set();
+  for (let i = 0; i < 3; i++) {
+    await expect(page.getByRole("progressbar")).toHaveAttribute(
+      "aria-valuenow",
+      String(i + 1),
+    );
+    const prompt = await page.locator(".step h2").innerText();
+    seen.add(prompt);
+    await submit(expected.find(([meaning]) => meaning === prompt)![1]);
+  }
+  expect(seen.size).toBe(3);
+  await expect(page.locator(".reward")).toContainText("2/3 first tries");
+  await page.reload();
+  await expect(page.locator(".stop").nth(4)).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+  await page.getByRole("button", { name: "Chapters" }).click();
+  await expect(page.locator(".chapter-card").nth(2)).toContainText("33%");
+  await expect(page.locator(".chapter-card").first()).toContainText("0%");
+  await page.locator(".ride-link").click();
+  await expect(page.locator(".stop").first()).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+});
 
 test("the map opens at the current stop", async ({ page }) => {
   await page.goto("/");
@@ -479,8 +514,14 @@ test("Pom drives on after a finished stop", async ({ page }) => {
   await page.reload();
   await page.getByRole("button", { name: "Chapters" }).click();
   await page.locator(".chapter-card").first().click();
-  await page.locator(".stop").first().click();
-  await page.locator(".note .key").click();
+  await page.getByRole("button", { name: "Chapters" }).click();
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "parley-hi-Getting around",
+      JSON.stringify({ done: 1 }),
+    ),
+  );
+  await page.locator(".chapter-card").first().click();
   const pom = page.locator(".map-pom");
   await expect
     .poll(() => pom.evaluate((el) => el.getAnimations().length))

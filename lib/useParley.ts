@@ -1,4 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  chapters,
+  chapterStops,
+  isTest,
+  lessonIndex,
+  moduleCount,
+  type Chapter,
+} from "../content/chapters";
 import course from "../content/course.json";
 import delhi from "../content/delhi.json";
 import kolkata from "../content/kolkata.json";
@@ -71,7 +79,6 @@ const empty = {
   punched: [] as number[],
   score: 0,
   pending: [] as number[],
-  explored: [] as string[],
 };
 
 /** All Parley state and rules. No DOM here, so React Native can reuse it; see DESIGN.md. */
@@ -82,6 +89,9 @@ export function useParley() {
   const [editingLanguage, setEditingLanguage] = useState(false);
   const [target, setTarget] = useState<Target>("kn");
   const [progress, setProgress] = useState(empty);
+  const [chapter, setChapter] = useState<Chapter | null>(null);
+  const [moduleId, setModuleId] = useState(0);
+  const test = !!chapter && isTest(moduleId);
   const [id, select] = useState(0);
   const [step, setStep] = useState(0);
   const [picked, pick] = useState<number | null>(null);
@@ -98,9 +108,9 @@ export function useParley() {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const review = step === 5 && screen === "lesson";
-  const expected = review ? reviewId : id;
+  const expected = test ? id + ((step + variant) % 3) : review ? reviewId : id;
   const bn = lang === "bn";
-  const solo = id === 6;
+  const solo = !chapter && id === 6;
   const route = cities[target];
   const place = solo ? route.rematch : route.place;
   const entries =
@@ -109,11 +119,37 @@ export function useParley() {
       : target === "bn"
         ? kolkata
         : course.map((entry) => ({ ...entry, bridge: entry.bridge[lang] }));
-  const lessons = entries.map((entry) => ({
+  const rideLessons = entries.map((entry) => ({
     ...entry,
     meaning: entry.meaning[appLanguage].replace("{place}", route.place),
     bridge: entry.bridge[appLanguage],
   }));
+  const t = (
+    message: Parameters<typeof translate>[1],
+    values?: Parameters<typeof translate>[2],
+  ) => translate(appLanguage, message, values);
+  const chapterEntries = chapter ? chapterStops(target, chapter) : [];
+  const lessons = chapter
+    ? chapterEntries.map((entry) => {
+        const meanings = {
+          Directions: "Where is the station?",
+          Thanks: "Thank you",
+          Apologies: "Sorry",
+          Parents: "Mum and Dad",
+        } as const;
+        const label =
+          meanings[entry.category as keyof typeof meanings] ?? entry.category;
+        return {
+          native: entry.phrase,
+          roman: entry.roman,
+          meaning: entry.meaning?.[appLanguage] ?? t(label),
+          bridge: [entry.note[appLanguage], entry.reply, entry.replyRoman]
+            .filter(Boolean)
+            .join(" "),
+          alternatives: [] as string[],
+        };
+      })
+    : rideLessons;
   const phrases = lessons.map((a) =>
     solo && screen === "ride"
       ? {
@@ -125,20 +161,49 @@ export function useParley() {
       : a,
   );
   const p = phrases[id];
-  const t = (
-    message: Parameters<typeof translate>[1],
-    values?: Parameters<typeof translate>[2],
-  ) => translate(appLanguage, message, values);
-  const titles = lessonTitles.map((title) => t(title));
+  const titles = chapter
+    ? Array.from({ length: moduleCount(chapter) }, (_, i) =>
+        isTest(i)
+          ? t("Test {number}", { number: (i + 1) / 4 })
+          : t(chapterEntries[lessonIndex(i)].category),
+      )
+    : lessonTitles.map((title) => t(title));
   const prompts = ridePrompts.map((prompt) => t(prompt));
   const appOptions: AppLanguage[] = bn ? ["hi", "bn", "en"] : ["hi", "en"];
-  function load(l: Language, t: Target) {
-    setTarget(t);
+  const routeKey = "parley-" + key(lang, target);
+  function load(l: Language, target: Target, selected?: Chapter | null) {
+    const base = "parley-" + key(l, target);
+    const saved = localStorage.getItem(base + "-active");
+    const topic =
+      selected !== undefined
+        ? selected
+        : saved && Object.hasOwn(chapters, saved)
+          ? (saved as Chapter)
+          : null;
+    setTarget(target);
     setLang(l);
+    setChapter(topic);
+    setModuleId(0);
+    select(0);
+    setStep(0);
     setProgress({
       ...empty,
-      ...JSON.parse(localStorage.getItem("parley-" + key(l, t)) || "null"),
+      ...JSON.parse(
+        localStorage.getItem(topic ? base + "-" + topic : base) || "null",
+      ),
     });
+  }
+  function selectChapter(topic: Chapter | null) {
+    if (topic) localStorage.setItem(routeKey + "-active", topic);
+    else localStorage.removeItem(routeKey + "-active");
+    load(lang, target, topic);
+    show("path");
+  }
+  function chapterDone(topic: Chapter) {
+    return (
+      JSON.parse(localStorage.getItem(routeKey + "-" + topic) || "null")
+        ?.done ?? 0
+    );
   }
   useEffect(() => {
     const preference = localStorage.getItem("parley-app-language");
@@ -155,7 +220,10 @@ export function useParley() {
   }, []);
   function save(data: typeof empty) {
     setProgress(data);
-    localStorage.setItem("parley-" + key(lang, target), JSON.stringify(data));
+    localStorage.setItem(
+      chapter ? routeKey + "-" + chapter : routeKey,
+      JSON.stringify(data),
+    );
   }
   function reset() {
     pick(null);
@@ -173,7 +241,9 @@ export function useParley() {
       next();
     }, motion.confirm);
   }
-  function start(n: number) {
+  function start(index: number) {
+    const n = chapter ? lessonIndex(index) : index;
+    setModuleId(index);
     vary(Math.floor(Math.random() * 6));
     select(n);
     setReviewId(reviewPhrase(progress.pending, n));
@@ -182,13 +252,13 @@ export function useParley() {
     miss([]);
     leave(false);
     quote(n === 6 ? 210 : 250);
-    show(n < 5 ? "lesson" : "ride");
+    show(chapter || n < 5 ? "lesson" : "ride");
   }
   /** Saved as soon as the last answer is right, so leaving mid-animation loses nothing. */
   function record(walk = false) {
     save({
       ...progress,
-      done: Math.max(progress.done, id + 1),
+      done: Math.max(progress.done, moduleId + 1),
       score: solo
         ? Math.max(progress.score, firstTries(missed, walk, step))
         : progress.score,
@@ -212,7 +282,7 @@ export function useParley() {
   function rememberMistake() {
     if (missed.includes(step)) return;
     miss([...missed, step]);
-    if (screen === "lesson") {
+    if (screen === "lesson" && !test) {
       save({
         ...progress,
         pending: recordReview(progress.pending, expected, true),
@@ -223,7 +293,7 @@ export function useParley() {
     const retry = t("Try again") + ". ";
     if (screen === "ride")
       feedback(retry + (solo ? "" : phrases[Math.min(step, 5)].meaning));
-    else if (step === 3)
+    else if (!test && step === 3)
       feedback(retry + t("Next piece") + ": " + chunks[built.length]);
     else {
       const word = phrases[expected].roman;
@@ -264,8 +334,17 @@ export function useParley() {
       );
       turn(found < 0 ? 99 : found);
     } else if (matchesAnswer(answer, phrases[expected])) {
-      if (step === 6) record();
-      settle(advance);
+      if (test) {
+        if (step === 2) record();
+        settle(() => {
+          reset();
+          if (step === 2) show("reward");
+          else setStep(step + 1);
+        });
+      } else {
+        if (step === 6) record();
+        settle(advance);
+      }
     } else wrong();
   }
   function edit(value: string) {
@@ -281,13 +360,13 @@ export function useParley() {
     );
   }
   function choosePiece(i: number) {
-    if (i !== built.length) {
+    if (pieces[i] !== chunks[built.length]) {
       pick(i);
       wrong();
     } else {
       feedback("");
       build([...built, i]);
-      if (i === chunks.length - 1) settle(advance);
+      if (built.length === chunks.length - 1) settle(advance);
     }
   }
   function chooseHome(language: Language) {
@@ -323,12 +402,15 @@ export function useParley() {
   function punch(n: number) {
     save({ ...progress, punched: [...progress.punched, n] });
   }
-  function explore(category: string) {
-    if (!progress.explored.includes(category))
-      save({ ...progress, explored: [...progress.explored, category] });
-  }
-  const chunks =
-    id === 0 && target === "hi"
+  const words = p.roman.split(" ");
+  const chunks = chapter
+    ? words.length > 1
+      ? words
+      : [
+          p.roman.slice(0, Math.ceil(p.roman.length / 2)),
+          p.roman.slice(Math.ceil(p.roman.length / 2)),
+        ]
+    : id === 0 && target === "hi"
       ? ["Nama", "ste"]
       : id === 0 && target === "bn"
         ? ["Nomo", "shkar"]
@@ -338,10 +420,11 @@ export function useParley() {
             ? ["Esh", "tu?"]
             : p.roman.split(/(?=-)| /);
   const extra = [phrases[0].roman, phrases[3].roman, phrases[5].roman].find(
-    (option) => option !== phrases[id].roman,
+    (option) => !chunks.includes(option) && option !== phrases[id].roman,
   );
   const pieces = extra ? [...chunks, extra] : chunks;
-  const choices = [id, (id + 1) % 5, (id + 3) % 5];
+  const pool = chapter ? lessons.length : 5;
+  const choices = [id, (id + 1) % pool, (id + 3) % pool];
   function order(list: number[]) {
     const offset =
       screen === "lesson" && step === 3
@@ -398,7 +481,16 @@ export function useParley() {
     editingLanguage,
     error,
     expected,
-    explore,
+    source: chapterEntries[id]?.source,
+    chapter,
+    chapterDone,
+    selectChapter,
+    moduleId,
+    test,
+    testScore: 3 - missed.length,
+    earned: chapter
+      ? progress.done - Math.floor(progress.done / 4)
+      : Math.min(5, progress.done),
     fare,
     firstTry: firstTries(missed, left, step),
     goBack,

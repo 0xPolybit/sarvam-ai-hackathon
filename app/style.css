@@ -9,7 +9,6 @@
 :root {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 body {
@@ -776,63 +775,6 @@ input:focus-visible {
   height: 11px;
 }
 
-/* Phrase note: a native bottom sheet */
-.note {
-  width: 100%;
-  max-width: 480px;
-  max-height: 88dvh;
-  margin: auto auto 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  background: var(--surface);
-  color: var(--ink);
-}
-.note::backdrop {
-  background: rgb(0 0 0 / 0.45);
-}
-.note > div {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-md);
-  padding: 28px 20px calc(20px + env(safe-area-inset-bottom));
-}
-.note h2 {
-  font: var(--type-title);
-  line-height: 38px;
-}
-.note strong {
-  font: var(--type-body);
-  font-weight: 700;
-}
-.note .key {
-  margin-top: var(--space-sm);
-}
-.note a {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  color: var(--green);
-  font: var(--type-label);
-}
-.tag {
-  padding: 4px 12px;
-  border-radius: var(--radius-full);
-  background: var(--yellowSoft);
-  font: var(--type-label);
-}
-.reply {
-  align-self: flex-end;
-  padding: var(--space-md) var(--space-lg);
-  border-radius: var(--radius-md) var(--radius-md) 4px var(--radius-md);
-  background: var(--greenSoft);
-}
-.reply strong,
-.reply span {
-  display: block;
-}
 .beep {
   opacity: 0;
 }
@@ -909,12 +851,6 @@ input:focus-visible {
   }
   .sheet .key + .key + .key {
     animation-delay: 100ms;
-  }
-  .note[open] {
-    animation: drawer 0.34s var(--ease-drawer);
-  }
-  .note[open]::backdrop {
-    animation: fade 0.24s ease;
   }
   .bubble,
   .speech,
@@ -1104,16 +1040,6 @@ input:focus-visible {
       transform: translateX(28px);
     }
   }
-  @keyframes drawer {
-    from {
-      transform: translateY(100%);
-    }
-  }
-  @keyframes fade {
-    from {
-      opacity: 0;
-    }
-  }
   @keyframes yes {
     45% {
       transform: translateY(-5px) scale(1.03);
@@ -1285,13 +1211,14 @@ input:focus-visible {
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
-.chapter-progress, .chapter-back {
+.chapter-progress {
   display: flex;
   align-items: center;
   gap: 8px;
   font: var(--type-label);
 }
-.chapter-back { min-height: 44px; padding: 0; }
+.chapter-library > p { margin: -12px 0 18px; }
+.ride-link { margin-top: 24px; width: 100%; }
 .chapter-progress {
   width: 100%;
   margin-top: auto;
@@ -1307,4 +1234,18 @@ input:focus-visible {
   height: 8px;
   background: var(--green);
   border-radius: inherit;
+}
+
+.stop-test {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--yellowSoft);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+}
+.bridge a {
+  color: var(--greenEdge);
+  font-weight: 700;
 }

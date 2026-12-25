@@ -1,4 +1,4 @@
-import { chapters, type Chapter } from "../content/chapters";
+import { chapters, moduleCount, type Chapter } from "../content/chapters";
 import type { translate } from "../content/ui";
 
 const artwork = {
@@ -54,22 +54,25 @@ const artwork = {
 };
 
 export function ChapterGrid({
-  explored,
+  chapterDone,
+  rideTitle,
   t,
   onSelect,
 }: {
-  explored: string[];
+  chapterDone: (chapter: Chapter) => number;
+  rideTitle: string;
   t: (key: Parameters<typeof translate>[1]) => string;
-  onSelect: (chapter: Chapter) => void;
+  onSelect: (chapter: Chapter | null) => void;
 }) {
   return (
     <div className="chapter-library">
       <h1>{t("Chapters")}</h1>
+      <p>{t("Three lessons, then a test")}</p>
       <div className="chapter-grid">
         {(Object.keys(chapters) as Chapter[]).map((topic) => {
-          const stops = chapters[topic];
-          const done = stops.filter((key) => explored.includes(key)).length;
-          const percent = Math.round((100 * done) / stops.length);
+          const percent = Math.round(
+            (100 * chapterDone(topic)) / moduleCount(topic),
+          );
           return (
             <button
               className="chapter-card"
@@ -98,6 +101,9 @@ export function ChapterGrid({
           );
         })}
       </div>
+      <button className="key ride-link" onClick={() => onSelect(null)}>
+        {rideTitle}
+      </button>
     </div>
   );
 }

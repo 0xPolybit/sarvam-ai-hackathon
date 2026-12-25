@@ -2,6 +2,7 @@ import type { AppLanguage, translate } from "./ui";
 
 type Entry = {
   category: Parameters<typeof translate>[1];
+  meaning?: Record<AppLanguage, string>;
   phrase: string;
   roman: string;
   note: Record<AppLanguage, string>;
@@ -14,6 +15,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
   kn: [
     {
       category: "Local expression",
+      meaning: {
+        en: "Please make room",
+        hi: "ज़रा जगह दीजिए",
+        bn: "একটু জায়গা দিন",
+      },
       phrase: "ಸ್ವಲ್ಪ ಅಡ್ಜಸ್ಟ್ ಮಾಡಿ",
       roman: "Swalpa adjust maadi",
       note: {
@@ -25,6 +31,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Everyday saying",
+      meaning: {
+        en: "Say it once more",
+        hi: "एक बार फिर कहिए",
+        bn: "আর একবার বলুন",
+      },
       phrase: "ಇನ್ನೊಂದು ಸಲ ಹೇಳಿ",
       roman: "Innondu sala heli",
       note: {
@@ -36,6 +47,7 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Travel jargon",
+      meaning: { en: "Next stop", hi: "अगला स्टॉप", bn: "পরের স্টপ" },
       phrase: "ಮುಂದಿನ ಸ್ಟಾಪ್",
       roman: "Mundina stop",
       note: {
@@ -48,6 +60,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Custom and etiquette",
+      meaning: {
+        en: "Please speak slowly",
+        hi: "कृपया धीरे बोलें",
+        bn: "দয়া করে আস্তে বলুন",
+      },
       phrase: "ದಯವಿಟ್ಟು ನಿಧಾನವಾಗಿ ಮಾತಾಡಿ",
       roman: "Dayavittu nidhaanavaagi maataadi",
       note: {
@@ -59,6 +76,7 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Idiom",
+      meaning: { en: "To worry", hi: "चिंता करना", bn: "চিন্তা করা" },
       phrase: "ತಲೆ ಕೆಡಿಸಿಕೊಳ್ಳು",
       roman: "Tale kedisikollu",
       note: {
@@ -71,6 +89,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Proverb",
+      meaning: {
+        en: "Live within your means",
+        hi: "चादर देखकर पैर फैलाओ",
+        bn: "সাধ্য বুঝে খরচ করো",
+      },
       phrase: "ಹಾಸಿಗೆ ಇದ್ದಷ್ಟು ಕಾಲು ಚಾಚು",
       roman: "Haasige iddashtu kaalu chaachu",
       note: {
@@ -82,6 +105,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Practice joke",
+      meaning: {
+        en: "When is the bus coming?",
+        hi: "बस कब आएगी?",
+        bn: "বাস কখন আসবে?",
+      },
       phrase: "ಬಸ್ ಯಾವಾಗ ಬರುತ್ತೆ?",
       roman: "Bus yaavaaga barutte?",
       note: {
@@ -96,6 +124,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
   hi: [
     {
       category: "Local expression",
+      meaning: {
+        en: "Excuse me, please listen",
+        hi: "भैया, ज़रा सुनिए",
+        bn: "দাদা, একটু শুনবেন",
+      },
       phrase: "भैया, ज़रा सुनिए।",
       roman: "Bhaiya, zara suniye.",
       note: {
@@ -107,6 +140,7 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Everyday saying",
+      meaning: { en: "No problem", hi: "कोई बात नहीं", bn: "কোনো ব্যাপার না" },
       phrase: "कोई बात नहीं।",
       roman: "Koi baat nahi.",
       note: {
@@ -118,6 +152,7 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Travel jargon",
+      meaning: { en: "Next station", hi: "अगला स्टेशन", bn: "পরবর্তী স্টেশন" },
       phrase: "अगला स्टेशन",
       roman: "Agla station",
       note: {
@@ -129,6 +164,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Custom and etiquette",
+      meaning: {
+        en: "Let people get off first",
+        hi: "पहले उतरने दीजिए",
+        bn: "আগে নামতে দিন",
+      },
       phrase: "पहले उतरने दीजिए।",
       roman: "Pehle utarne dijiye.",
       note: {
@@ -140,6 +180,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Idiom",
+      meaning: {
+        en: "Something is suspicious",
+        hi: "कुछ गड़बड़ है",
+        bn: "কিছু একটা গোলমাল আছে",
+      },
       phrase: "दाल में कुछ काला है।",
       roman: "Daal mein kuch kaala hai.",
       note: {
@@ -151,6 +196,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Proverb",
+      meaning: {
+        en: "Blame others for your own mistake",
+        hi: "अपनी गलती दूसरों पर डालना",
+        bn: "নিজের দোষ অন্যের ওপর চাপানো",
+      },
       phrase: "नाच न जाने आँगन टेढ़ा।",
       roman: "Naach na jaane, aangan tedha.",
       note: {
@@ -163,6 +213,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Practice joke",
+      meaning: {
+        en: "Did you get a seat on the metro today?",
+        hi: "आज मेट्रो में सीट मिली?",
+        bn: "আজ মেট্রোতে বসার জায়গা পেয়েছ?",
+      },
       phrase: "आज मेट्रो में सीट मिली?",
       roman: "Aaj metro mein seat mili?",
       note: {
@@ -177,6 +232,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
   bn: [
     {
       category: "Local expression",
+      meaning: {
+        en: "A chat with friends",
+        hi: "दोस्तों के साथ गपशप",
+        bn: "বন্ধুদের সঙ্গে আড্ডা",
+      },
       phrase: "আড্ডা",
       roman: "Adda",
       note: {
@@ -188,6 +248,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Everyday saying",
+      meaning: {
+        en: "Could you say that again?",
+        hi: "फिर से कहेंगे?",
+        bn: "আর একবার বলবেন?",
+      },
       phrase: "আর একবার বলবেন?",
       roman: "Ar ekbar bolben?",
       note: {
@@ -199,6 +264,7 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Travel jargon",
+      meaning: { en: "Next station", hi: "अगला स्टेशन", bn: "পরবর্তী স্টেশন" },
       phrase: "পরবর্তী স্টেশন",
       roman: "Poroborti station",
       note: {
@@ -211,6 +277,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Custom and etiquette",
+      meaning: {
+        en: "Will you go see the pandals?",
+        hi: "पंडाल देखने जाएँगे?",
+        bn: "প্যান্ডেল দেখতে যাবেন?",
+      },
       phrase: "প্যান্ডেল দেখতে যাবেন?",
       roman: "Pandel dekhte jaben?",
       note: {
@@ -222,6 +293,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Idiom",
+      meaning: {
+        en: "Two tasks in one go",
+        hi: "एक तीर से दो निशाने",
+        bn: "এক ঢিলে দুই পাখি",
+      },
       phrase: "এক ঢিলে দুই পাখি মারা",
       roman: "Ek dhile dui pakhi mara",
       note: {
@@ -234,6 +310,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Proverb",
+      meaning: {
+        en: "Greed can cost you everything",
+        hi: "ज़्यादा लालच से सब खो देना",
+        bn: "অতি লোভে সব হারানো",
+      },
       phrase: "অতি লোভে তাঁতি নষ্ট।",
       roman: "Oti lobhe tanti noshto.",
       note: {
@@ -245,6 +326,11 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
     {
       category: "Practice joke",
+      meaning: {
+        en: "Who’s buying tea today?",
+        hi: "आज चाय कौन पिलाएगा?",
+        bn: "আজ চা কে খাওয়াবে?",
+      },
       phrase: "আজ চা কে খাওয়াবে?",
       roman: "Aj cha ke khaowabe?",
       note: {
@@ -258,16 +344,286 @@ const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
   ],
 };
 export const chapters = {
-  "Getting around": ["Everyday saying", "Travel jargon", "Directions"],
-  "Local sayings": ["Local expression", "Idiom", "Proverb", "Practice joke"],
-  "Family relations": ["Parents", "Older sister", "Older brother"],
-  Customs: ["Custom and etiquette", "Thanks", "Apologies"],
+  "Getting around": [
+    "Everyday saying",
+    "Travel jargon",
+    "Directions",
+    "Turn left",
+    "Turn right",
+    "Go straight",
+    "One ticket",
+    "How far is it?",
+    "Stop here",
+  ],
+  "Local sayings": [
+    "Local expression",
+    "How are things?",
+    "All good",
+    "Really?",
+    "Idiom",
+    "Let it go",
+    "Proverb",
+    "Practice joke",
+    "See you again",
+  ],
+  "Family relations": [
+    "Parents",
+    "Older sister",
+    "Older brother",
+    "Younger sister",
+    "Younger brother",
+    "My family",
+    "Mother’s brother",
+    "Son",
+    "Daughter",
+  ],
+  Customs: [
+    "Custom and etiquette",
+    "Thanks",
+    "Apologies",
+    "Please come in",
+    "Please sit",
+    "Would you like tea?",
+    "May I come in?",
+    "You first",
+    "No, thank you",
+  ],
 } as const;
 
 export type Chapter = keyof typeof chapters;
 type Target = keyof typeof cityPhrases;
 
 const vocabulary = {
+  "No, thank you": {
+    kn: { phrase: "ಬೇಡ, ಧನ್ಯವಾದಗಳು", roman: "Beda, dhanyavaadagalu" },
+    hi: { phrase: "नहीं, धन्यवाद", roman: "Nahin, dhanyavaad" },
+    bn: { phrase: "না, ধন্যবাদ", roman: "Na, dhonnobad" },
+    note: {
+      en: "Decline an offer politely.",
+      hi: "विनम्रता से मना करें।",
+      bn: "ভদ্রভাবে প্রস্তাব ফিরিয়ে দিন।",
+    },
+  },
+  "You first": {
+    kn: { phrase: "ಮೊದಲು ನೀವು", roman: "Modalu neevu" },
+    hi: { phrase: "पहले आप", roman: "Pehle aap" },
+    bn: { phrase: "আগে আপনি", roman: "Age apni" },
+    note: {
+      en: "Let someone go ahead at a doorway.",
+      hi: "दरवाज़े पर किसी को पहले जाने दें।",
+      bn: "দরজায় অন্যকে আগে যেতে দিন।",
+    },
+  },
+  "May I come in?": {
+    kn: { phrase: "ಒಳಗೆ ಬರಬಹುದಾ?", roman: "Olage barabahuda?" },
+    hi: { phrase: "अंदर आऊँ?", roman: "Andar aaun?" },
+    bn: { phrase: "ভিতরে আসতে পারি?", roman: "Bhitore ashte pari?" },
+    note: {
+      en: "Ask permission before entering a room.",
+      hi: "कमरे में आने से पहले अनुमति माँगें।",
+      bn: "ঘরে ঢোকার আগে অনুমতি নিন।",
+    },
+  },
+  "Would you like tea?": {
+    kn: { phrase: "ಚಹಾ ಬೇಕಾ?", roman: "Chaha beka?" },
+    hi: { phrase: "चाय लेंगे?", roman: "Chai lenge?" },
+    bn: { phrase: "চা খাবেন?", roman: "Cha khaben?" },
+    note: {
+      en: "Offer tea after your guest sits down.",
+      hi: "बैठने के बाद मेहमान को चाय दें।",
+      bn: "অতিথি বসলে চা দিতে চান কি না জিজ্ঞেস করুন।",
+    },
+  },
+  "Please sit": {
+    kn: { phrase: "ಕುಳಿತುಕೊಳ್ಳಿ", roman: "Kulithukolli" },
+    hi: { phrase: "बैठिए", roman: "Baithiye" },
+    bn: { phrase: "বসুন", roman: "Boshun" },
+    note: {
+      en: "Offer your guest a seat.",
+      hi: "मेहमान को बैठने के लिए कहें।",
+      bn: "অতিথিকে বসতে বলুন।",
+    },
+  },
+  "Please come in": {
+    kn: { phrase: "ಒಳಗೆ ಬನ್ನಿ", roman: "Olage banni" },
+    hi: { phrase: "अंदर आइए", roman: "Andar aaiye" },
+    bn: { phrase: "ভিতরে আসুন", roman: "Bhitore ashun" },
+    note: {
+      en: "Welcome a guest at the door.",
+      hi: "दरवाज़े पर अतिथि का स्वागत करें।",
+      bn: "দরজায় অতিথিকে স্বাগত জানান।",
+    },
+  },
+  Daughter: {
+    kn: { phrase: "ಮಗಳು", roman: "Magalu" },
+    hi: { phrase: "बेटी", roman: "Beti" },
+    bn: { phrase: "মেয়ে", roman: "Meye" },
+    note: {
+      en: "Use this word when introducing your daughter.",
+      hi: "अपनी बेटी का परिचय देते समय बोलें।",
+      bn: "নিজের মেয়ের পরিচয় দিতে বলুন।",
+    },
+  },
+  Son: {
+    kn: { phrase: "ಮಗ", roman: "Maga" },
+    hi: { phrase: "बेटा", roman: "Beta" },
+    bn: { phrase: "ছেলে", roman: "Chhele" },
+    note: {
+      en: "Use this word when introducing your son.",
+      hi: "अपने बेटे का परिचय देते समय बोलें।",
+      bn: "নিজের ছেলের পরিচয় দিতে বলুন।",
+    },
+  },
+  "Mother’s brother": {
+    kn: { phrase: "ಮಾವ", roman: "Maava" },
+    hi: { phrase: "मामा", roman: "Mama" },
+    bn: { phrase: "মামা", roman: "Mama" },
+    note: {
+      en: "A way to refer to your maternal uncle.",
+      hi: "अपनी माँ के भाई के लिए यह शब्द बोलें।",
+      bn: "মায়ের ভাইকে এভাবে ডাকতে পারেন।",
+    },
+  },
+  "My family": {
+    kn: { phrase: "ನನ್ನ ಕುಟುಂಬ", roman: "Nanna kutumba" },
+    hi: { phrase: "मेरा परिवार", roman: "Mera parivaar" },
+    bn: { phrase: "আমার পরিবার", roman: "Amar poribar" },
+    note: {
+      en: "Use this when showing a family photo.",
+      hi: "परिवार की तस्वीर दिखाते समय बोलें।",
+      bn: "পরিবারের ছবি দেখানোর সময় বলুন।",
+    },
+  },
+  "Younger brother": {
+    kn: { phrase: "ತಮ್ಮ", roman: "Tamma" },
+    hi: { phrase: "छोटा भाई", roman: "Chhota bhai" },
+    bn: { phrase: "ছোট ভাই", roman: "Chhoto bhai" },
+    note: {
+      en: "Introduce a brother younger than you.",
+      hi: "अपने से छोटे भाई का परिचय दें।",
+      bn: "আপনার চেয়ে ছোট ভাইয়ের পরিচয় দিন।",
+    },
+  },
+  "Younger sister": {
+    kn: { phrase: "ತಂಗಿ", roman: "Tangi" },
+    hi: { phrase: "छोटी बहन", roman: "Chhoti behen" },
+    bn: { phrase: "ছোট বোন", roman: "Chhoto bon" },
+    note: {
+      en: "Introduce a sister younger than you.",
+      hi: "अपने से छोटी बहन का परिचय दें।",
+      bn: "আপনার চেয়ে ছোট বোনের পরিচয় দিন।",
+    },
+  },
+  "See you again": {
+    kn: { phrase: "ಮತ್ತೆ ಸಿಗೋಣ", roman: "Matte sigona" },
+    hi: { phrase: "फिर मिलेंगे", roman: "Phir milenge" },
+    bn: { phrase: "আবার দেখা হবে", roman: "Abar dekha hobe" },
+    note: {
+      en: "Say goodbye when you expect to meet again.",
+      hi: "दोबारा मिलने की उम्मीद के साथ विदा लें।",
+      bn: "আবার দেখা হবে বলে বিদায় নিন।",
+    },
+  },
+  "Let it go": {
+    kn: { phrase: "ಬಿಡು", roman: "Bidu" },
+    hi: { phrase: "जाने दो", roman: "Jaane do" },
+    bn: { phrase: "ছেড়ে দাও", roman: "Chhere dao" },
+    note: {
+      en: "Tell a friend to drop a small disagreement.",
+      hi: "दोस्त से छोटी बहस छोड़ने को कहें।",
+      bn: "বন্ধুকে ছোটখাটো তর্ক থামাতে বলুন।",
+    },
+  },
+  "Really?": {
+    kn: { phrase: "ನಿಜವಾಗಲೂ?", roman: "Nijavaagalu?" },
+    hi: { phrase: "सच में?", roman: "Sach mein?" },
+    bn: { phrase: "সত্যি?", roman: "Shotti?" },
+    note: {
+      en: "Show surprise at unexpected news.",
+      hi: "अनपेक्षित खबर पर हैरानी जताएँ।",
+      bn: "অপ্রত্যাশিত খবরে অবাক হলে বলুন।",
+    },
+  },
+  "All good": {
+    kn: { phrase: "ಎಲ್ಲ ಚೆನ್ನಾಗಿದೆ", roman: "Ella chennagide" },
+    hi: { phrase: "सब बढ़िया", roman: "Sab badhiya" },
+    bn: { phrase: "সব ভালো", roman: "Shob bhalo" },
+    note: {
+      en: "A cheerful reply when a friend asks how you are.",
+      hi: "हाल पूछने पर खुशी से जवाब दें।",
+      bn: "বন্ধু খবর নিলে খুশি মনে উত্তর দিন।",
+    },
+  },
+  "How are things?": {
+    kn: { phrase: "ಹೇಗಿದೆ ಎಲ್ಲ?", roman: "Hegide ella?" },
+    hi: { phrase: "क्या हाल है?", roman: "Kya haal hai?" },
+    bn: { phrase: "কী খবর?", roman: "Ki khobor?" },
+    note: {
+      en: "Catch up with a friend.",
+      hi: "दोस्त का हाल पूछें।",
+      bn: "বন্ধুর খবর নিন।",
+    },
+  },
+  "Stop here": {
+    kn: { phrase: "ಇಲ್ಲಿ ನಿಲ್ಲಿಸಿ", roman: "Illi nillisi" },
+    hi: { phrase: "यहाँ रोकिए", roman: "Yahaan rokiye" },
+    bn: { phrase: "এখানে থামুন", roman: "Ekhane thamun" },
+    note: {
+      en: "Tell the driver you have arrived.",
+      hi: "मंज़िल पर चालक को रुकने को कहें।",
+      bn: "গন্তব্যে চালককে থামতে বলুন।",
+    },
+  },
+  "How far is it?": {
+    kn: { phrase: "ಎಷ್ಟು ದೂರ?", roman: "Eshtu doora?" },
+    hi: { phrase: "कितनी दूर है?", roman: "Kitni door hai?" },
+    bn: { phrase: "কত দূর?", roman: "Koto dur?" },
+    note: {
+      en: "Check the distance before deciding to walk.",
+      hi: "पैदल जाने से पहले दूरी पूछें।",
+      bn: "হাঁটার আগে দূরত্ব জেনে নিন।",
+    },
+  },
+  "One ticket": {
+    kn: { phrase: "ಒಂದು ಟಿಕೆಟ್", roman: "Ondu ticket" },
+    hi: { phrase: "एक टिकट", roman: "Ek ticket" },
+    bn: { phrase: "একটা টিকিট", roman: "Ekta ticket" },
+    note: {
+      en: "Ask the conductor for a single ticket.",
+      hi: "कंडक्टर से एक टिकट माँगें।",
+      bn: "কন্ডাক্টরের কাছে একটি টিকিট চান।",
+    },
+  },
+  "Go straight": {
+    kn: { phrase: "ನೇರವಾಗಿ ಹೋಗಿ", roman: "Neravaagi hogi" },
+    hi: { phrase: "सीधे जाइए", roman: "Seedhe jaiye" },
+    bn: { phrase: "সোজা যান", roman: "Soja jaan" },
+    note: {
+      en: "Keep going without turning.",
+      hi: "बिना मुड़े आगे जाने को कहें।",
+      bn: "না ঘুরে এগিয়ে যেতে বলুন।",
+    },
+  },
+  "Turn right": {
+    kn: { phrase: "ಬಲಕ್ಕೆ ತಿರುಗಿ", roman: "Balakke tirugi" },
+    hi: { phrase: "दाएँ मुड़िए", roman: "Daayen mudiye" },
+    bn: { phrase: "ডান দিকে ঘুরুন", roman: "Dan dike ghurun" },
+    note: {
+      en: "Use this just before the turn.",
+      hi: "मोड़ से ठीक पहले बोलें।",
+      bn: "মোড়ের একটু আগে বলুন।",
+    },
+  },
+  "Turn left": {
+    kn: { phrase: "ಎಡಕ್ಕೆ ತಿರುಗಿ", roman: "Edakke tirugi" },
+    hi: { phrase: "बाएँ मुड़िए", roman: "Baayen mudiye" },
+    bn: { phrase: "বাঁ দিকে ঘুরুন", roman: "Ba dike ghurun" },
+    note: {
+      en: "Give a driver directions at a junction.",
+      hi: "चौराहे पर चालक को रास्ता बताएँ।",
+      bn: "মোড়ে চালককে পথ দেখান।",
+    },
+  },
   Directions: {
     kn: { phrase: "ನಿಲ್ದಾಣ ಎಲ್ಲಿದೆ?", roman: "Nildaana ellide?" },
     hi: { phrase: "स्टेशन कहाँ है?", roman: "Station kahaan hai?" },
@@ -339,3 +695,9 @@ export function chapterStops(target: Target, chapter: Chapter): Entry[] {
     return cityPhrases[target].find((entry) => entry.category === category)!;
   });
 }
+
+export const isTest = (index: number) => index % 4 === 3;
+export const lessonIndex = (index: number) =>
+  Math.floor(index / 4) * 3 + (isTest(index) ? 0 : index % 4);
+export const moduleCount = (chapter: Chapter) =>
+  (chapters[chapter].length / 3) * 4;

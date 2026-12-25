@@ -41,7 +41,7 @@ Animate only position, scale, opacity and clipping. Keep anything that repeats u
 | Screen | Structure |
 | --- | --- |
 | Onboarding | City sky with Pom, choices on a bottom sheet |
-| Your route, Chapters | Illustrated topic grid, completion percentages, milestone roads and bottom tabs |
+| Your route, Chapters | Illustrated chapter picker, active milestone road, a test after each three lessons and bottom tabs |
 | My tickets | List of tickets, bottom tabs |
 | Lesson | Pom asks in a bubble, answer below, action and feedback docked at the bottom |
 | Ride | Moving scene, driver's bubble, fare meter, replies |
@@ -60,7 +60,6 @@ There is no native app yet. The web app is built so the screens can be rewritten
 | Word flight, road drive, `Fare` | Reanimated shared values. `curve()` in `RoadMap` gives the same path |
 | `.key` | `Pressable` with `borderBottomWidth` that changes while pressed |
 | `.dock`, `nav` | Fixed footer `View` and a bottom tab navigator |
-| `<dialog class="note">` | `Modal` or a bottom sheet |
 | `@hugeicons/react` | `@hugeicons/react-native`, with the same `core-free-icons` |
 | Baloo from Fontsource | `@expo-google-fonts/baloo-2`, `baloo-da-2`, `baloo-tamma-2` |
 
