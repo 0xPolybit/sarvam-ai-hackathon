@@ -1,30 +1,87 @@
-# Parley
+<p align="center">
+  <img src="app/icon.svg" width="80" height="80" alt="Parley logo">
+</p>
 
-Choose your home language, then your destination.
+<h1 align="center">Parley</h1>
 
-| Home language | Destination options |
+<p align="center">Learn the words for your next ride.</p>
+
+<p align="center">
+  <a href="https://www.sarvam.ai/year-end-hackathon#update"><img alt="Sarvam Year-End Hackathon" src="https://img.shields.io/badge/Sarvam-Year--End%20Hackathon-075944"></a>
+  <img alt="Track: Learn a New Skill" src="https://img.shields.io/badge/Track-Learn%20a%20New%20Skill-ffcb39">
+  <img alt="Node.js 24" src="https://img.shields.io/badge/Node.js-24-417e38">
+  <img alt="Next.js and TypeScript" src="https://img.shields.io/badge/Next.js-TypeScript-20211f">
+</p>
+
+Parley is a mobile-first web app for practising everyday conversations in Indian languages. It uses a language you already know to teach useful phrases for your destination, starting with how to take an auto or taxi.
+
+## Try a ride
+
+| You speak | You can practise |
 | --- | --- |
-| Bengali | Bengaluru (Kannada) or Delhi (Hindi) |
-| Hindi | Bengaluru (Kannada) or Kolkata (Bengali) |
+| Bengali | Kannada in Bengaluru or Hindi in Delhi |
+| Hindi | Kannada in Bengaluru or Bengali in Kolkata |
 
-Use Node 24 and run `npm ci`, then `npm run dev`. Open http://localhost:3000.
-The language switch on the path keeps separate ticket collections in this browser.
-Progress saves after each lesson. Type in the target script or use the Latin spelling on each ticket.
-The rematch changes MG Road to Brigade Road, Saket to Rohini, or Park Street to Gariahat. Fares are fictional.
+1. Pick your home language and destination. The same Kannada phrase gets a different explanation for a Hindi speaker and a Bengali speaker.
+2. Match meanings, assemble phrases, and type them in the target script or Latin letters. Missed phrases return in later lessons.
+3. Take a guided ride, then try a rematch to a different destination without hints. Your answers change the driver's response and the fictional fare.
 
-This prototype uses scripted text responses. No microphone, audio, account, API key or Sarvam requests are needed.
-The interface is partly English. Native speakers have not reviewed the lessons. The Delhi and Kolkata phrases are drafts for bilingual testing and have not been independently sourced.
-See [the plan](docs/PLAN.md) for phrase source codes and the proposed voice workflow.
+Earn phrase tickets as you go. Progress and tickets are saved in your browser separately for each route. The browser prototype is playable in silent mode without a microphone, account, or API key.
 
-Run `npm test` for rules and content checks. For the phone-width tests, run
-`npx playwright install chromium`, `npm run build` and `npx playwright test`.
-Set PW_BROWSER to use an existing Chromium executable.
-## Sarvam development
+## Installation
 
-The Node adapter in `server/sarvam.ts` implements Saaras v4 transcription and Bulbul v4 Flash speech synthesis for Kannada, Hindi and Bengali. The app still uses silent practice. The adapter has no browser-facing route.
+Install [Node.js 24](https://nodejs.org/) and [Git](https://git-scm.com/), then run the following commands.
 
-`npm test` verifies the adapter with an injected mock transport. To preview the local transcription command without an API call, run `npm run sarvam:transcribe -- clip.wav bn-IN`.
+```sh
+git clone https://github.com/0xPolybit/sarvam-ai-hackathon.git
+cd sarvam-ai-hackathon
+npm ci
+npm run dev
+```
 
-For an authorized live transcription, add `--live` and supply a real audio file of up to 30 seconds. This sends one request using `SARVAM_API_KEY` from the server environment or the ignored `.env.local`. Output is local JSON containing the transcript. Use `hi-IN` for Hindi or `kn-IN` for Kannada.
+Open [http://localhost:3000](http://localhost:3000) and choose a language pair to start the first lesson.
 
-See Sarvam’s [transcription reference](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) and [speech synthesis reference](https://docs.sarvam.ai/api-reference/text-to-speech/convert).
+## Sarvam integration
+
+The server-side speech adapter lives in [`server/sarvam.ts`](server/sarvam.ts). Both integrations have mocked contract tests. Live API verification and browser voice controls are pending.
+
+| Sarvam product | Implemented in this repo |
+| --- | --- |
+| [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes a short clip in Bengali, Hindi, or Kannada. A local command exercises the adapter. |
+| [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Takes native-script text and decodes the returned WAV audio in the server adapter. |
+
+Preview the transcription command without sending audio or making an API call.
+
+```sh
+npm run sarvam:transcribe -- clip.wav bn-IN
+```
+
+For an authorized live transcription, set `SARVAM_API_KEY` in your environment or create a local `.env.local` with this setting.
+
+```dotenv
+SARVAM_API_KEY=your_key_here
+```
+
+Keep that file local. Git ignores it. With a real audio file of up to 30 seconds, `npm run sarvam:transcribe -- clip.wav bn-IN --live` sends one request and prints the transcript as local JSON. Use `hi-IN` for Hindi or `kn-IN` for Kannada.
+
+## Verification
+
+```sh
+npm test
+npm run build
+npx playwright install chromium
+npx playwright test
+```
+
+The unit suite covers course content, fare rules, and mocked speech requests. The browser suite covers all four routes, including saved progress, review, and reduced-motion behavior. Set `PW_BROWSER` if you want Playwright to use an existing Chromium executable.
+
+## Hackathon update
+
+- **Track** · Learn a New Skill
+- **Repository** · [0xPolybit/sarvam-ai-hackathon](https://github.com/0xPolybit/sarvam-ai-hackathon)
+- **Progress** · The core ride and all four language routes are playable locally. A hosted demo or demo video is pending.
+- **Sarvam products integrated in code** · Saaras and Bulbul
+
+Sarvam’s [leaderboard update form](https://www.sarvam.ai/year-end-hackathon#update) asks for the public repository, the email used to register on Luma, and at least one Sarvam product used. Live and video links are optional there. Final submission instructions are shared separately on Discord. [Hackathon FAQ](https://www.sarvam.ai/year-end-hackathon/faq)
+
+The Delhi and Kolkata phrases are drafts for bilingual review. See the [project plan](docs/PLAN.md) for phrase sources and planned voice work.
