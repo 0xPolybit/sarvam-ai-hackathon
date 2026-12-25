@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import type { translate } from "../content/ui";
@@ -22,7 +23,7 @@ export function TicketBook({
     message: Parameters<typeof translate>[1],
     values?: Parameters<typeof translate>[2],
   ) => string;
-  ticket: (index: number) => ReactNode;
+  ticket: (index: number, action: ReactNode) => ReactNode;
   play: (effect: SoundEffect) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -57,13 +58,25 @@ export function TicketBook({
     play(correct ? "correct" : "retry");
   }
 
+  const close = (
+    <button
+      className="icon"
+      aria-label={t("Close")}
+      onClick={() => dialog.current?.close()}
+    >
+      <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2.4} />
+    </button>
+  );
+
   return (
     <>
       <section className="ticket-revise" aria-labelledby="revise-heading">
         <div>
           <h2 id="revise-heading">{t("Revise")}</h2>
           <p>
-            {count === 1 ? t("1 random ticket") : t("{count} random tickets", { count })}
+            {count === 1
+              ? t("1 random ticket")
+              : t("{count} random tickets", { count })}
           </p>
         </div>
         <button className="key primary" onClick={start}>
@@ -77,7 +90,7 @@ export function TicketBook({
             key={n}
             lang={language}
             onClick={() => {
-              setDetail(n);
+              flushSync(() => setDetail(n));
               dialog.current?.showModal();
             }}
           >
@@ -86,24 +99,25 @@ export function TicketBook({
         ))}
       </div>
       <dialog
-        className="ticket-dialog"
+        className={
+          detail === null ? "ticket-dialog" : "ticket-dialog ticket-expanded"
+        }
         ref={dialog}
-        aria-labelledby="ticket-dialog-title"
+        aria-labelledby={detail === null ? "ticket-dialog-title" : undefined}
+        aria-label={detail === null ? undefined : phrases[detail].native}
+        onClick={(event) => {
+          if (detail !== null && event.target === event.currentTarget)
+            dialog.current?.close();
+        }}
       >
-        <div className="ticket-dialog-head">
-          <h2 id="ticket-dialog-title">
-            {t(detail !== null ? "Ticket details" : "Quick quiz")}
-          </h2>
-          <button
-            className="icon"
-            aria-label={t("Close")}
-            onClick={() => dialog.current?.close()}
-          >
-            <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2.4} />
-          </button>
-        </div>
+        {detail === null && (
+          <div className="ticket-dialog-head">
+            <h2 id="ticket-dialog-title">{t("Quick quiz")}</h2>
+            {close}
+          </div>
+        )}
         {detail !== null ? (
-          ticket(detail)
+          ticket(detail, close)
         ) : finished ? (
           <div className="ticket-quiz">
             <h3>{t("Quiz complete")}</h3>

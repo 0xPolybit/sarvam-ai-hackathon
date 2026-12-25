@@ -10,6 +10,7 @@ export function Ticket({
   roman,
   meaning,
   meaningLanguage,
+  action,
   children,
 }: {
   city: string;
@@ -20,15 +21,17 @@ export function Ticket({
   roman: string;
   meaning: string;
   meaningLanguage: string;
+  action?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <article className="ticket">
-      <div className="ticket-stub">
+      <div className="ticket-stub" data-action={Boolean(action)}>
         <span>{city}</span>
         <span>
           {code} {String(number).padStart(2, "0")}
         </span>
+        {action}
       </div>
       <div className="ticket-tear">
         <span />

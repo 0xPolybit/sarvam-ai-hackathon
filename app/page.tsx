@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowLeft01Icon,
@@ -126,9 +132,10 @@ export default function Page() {
       />
     </form>
   );
-  const ticket = (n: number) => (
+  const ticket = (n: number, action?: ReactNode) => (
     <Ticket
       key={n}
+      action={action}
       city={route.city}
       code={route.code}
       number={n + 1}

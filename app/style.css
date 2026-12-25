@@ -1400,3 +1400,46 @@ input:focus-visible {
 .ticket-quiz-result[data-right="true"] {
   background: var(--greenSoft);
 }
+
+.ticket-expanded {
+  padding: 0;
+  border-radius: 22px;
+  background: transparent;
+}
+.ticket-stub[data-action="true"] {
+  align-items: center;
+  gap: var(--space-sm);
+  padding-block: 2px;
+}
+.ticket-stub[data-action="true"] .icon {
+  flex: 0 0 48px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticket-expanded {
+    opacity: 0;
+    transform: translateY(12px) scale(.94);
+    transition: opacity 180ms ease, transform 220ms var(--ease-out),
+      overlay 220ms allow-discrete, display 220ms allow-discrete;
+  }
+  .ticket-expanded[open] {
+    opacity: 1;
+    transform: none;
+  }
+  .ticket-expanded::backdrop {
+    background: rgb(0 0 0 / 0%);
+    transition: background-color 220ms ease, overlay 220ms allow-discrete,
+      display 220ms allow-discrete;
+  }
+  .ticket-expanded[open]::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+  @starting-style {
+    .ticket-expanded[open] {
+      opacity: 0;
+      transform: translateY(12px) scale(.94);
+    }
+    .ticket-expanded[open]::backdrop {
+      background: rgb(0 0 0 / 0%);
+    }
+  }
+}
