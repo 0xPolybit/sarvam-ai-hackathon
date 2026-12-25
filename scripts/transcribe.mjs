@@ -12,7 +12,7 @@ try {
   const language = speechLanguages.find((item) => item === code);
   if (positionals.length !== 2 || !language) {
     throw new Error(
-      "Usage: npm run sarvam:transcribe -- <audio file> <bn-IN|hi-IN|kn-IN> [--live]",
+      `Usage: npm run sarvam:transcribe -- <audio file> <${speechLanguages.join("|")}> [--live]`,
     );
   }
 

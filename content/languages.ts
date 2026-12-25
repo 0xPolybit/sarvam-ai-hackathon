@@ -1,4 +1,5 @@
-import type { AppLanguage } from "./ui.ts";
+import { appLanguageNames, type AppLanguage } from "./ui.ts";
+import { languageNames } from "./translations.ts";
 
 export type LanguageCode =
   | "hi"
@@ -28,7 +29,7 @@ export const languageOrder: LanguageCode[] = [
 export type RouteInfo = {
   name: string;
   label: string;
-  names: Record<AppLanguage, string>;
+  names: Record<string, string>;
   city: string;
   code: string;
   place: string;
@@ -149,6 +150,13 @@ export const cities: Record<LanguageCode, RouteInfo> = {
     replacement: "കാക്കനാട്",
   },
 };
+
+for (const code of languageOrder) {
+  for (const appLanguage of Object.keys(appLanguageNames) as AppLanguage[]) {
+    cities[code].names[appLanguage] ??=
+      languageNames[code]?.[appLanguage] ?? cities[code].name;
+  }
+}
 
 // Languages each home language is most likely to learn next, in demand order.
 // The first three to five come from Census C-17 bilingualism; the original

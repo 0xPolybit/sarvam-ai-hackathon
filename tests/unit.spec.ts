@@ -464,6 +464,13 @@ test("ten home languages suggest matching learning routes", async ({
   await page
     .locator(".language-grid button", { hasText: "Telugu" })
     .click();
+  await expect(page.locator("section.sheet .choice")).toHaveCount(3);
+  await expect(
+    page.getByRole("button", { name: "हिन्दी", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "తెలుగు", exact: true }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "English" }).click();
   await expect(page.locator("section.sheet .choice")).toHaveCount(5);
   for (const city of [
@@ -495,6 +502,44 @@ test("ten home languages suggest matching learning routes", async ({
   await expect(page.locator("h1")).toHaveText("Getting around");
   await page.locator(".stop").first().click();
   await expect(page.locator("main.lesson .ticket h2")).toHaveText("नमस्कार");
+});
+
+test("new home languages offer Hindi and their own app language", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page
+    .locator(".language-grid button", { hasText: "Tamil" })
+    .click();
+  await expect(page.locator("section.sheet .choice")).toHaveCount(3);
+  await expect(
+    page.getByRole("button", { name: "हिन्दी", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "தமிழ்", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "English", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "தமிழ்", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ta");
+  await expect(page.locator("h1")).not.toHaveText("Where do you want to go?");
+  await page.getByText("Hyderabad", { exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ta");
+  await expect(page.locator("h1")).not.toHaveText("Getting around");
+
+  await page.goto("/");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page
+    .locator(".language-grid button", { hasText: "Marathi" })
+    .click();
+  await page.getByRole("button", { name: "हिन्दी", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  await expect(
+    page.getByRole("heading", { name: "कहाँ जाना चाहते हैं?" }),
+  ).toBeVisible();
 });
 
 for (const [route, lessons, locales] of [

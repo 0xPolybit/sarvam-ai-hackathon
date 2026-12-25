@@ -54,7 +54,7 @@ If you move from Kolkata to Bengaluru, you need to tell a driver where to go on 
 
 The suggestions follow the languages each group most commonly reported knowing in Census C-17, limited to the ten languages Parley supports. The original Kannada routes for Bengali and Hindi speakers stay alongside them.
 
-The interface can be used in English, Hindi, or Bengali. Change it at any time from the button in the top bar; routes from the other home languages use the English interface.
+The interface can be used in English, Hindi, or any of the ten home languages. The app language chooser offers Hindi, the selected home language, and English (Hindi and English for Hindi speakers), and you can change it at any time from the button in the top bar.
 
 ## How it works
 
@@ -96,7 +96,7 @@ Progress is saved in your browser, separately for each route and chapter. The sp
 | Product | What it does here | Where it runs |
 | --- | --- | --- |
 | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Voices every phrase the app teaches in Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, and Telugu, plus a Hindi voice for Urdu (Bulbul has no Urdu voice yet) | Recorded once, then played throughout the app |
-| [Sarvam-Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Produces the Hindi pronunciation text used to record the Urdu phrases | Offline, once, when the phrase recordings are made |
+| [Sarvam-Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Produces the Hindi pronunciation text for the Urdu recordings and translates interface and lesson strings into the added app languages | Offline, once, when the recordings and translations are generated |
 | [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes a short clip in the supported languages | Command line only. Speaking practice isn't in the app yet |
 
 The speech calls use the server-side client in [`server/sarvam.ts`](server/sarvam.ts), so the API key never reaches the browser.

@@ -1,8 +1,47 @@
-export type AppLanguage = "en" | "hi" | "bn";
+import { uiTranslations } from "./translations.ts";
 
-export const appLanguageNames = { en: "English", hi: "हिन्दी", bn: "বাংলা" };
+export type AppLanguage =
+  | "en"
+  | "hi"
+  | "bn"
+  | "mr"
+  | "te"
+  | "ta"
+  | "gu"
+  | "ur"
+  | "kn"
+  | "or"
+  | "ml";
 
-const messages = {
+export const appLanguages: AppLanguage[] = [
+  "en",
+  "hi",
+  "bn",
+  "mr",
+  "te",
+  "ta",
+  "gu",
+  "ur",
+  "kn",
+  "or",
+  "ml",
+];
+
+export const appLanguageNames: Record<AppLanguage, string> = {
+  en: "English",
+  hi: "हिन्दी",
+  bn: "বাংলা",
+  mr: "मराठी",
+  te: "తెలుగు",
+  ta: "தமிழ்",
+  gu: "ગુજરાતી",
+  ur: "اردو",
+  kn: "ಕನ್ನಡ",
+  or: "ଓଡ଼ିଆ",
+  ml: "മലയാളം",
+};
+
+export const messages = {
   Revise: ["दोहराएँ", "ঝালিয়ে নিন"],
   "Start quick quiz": ["छोटी प्रश्नोत्तरी शुरू करें", "ছোট কুইজ শুরু করুন"],
   "1 random ticket": ["यादृच्छिक रूप से चुना 1 टिकट", "এলোমেলোভাবে বাছা ১টি টিকিট"],
@@ -16,6 +55,10 @@ const messages = {
   "Show answer": ["जवाब देखें", "উত্তর দেখুন"],
   "Quiz complete": ["प्रश्नोत्तरी पूरी हुई", "কুইজ শেষ"],
   "{score} of {total} correct": ["{total} में से {score} सही", "{total}টির মধ্যে {score}টি সঠিক"],
+  "In {language}, say “{roman}” to mean “{meaning}”.": [
+    "{language} में “{roman}” का मतलब “{meaning}” है।",
+    "{language}-এ “{roman}” মানে “{meaning}”।",
+  ],
 
   Sound: ["ध्वनि", "শব্দ"],
   Listen: ["सुनिए", "শুনুন"],
@@ -171,7 +214,13 @@ export function translate(
   values?: Record<string, string | number>,
 ) {
   const text =
-    language === "en" ? message : messages[message][language === "hi" ? 0 : 1];
+    language === "en"
+      ? message
+      : language === "hi"
+        ? messages[message][0]
+        : language === "bn"
+          ? messages[message][1]
+          : (uiTranslations[message]?.[language] ?? message);
   return text.replace(/\{(\w+)\}/g, (token, name) =>
     String(values?.[name] ?? token),
   );

@@ -18,13 +18,14 @@ import {
   type LanguageCode,
 } from "../content/languages";
 import { newTargets } from "../content/targets";
+import { rideMeanings } from "../content/translations";
 import course from "../content/course.json";
 import delhi from "../content/delhi.json";
 import kolkata from "../content/kolkata.json";
 import { motion } from "../brand/tokens";
 import { respond, firstTries } from "./ride";
 import { matchesAnswer, recordReview, reviewPhrase } from "./learning";
-import { translate, type AppLanguage } from "../content/ui";
+import { appLanguages, translate, type AppLanguage } from "../content/ui";
 
 export { cities };
 export type Language = LanguageCode;
@@ -68,12 +69,22 @@ function genericBridge(
   meaning: LocalText,
 ): Record<AppLanguage, string> {
   const text = (language: AppLanguage) => meaning[language] ?? meaning.en;
-  const name = (language: AppLanguage) => cities[target].names[language];
-  return {
-    en: `In ${name("en")}, say “${roman}” to mean “${text("en")}”.`,
-    hi: `${name("hi")} में “${roman}” का मतलब “${text("hi")}” है।`,
-    bn: `${name("bn")}-এ “${roman}” মানে “${text("bn")}”।`,
-  };
+  const name = (language: AppLanguage) =>
+    cities[target].names[language] ?? cities[target].name;
+  return Object.fromEntries(
+    appLanguages.map((language) => [
+      language,
+      translate(
+        language,
+        "In {language}, say “{roman}” to mean “{meaning}”.",
+        {
+          language: name(language),
+          roman,
+          meaning: text(language),
+        },
+      ),
+    ]),
+  ) as Record<AppLanguage, string>;
 }
 
 function rideSource(home: Language, target: Target): RideSource[] {
@@ -203,17 +214,27 @@ export function useParley(play: (effect: SoundEffect) => void) {
   const place = solo ? route.rematch : route.place;
   const entries = rideSource(lang, target).map((entry) => {
     const shared = sharedRideMeaning[entry.meaning.en];
-    const meaning: Record<AppLanguage, string> = {
-      en: entry.meaning.en,
-      hi: entry.meaning.hi ?? shared?.hi ?? entry.meaning.en,
-      bn: entry.meaning.bn ?? shared?.bn ?? entry.meaning.en,
-    };
+    const generated = rideMeanings[entry.meaning.en] ?? {};
+    const meaning = Object.fromEntries(
+      appLanguages.map((language) => [
+        language,
+        language === "en"
+          ? entry.meaning.en
+          : (entry.meaning[language] ??
+            (language === "hi" || language === "bn"
+              ? shared?.[language]
+              : undefined) ??
+            generated[language] ??
+            entry.meaning.en),
+      ]),
+    ) as Record<AppLanguage, string>;
     const bridge: Record<AppLanguage, string> = entry.bridge
-      ? {
-          en: entry.bridge.en ?? meaning.en,
-          hi: entry.bridge.hi ?? entry.bridge.en ?? meaning.hi,
-          bn: entry.bridge.bn ?? entry.bridge.en ?? meaning.bn,
-        }
+      ? (Object.fromEntries(
+          appLanguages.map((language) => [
+            language,
+            entry.bridge?.[language] ?? entry.bridge?.en ?? meaning[language],
+          ]),
+        ) as Record<AppLanguage, string>)
       : genericBridge(target, entry.roman, meaning);
     return { ...entry, meaning, bridge };
   });
@@ -293,7 +314,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
     ? ["hi", "bn", "en"]
     : lang === "hi"
       ? ["hi", "en"]
-      : ["en"];
+      : ["hi", lang, "en"];
   const routeKey = "parley-" + routeKeyFor(lang, target);
   function load(l: Language, target: Target, selected?: Chapter) {
     const base = "parley-" + routeKeyFor(l, target);

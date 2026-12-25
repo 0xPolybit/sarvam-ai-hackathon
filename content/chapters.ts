@@ -1,5 +1,6 @@
 import type { LanguageCode } from "./languages.ts";
 import { newTargets } from "./targets/index.ts";
+import { cityTranslations, vocabNotes } from "./translations.ts";
 import type { AppLanguage, translate } from "./ui.ts";
 
 type LocalText = Partial<Record<AppLanguage, string>> & { en: string };
@@ -397,7 +398,7 @@ export const chapters = {
 export type Chapter = keyof typeof chapters;
 export type Target = LanguageCode;
 
-const vocabulary = {
+export const vocabulary = {
   "No, thank you": {
     kn: { phrase: "ಬೇಡ, ಧನ್ಯವಾದಗಳು", roman: "Beda, dhanyavaadagalu" },
     hi: { phrase: "नहीं, धन्यवाद", roman: "Nahin, dhanyavaad" },
@@ -694,14 +695,24 @@ export function chapterStops(target: Target, chapter: Chapter): Entry[] {
   return chapters[chapter].map((category) => {
     if (category in vocabulary) {
       const entry = vocabulary[category as keyof typeof vocabulary];
+      const note = { ...entry.note, ...(vocabNotes[category] ?? {}) };
       if (target === "kn" || target === "hi" || target === "bn")
-        return { category, ...entry[target], note: entry.note };
+        return { category, ...entry[target], note };
       const local = newTargets[target].vocab[category];
-      return { category, ...local, note: entry.note };
+      return { category, ...local, note };
     }
-    if (target === "kn" || target === "hi" || target === "bn")
-      return cityPhrases[target].find((entry) => entry.category === category)!;
-    return { category, ...newTargets[target].city[category] };
+    const entry =
+      target === "kn" || target === "hi" || target === "bn"
+        ? cityPhrases[target].find((item) => item.category === category)!
+        : { category, ...newTargets[target].city[category] };
+    const translated = cityTranslations[target]?.[category];
+    return {
+      ...entry,
+      meaning: entry.meaning
+        ? { ...entry.meaning, ...(translated?.meaning ?? {}) }
+        : entry.meaning,
+      note: { ...entry.note, ...(translated?.note ?? {}) },
+    };
   });
 }
 
