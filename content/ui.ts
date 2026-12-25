@@ -3,6 +3,19 @@ export type AppLanguage = "en" | "hi" | "bn";
 export const appLanguageNames = { en: "English", hi: "हिन्दी", bn: "বাংলা" };
 
 const messages = {
+  "Beyond the ride": ["सफ़र के बाद भी", "যাত্রার বাইরেও"],
+  "Read a phrase, guess its meaning, then open it.": [
+    "वाक्यांश पढ़ें, उसका मतलब सोचें, फिर उसे खोलें।",
+    "বাক্যাংশটি পড়ুন, অর্থ অনুমান করুন, তারপর খুলে দেখুন।",
+  ],
+  "Local expression": ["स्थानीय बोलचाल", "স্থানীয় কথাবার্তা"],
+  "Everyday saying": ["रोज़ की बातचीत", "দৈনন্দিন কথা"],
+  "Travel jargon": ["सफ़र की शब्दावली", "যাতায়াতের শব্দ"],
+  "Custom and etiquette": ["रीति और शिष्टाचार", "রীতি ও ভদ্রতা"],
+  Idiom: ["मुहावरा", "বাগ্‌ধারা"],
+  Proverb: ["कहावत", "প্রবাদ"],
+  "Practice joke": ["अभ्यास के लिए मज़ाक", "অনুশীলনের রসিকতা"],
+  Source: ["स्रोत", "সূত্র"],
   Back: ["वापस", "ফিরে যান"],
   Continue: ["आगे बढ़ें", "এগিয়ে যান"],
   "Back to lessons": ["पाठ पर लौटें", "পাঠে ফিরুন"],

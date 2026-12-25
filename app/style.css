@@ -811,3 +811,59 @@ article h2 {
     display: none;
   }
 }
+
+.culture-list {
+  display: grid;
+  gap: 10px;
+}
+
+.culture-list details {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.culture-list summary {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding: 14px 42px 14px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.culture-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.culture-list summary::after {
+  content: "+";
+  position: absolute;
+  right: 16px;
+  top: 14px;
+  color: var(--green);
+}
+
+.culture-list details[open] summary::after {
+  content: "−";
+}
+
+.culture-list summary strong {
+  font-size: 1.125rem;
+}
+
+.culture-list summary > span {
+  color: var(--muted);
+}
+
+.culture-note {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.culture-note a {
+  justify-self: start;
+  color: var(--green);
+}

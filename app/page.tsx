@@ -7,6 +7,7 @@ import kolkata from "../content/kolkata.json";
 import { respond, firstTries } from "../lib/ride";
 import { matchesAnswer, recordReview, reviewPhrase } from "../lib/learning";
 import { appLanguageNames, translate, type AppLanguage } from "../content/ui";
+import { cityPhrases } from "../content/beyond-the-ride";
 import City from "./City";
 import Auto from "./Auto";
 
@@ -51,7 +52,8 @@ type Screen =
   | "lesson"
   | "ride"
   | "reward"
-  | "book";
+  | "book"
+  | "culture";
 const lessonTitles = [
   "Say hello",
   "Name your stop",
@@ -558,6 +560,9 @@ export default function Page() {
                     : t("Start")}{" "}
                 · {titles[Math.min(progress.done, 6)]} →
               </button>
+              <button className="link" onClick={() => show("culture")}>
+                {t("Beyond the ride")} →
+              </button>
               <button className="link" onClick={() => show("book")}>
                 {t("My tickets")} · {Math.min(progress.done, 5)}/5
               </button>
@@ -833,6 +838,51 @@ export default function Page() {
             >
               {id === 6 ? back : next + " · " + titles[id + 1]}
             </button>
+          </>
+        )}
+        {screen === "culture" && (
+          <>
+            <small>
+              {route.city} · <span lang={target}>{route.label}</span>
+            </small>
+            <h1>{t("Beyond the ride")}</h1>
+            <p>{t("Read a phrase, guess its meaning, then open it.")}</p>
+            <div className="culture-list">
+              {cityPhrases[target].map(
+                ({
+                  category,
+                  phrase,
+                  roman,
+                  note,
+                  source,
+                  reply,
+                  replyRoman,
+                }) => (
+                  <details key={phrase}>
+                    <summary>
+                      <small>{t(category)}</small>
+                      <strong lang={target}>{phrase}</strong>
+                      <span>{roman}</span>
+                    </summary>
+                    <div className="culture-note">
+                      {reply && (
+                        <p>
+                          <strong lang={target}>{reply}</strong>
+                          <br />
+                          {replyRoman}
+                        </p>
+                      )}
+                      <p>{note[appLanguage]}</p>
+                      {source && (
+                        <a href={source} target="_blank" rel="noreferrer">
+                          {t("Source")} ↗
+                        </a>
+                      )}
+                    </div>
+                  </details>
+                ),
+              )}
+            </div>
           </>
         )}
         {screen === "book" && (

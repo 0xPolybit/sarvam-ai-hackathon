@@ -29,6 +29,8 @@ Parley is a mobile-first web app for practising everyday conversations in Indian
 
 Buttons and instructions can use Hindi, your home language, or English. Meanings and explanations follow the app language. Examples still compare the language you know with the one you’re learning. You can change the app language from the route screen.
 
+Open **Beyond the ride** on any route to guess and reveal the meanings of local expressions, everyday sayings, travel terms, customs, idioms, proverbs, and short practice jokes. The explanations use your app language.
+
 Earn phrase tickets as you go. Progress and tickets are saved in your browser separately for each route. The browser prototype is playable in silent mode without a microphone, account, or API key.
 
 ## Installation

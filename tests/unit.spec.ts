@@ -360,3 +360,52 @@ for (const [route, lessons, locales] of [
     });
   }
 }
+
+for (const [route, locale, label, firstPhrase, explanation] of [
+  [
+    "bn",
+    "en",
+    "Beyond the ride",
+    "ಸ್ವಲ್ಪ ಅಡ್ಜಸ್ಟ್ ಮಾಡಿ",
+    "Please make a little room",
+  ],
+  ["hi", "hi", "सफ़र के बाद भी", "ಸ್ವಲ್ಪ ಅಡ್ಜಸ್ಟ್ ಮಾಡಿ", "ज़रा जगह दीजिए"],
+  ["bn-hi", "bn", "যাত্রার বাইরেও", "भैया, ज़रा सुनिए।", "একটু শুনবেন"],
+  ["hi-bn", "en", "Beyond the ride", "আড্ডা", "informal hangout"],
+]) {
+  test(`opens optional local practice on ${route}`, async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(
+      ({ route, locale }) => {
+        localStorage.setItem("parley", route);
+        localStorage.setItem("parley-app-language", locale);
+      },
+      { route, locale },
+    );
+    await page.reload();
+    await page.getByRole("button", { name: new RegExp(label) }).click();
+    await expect(page.getByRole("heading", { name: label })).toBeVisible();
+    const cards = page.locator(".culture-list details");
+    await expect(cards).toHaveCount(7);
+    const first = cards.first();
+    await expect(first.locator("summary strong")).toHaveText(firstPhrase);
+    await expect(first.locator(".culture-note")).toBeHidden();
+    await first.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    await expect(first.locator(".culture-note")).toContainText(explanation);
+    await expect(first.locator(".culture-note")).toBeVisible();
+    await expect(first.locator("a")).toHaveAttribute("href", /^https:\/\//);
+    const joke = cards.last();
+    await expect(joke.locator(".culture-note strong")).toBeHidden();
+    await joke.locator("summary").click();
+    await expect(joke.locator(".culture-note strong")).toBeVisible();
+    await page.locator("header button").click();
+    await expect(page.locator(".stops [aria-current=step]")).toBeVisible();
+    expect(
+      await page.evaluate(
+        (route) => localStorage.getItem("parley-" + route),
+        route,
+      ),
+    ).toBeNull();
+  });
+}
