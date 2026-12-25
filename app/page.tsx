@@ -21,13 +21,15 @@ import { Fare } from "./Fare";
 import { easeInOut, easeOut, navigate, reduced } from "./motion";
 import { Logo, Pom } from "./Pom";
 import { RoadMap } from "./RoadMap";
+import { ChapterGrid } from "./ChapterGrid";
+import { chapterStops, type Chapter } from "../content/chapters";
 import { Ticket } from "./Ticket";
 
 const greetings = { bn: "নমস্কার!", hi: "नमस्ते!", kn: "ನಮಸ್ಕಾರ!", en: "Hello!" };
 const languageNames = { bn: "Bengali", hi: "Hindi", kn: "Kannada" } as const;
 const tabs = [
   { screen: "path", label: "Your route", icon: Route01Icon },
-  { screen: "culture", label: "Beyond the ride", icon: BubbleChatIcon },
+  { screen: "culture", label: "Chapters", icon: BubbleChatIcon },
   { screen: "book", label: "My tickets", icon: Ticket01Icon },
 ] as const;
 
@@ -36,6 +38,7 @@ export default function Page() {
   const { screen, step, id, t, target, lang, appLanguage, route, error } =
     parley;
   const { phrases, progress, titles, solo, confirmed } = parley;
+  const [chapter, setChapter] = useState<Chapter | null>(null);
   const [openStop, setOpenStop] = useState<string | null>(null);
   // A chosen word flies from its key into the tray.
   const lifted = useRef<DOMRect>(null);
@@ -74,7 +77,7 @@ export default function Page() {
     document
       .querySelector("li:not(:first-child) > .stop[aria-current]")
       ?.scrollIntoView({ block: "center" });
-  }, [screen, step, id]);
+  }, [screen, step, id, chapter]);
   useEffect(() => {
     document.documentElement.lang = appLanguage;
   }, [appLanguage]);
@@ -84,7 +87,11 @@ export default function Page() {
   const tabbed = tabs.some((tab) => tab.screen === screen);
   const steps = screen === "lesson" ? 7 : 6;
   const phrase = phrases[id];
-  const extra = parley.extraStops.find(({ category }) => category === openStop);
+  const stops = chapter ? chapterStops(target, chapter) : [];
+  const nextStop = stops.find(
+    ({ category }) => !progress.explored.includes(category),
+  );
+  const extra = stops.find(({ category }) => category === openStop);
   const typing =
     (screen === "lesson" && step >= 4) || (screen === "ride" && solo);
   const next = Math.min(progress.done, 6);
@@ -202,7 +209,12 @@ export default function Page() {
             <button
               className="chip"
               aria-label={t("Change route")}
-              onClick={() => navigate("back", () => parley.show("home"))}
+              onClick={() =>
+                navigate("back", () => {
+                  setChapter(null);
+                  parley.show("home");
+                })
+              }
             >
               <span lang={lang}>{cities[lang].label}</span>
               <HugeiconsIcon
@@ -397,29 +409,43 @@ export default function Page() {
         </>
       )}
 
-      {screen === "culture" && (
+      {screen === "culture" && !chapter && (
+        <ChapterGrid
+          explored={progress.explored}
+          t={t}
+          onSelect={(topic) => navigate("forward", () => setChapter(topic))}
+        />
+      )}
+
+      {screen === "culture" && chapter && (
         <>
           <div className="hero">
-            <h1>{t("Beyond the ride")}</h1>
+            <button
+              className="chapter-back"
+              onClick={() => navigate("back", () => setChapter(null))}
+            >
+              <HugeiconsIcon icon={ArrowLeft01Icon} size={20} /> {t("Chapters")}
+            </button>
+            <h1>{t(chapter)}</h1>
             <p>{t("Read a phrase, guess its meaning, then open it.")}</p>
             <p role="status" className="count">
               {t("{count} of {total} explored", {
-                count: parley.extraStops.filter(({ category }) =>
+                count: stops.filter(({ category }) =>
                   progress.explored.includes(category),
                 ).length,
-                total: parley.extraStops.length,
+                total: stops.length,
               })}
             </p>
           </div>
           <RoadMap
-            name={lang + target + screen}
-            stops={parley.extraStops.map(({ category, roman }) => ({
+            name={lang + target + chapter}
+            stops={stops.map(({ category, roman }) => ({
               key: category,
               title: roman,
               sub: t(category),
               state: progress.explored.includes(category)
                 ? "done"
-                : category === parley.nextExtraStop
+                : category === nextStop?.category
                   ? "now"
                   : "open",
               stateLabel: t("Explored"),
@@ -753,11 +779,15 @@ export default function Page() {
               key={tab.screen}
               aria-current={tab.screen === screen ? "page" : undefined}
               onClick={() => {
-                if (tab.screen === screen) return;
+                if (tab.screen === screen) {
+                  if (chapter) navigate("back", () => setChapter(null));
+                  return;
+                }
                 const from = tabs.findIndex((other) => other.screen === screen);
-                navigate(i > from ? "forward" : "back", () =>
-                  parley.show(tab.screen),
-                );
+                navigate(i > from ? "forward" : "back", () => {
+                  setChapter(null);
+                  parley.show(tab.screen);
+                });
               }}
             >
               <HugeiconsIcon icon={tab.icon} strokeWidth={2.2} />

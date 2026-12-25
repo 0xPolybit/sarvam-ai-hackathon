@@ -6,7 +6,6 @@ import { motion } from "../brand/tokens";
 import { respond, firstTries } from "./ride";
 import { matchesAnswer, recordReview, reviewPhrase } from "./learning";
 import { translate, type AppLanguage } from "../content/ui";
-import { cityPhrases } from "../content/beyond-the-ride";
 
 export type Language = "bn" | "hi";
 export const cities = {
@@ -350,10 +349,6 @@ export function useParley() {
         : (variant + id + step) % list.length;
     return [...list.slice(offset), ...list.slice(0, offset)];
   }
-  const extraStops = cityPhrases[target];
-  const nextExtraStop = extraStops.find(
-    ({ category }) => !progress.explored.includes(category),
-  )?.category;
   const active = screen === "lesson" || screen === "ride";
   const reaction = error
     ? "retry"
@@ -404,7 +399,6 @@ export function useParley() {
     error,
     expected,
     explore,
-    extraStops,
     fare,
     firstTry: firstTries(missed, left, step),
     goBack,
@@ -412,7 +406,6 @@ export function useParley() {
     lang,
     left,
     lessons,
-    nextExtraStop,
     order,
     phrases,
     picked,

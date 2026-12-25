@@ -366,13 +366,13 @@ for (const [route, locale, label, firstPhrase, explanation] of [
   [
     "bn",
     "en",
-    "Beyond the ride",
+    "Chapters",
     "ಸ್ವಲ್ಪ ಅಡ್ಜಸ್ಟ್ ಮಾಡಿ",
     "Please make a little room",
   ],
-  ["hi", "hi", "सफ़र के बाद भी", "ಸ್ವಲ್ಪ ಅಡ್ಜಸ್ಟ್ ಮಾಡಿ", "ज़रा जगह दीजिए"],
-  ["bn-hi", "bn", "যাত্রার বাইরেও", "भैया, ज़रा सुनिए।", "একটু শুনবেন"],
-  ["hi-bn", "en", "Beyond the ride", "আড্ডা", "informal hangout"],
+  ["hi", "hi", "अध्याय", "ಸ್ವಲ್ಪ ಅಡ್ಜಸ್ಟ್ ಮಾಡಿ", "ज़रा जगह दीजिए"],
+  ["bn-hi", "bn", "অধ্যায়", "भैया, ज़रा सुनिए।", "একটু শুনবেন"],
+  ["hi-bn", "en", "Chapters", "আড্ডা", "informal hangout"],
 ]) {
   test(`opens optional local practice on ${route}`, async ({ page }) => {
     await page.goto("/");
@@ -389,7 +389,11 @@ for (const [route, locale, label, firstPhrase, explanation] of [
     await expect(page.getByRole("heading", { name: label })).toBeVisible();
     const stops = page.locator(".stop");
     const note = page.locator(".note");
-    await expect(stops).toHaveCount(7);
+    const cards = page.locator(".chapter-card");
+    await expect(cards).toHaveCount(4);
+    await expect(cards.nth(1)).toContainText("0%");
+    await cards.nth(1).click();
+    await expect(stops).toHaveCount(4);
     await expect(stops.first()).toHaveAttribute("aria-current", "step");
     await expect(note).toHaveCount(0);
     await stops.first().focus();
@@ -409,6 +413,8 @@ for (const [route, locale, label, firstPhrase, explanation] of [
     await expect(page.locator(".stop[aria-current=step]")).toBeVisible();
     await page.reload();
     await open();
+    await expect(cards.nth(1)).toContainText("50%");
+    await cards.nth(1).click();
     await expect(page.locator(".stop[data-state=done]")).toHaveCount(2);
     const saved = await page.evaluate(
       (route) => JSON.parse(localStorage.getItem("parley-" + route)!),
@@ -424,7 +430,13 @@ for (const [route, locale, label, firstPhrase, explanation] of [
     );
     await page.reload();
     await open();
-    await expect(stops).toHaveCount(7);
+    for (let i = 0; i < 4; i++) {
+      await expect(cards.nth(i)).toContainText("0%");
+      await cards.nth(i).click();
+      await expect(stops).toHaveCount(i === 1 ? 4 : 3);
+      await page.locator(".chapter-back").click();
+    }
+    await cards.nth(1).click();
     await expect(page.locator(".stop[data-state=done]")).toHaveCount(0);
   });
 }
@@ -465,7 +477,8 @@ test("Pom drives on after a finished stop", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.setItem("parley", "hi"));
   await page.reload();
-  await page.getByRole("button", { name: "Beyond the ride" }).click();
+  await page.getByRole("button", { name: "Chapters" }).click();
+  await page.locator(".chapter-card").first().click();
   await page.locator(".stop").first().click();
   await page.locator(".note .key").click();
   const pom = page.locator(".map-pom");

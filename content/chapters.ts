@@ -10,7 +10,7 @@ type Entry = {
   replyRoman?: string;
 };
 
-export const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
+const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
   kn: [
     {
       category: "Local expression",
@@ -66,7 +66,8 @@ export const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
         hi: "शाब्दिक अर्थ “अपना सिर बिगाड़ना” है। बोलचाल में इसका मतलब किसी बात को लेकर बहुत चिंता करना है।",
         bn: "আক্ষরিক অর্থ “নিজের মাথা নষ্ট করা”। কথায় এর মানে কোনো বিষয় নিয়ে খুব দুশ্চিন্তা করা।",
       },
-      source: "https://open-exam-prep.com/study-guides/in-ka-vao/kannada/kannada-vocab-literature",
+      source:
+        "https://open-exam-prep.com/study-guides/in-ka-vao/kannada/kannada-vocab-literature",
     },
     {
       category: "Proverb",
@@ -256,3 +257,85 @@ export const cityPhrases: Record<"kn" | "hi" | "bn", Entry[]> = {
     },
   ],
 };
+export const chapters = {
+  "Getting around": ["Everyday saying", "Travel jargon", "Directions"],
+  "Local sayings": ["Local expression", "Idiom", "Proverb", "Practice joke"],
+  "Family relations": ["Parents", "Older sister", "Older brother"],
+  Customs: ["Custom and etiquette", "Thanks", "Apologies"],
+} as const;
+
+export type Chapter = keyof typeof chapters;
+type Target = keyof typeof cityPhrases;
+
+const vocabulary = {
+  Directions: {
+    kn: { phrase: "ನಿಲ್ದಾಣ ಎಲ್ಲಿದೆ?", roman: "Nildaana ellide?" },
+    hi: { phrase: "स्टेशन कहाँ है?", roman: "Station kahaan hai?" },
+    bn: { phrase: "স্টেশন কোথায়?", roman: "Station kothay?" },
+    note: {
+      en: "“Where is the station?” Ask a passerby for directions.",
+      hi: "“स्टेशन कहाँ है?” किसी राहगीर से रास्ता पूछें।",
+      bn: "“স্টেশন কোথায়?” পথ জানতে কাউকে জিজ্ঞাসা করুন।",
+    },
+  },
+  Parents: {
+    kn: { phrase: "ಅಮ್ಮ ಮತ್ತು ಅಪ್ಪ", roman: "Amma mattu appa" },
+    hi: { phrase: "माँ और पापा", roman: "Maa aur papa" },
+    bn: { phrase: "মা আর বাবা", roman: "Ma ar baba" },
+    note: {
+      en: "“Mum and Dad.” Use these familiar words for your parents.",
+      hi: "“माँ और पापा।” अपने माता-पिता की बात करते समय ये शब्द बोलें।",
+      bn: "“মা আর বাবা।” নিজের বাবা-মায়ের কথা বলতে এই শব্দগুলো ব্যবহার করুন।",
+    },
+  },
+  "Older sister": {
+    kn: { phrase: "ಅಕ್ಕ", roman: "Akka" },
+    hi: { phrase: "दीदी", roman: "Didi" },
+    bn: { phrase: "দিদি", roman: "Didi" },
+    note: {
+      en: "“Older sister.” You can call your big sister this directly.",
+      hi: "“बड़ी बहन।” अपनी बड़ी बहन को ऐसे बुला सकते हैं।",
+      bn: "“বড় বোন।” নিজের দিদিকে এভাবে ডাকতে পারেন।",
+    },
+  },
+  "Older brother": {
+    kn: { phrase: "ಅಣ್ಣ", roman: "Anna" },
+    hi: { phrase: "भैया", roman: "Bhaiya" },
+    bn: { phrase: "দাদা", roman: "Dada" },
+    note: {
+      en: "“Older brother.” Try calling your big brother this in place of his name.",
+      hi: "“बड़े भाई।” अपने बड़े भाई को नाम की जगह ऐसे बुलाएँ।",
+      bn: "“বড় ভাই।” নাম ধরে না ডেকে দাদাকে এভাবে ডাকতে পারেন।",
+    },
+  },
+  Thanks: {
+    kn: { phrase: "ಧನ್ಯವಾದಗಳು", roman: "Dhanyavaadagalu" },
+    hi: { phrase: "शुक्रिया", roman: "Shukriya" },
+    bn: { phrase: "ধন্যবাদ", roman: "Dhonnobad" },
+    note: {
+      en: "“Thank you.” Say it after someone helps you find your stop.",
+      hi: "“शुक्रिया।” जब कोई रास्ता बताए तो उसे धन्यवाद दें।",
+      bn: "“ধন্যবাদ।” কেউ পথ দেখিয়ে দিলে তাঁকে এভাবে ধন্যবাদ দিন।",
+    },
+  },
+  Apologies: {
+    kn: { phrase: "ಕ್ಷಮಿಸಿ", roman: "Kshamisi" },
+    hi: { phrase: "माफ़ कीजिए", roman: "Maaf kijiye" },
+    bn: { phrase: "মাফ করবেন", roman: "Maaf korben" },
+    note: {
+      en: "“Sorry.” Use this if you bump into someone on a bus.",
+      hi: "“माफ़ कीजिए।” बस में किसी से गलती से टकरा जाएँ तो ऐसा कहें।",
+      bn: "“মাফ করবেন।” বাসে ভুল করে কাউকে ধাক্কা দিলে এভাবে ক্ষমা চান।",
+    },
+  },
+};
+
+export function chapterStops(target: Target, chapter: Chapter): Entry[] {
+  return chapters[chapter].map((category) => {
+    if (category in vocabulary) {
+      const entry = vocabulary[category as keyof typeof vocabulary];
+      return { category, ...entry[target], note: entry.note };
+    }
+    return cityPhrases[target].find((entry) => entry.category === category)!;
+  });
+}
