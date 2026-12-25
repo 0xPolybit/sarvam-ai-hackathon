@@ -35,6 +35,25 @@ test("speech synthesis decodes the WAV response", async () => {
   assert.deepEqual(await client.synthesize(" ನಮಸ್ಕಾರ ", "kn-IN"), wav);
 });
 
+test("speech synthesis can select a language voice", async () => {
+  const wav = Buffer.from("524946462400000057415645", "hex");
+  const client = createSarvamClient("fixture-key", async (url, request) => {
+    assert.equal(url, "https://api.sarvam.ai/text-to-speech");
+    assert.deepEqual(JSON.parse(request.body), {
+      text: "नमस्ते",
+      language_code: "hi-IN",
+      model: "bulbul:v4-flash",
+      output_audio_codec: "wav",
+      speaker: "simran_hi_conversation",
+    });
+    return Response.json({ audios: [wav.toString("base64")] });
+  });
+  assert.deepEqual(
+    await client.synthesize("नमस्ते", "hi-IN", "simran_hi_conversation"),
+    wav,
+  );
+});
+
 test("invalid input, provider failures, and malformed replies are handled", async () => {
   assert.throws(() => createSarvamClient(" "), /SARVAM_API_KEY/);
   const rejected = createSarvamClient("fixture-key", async () => {

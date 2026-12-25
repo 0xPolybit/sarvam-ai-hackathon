@@ -1,10 +1,12 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import type { translate } from "../content/ui";
 import { matchesAnswer } from "../lib/learning";
 import type { SoundEffect } from "../lib/useParley";
+import { phraseAudio } from "../lib/audio";
+import { Listen } from "./Listen";
 
 type Phrase = Parameters<typeof matchesAnswer>[1] & { recall: string };
 
@@ -16,6 +18,7 @@ export function TicketBook({
   t,
   ticket,
   play,
+  say,
 }: {
   earned: number[];
   phrases: Phrase[];
@@ -27,6 +30,7 @@ export function TicketBook({
   ) => string;
   ticket: (index: number, action: ReactNode) => ReactNode;
   play: (effect: SoundEffect) => void;
+  say: (src: string, afterCurrent?: boolean) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -61,13 +65,28 @@ export function TicketBook({
   }
 
   function check(correct: boolean) {
+    play(correct ? "correct" : "retry");
     flushSync(() => {
       setResult(correct);
       if (correct) setScore(score + 1);
     });
     next.current?.focus();
-    play(correct ? "correct" : "retry");
   }
+
+  const detailPhrase = detail === null ? null : phrases[detail].native;
+  useEffect(() => {
+    if (!detailPhrase) return;
+    const src = phraseAudio(language, detailPhrase);
+    if (src) say(src);
+  }, [detailPhrase, language, say]);
+
+  const resultPhrase =
+    detail === null && result !== null ? question.native : null;
+  useEffect(() => {
+    if (!resultPhrase) return;
+    const src = phraseAudio(language, resultPhrase);
+    if (src) say(src, true);
+  }, [resultPhrase, index, language, say]);
 
   const close = (
     <button
@@ -184,7 +203,15 @@ export function TicketBook({
                   data-right={result}
                 >
                   <span>{t(result ? "Correct" : "Correct answer")}</span>
-                  <strong lang={language}>{question.native}</strong>
+                  <div className="quiz-phrase">
+                    <strong lang={language}>{question.native}</strong>
+                    <Listen
+                      language={language}
+                      text={question.native}
+                      label={t("Listen") + ": " + question.roman}
+                      onPlay={say}
+                    />
+                  </div>
                   <span>{question.roman}</span>
                 </div>
                 <button

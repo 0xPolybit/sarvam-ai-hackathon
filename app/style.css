@@ -244,6 +244,49 @@ input[data-right="true"] {
 .say:is([data-wrong="true"], [data-right="true"]) span {
   color: inherit;
 }
+.say-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-sm);
+}
+.say-row .say {
+  flex: 1;
+  min-width: 0;
+}
+.say-row .listen {
+  width: 48px;
+  height: auto;
+  min-height: 56px;
+  border-radius: var(--radius-md);
+}
+.listen {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--soft);
+  color: var(--greenEdge);
+}
+.ticket .listen,
+.ticket-quiz-result .listen,
+.lesson-reply .listen {
+  background: var(--surface);
+}
+.ticket-phrase,
+.prompt-phrase,
+.quiz-phrase {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.ticket-phrase,
+.quiz-phrase {
+  justify-content: center;
+  flex-wrap: wrap;
+}
 .link {
   min-height: 48px;
   font: var(--type-label);
@@ -686,6 +729,7 @@ input:focus-visible {
 .ticket {
   position: relative;
   width: 100%;
+  overflow: hidden;
   border-radius: 22px;
   background: var(--yellowSoft);
   text-align: center;
@@ -889,6 +933,7 @@ input:focus-visible {
 
   .key,
   .icon,
+  .listen,
   .chip,
   .link {
     transition: transform var(--motion-press) var(--ease-out);
@@ -901,7 +946,7 @@ input:focus-visible {
       border-color 160ms ease,
       opacity 160ms ease;
   }
-  :is(.icon, .chip, .link):active:enabled {
+  :is(.icon, .listen, .chip, .link):active:enabled {
     transform: scale(0.95);
   }
   .dock {
@@ -1378,6 +1423,8 @@ input:focus-visible {
   border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--ink);
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 .ticket-dialog::backdrop {
   background: rgb(0 0 0 / 45%);
@@ -1489,7 +1536,12 @@ input:focus-visible {
 }
 
 .lesson-reply {
-  display: grid;
-  gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
   margin-top: var(--space-sm);
+}
+.lesson-reply > span {
+  flex-basis: 100%;
 }

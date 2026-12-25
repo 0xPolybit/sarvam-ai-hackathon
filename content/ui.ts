@@ -17,7 +17,8 @@ const messages = {
   "Quiz complete": ["प्रश्नोत्तरी पूरी हुई", "কুইজ শেষ"],
   "{score} of {total} correct": ["{total} में से {score} सही", "{total}টির মধ্যে {score}টি সঠিক"],
 
-  "Sound effects": ["ध्वनि प्रभाव", "শব্দের প্রভাব"],
+  Sound: ["ध्वनि", "শব্দ"],
+  Listen: ["सुनिए", "শুনুন"],
   "Where is the station?": ["स्टेशन कहाँ है?", "স্টেশন কোথায়?"],
   "Thank you": ["धन्यवाद", "ধন্যবাদ"],
   "Sorry": ["माफ़ कीजिए", "মাফ করবেন"],

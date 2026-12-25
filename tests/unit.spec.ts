@@ -662,7 +662,9 @@ test("sound follows practice actions and remembers mute across reloads", async (
       this.addEventListener(
         "playing",
         () => {
-          document.title = this.src;
+          const played = ((window as unknown as { played?: string[] }).played ??=
+            []);
+          played.push(this.src);
         },
         { once: true },
       );
@@ -670,26 +672,42 @@ test("sound follows practice actions and remembers mute across reloads", async (
     };
   });
   await page.goto("/");
-  const sound = page.getByRole("button", { name: "Sound effects" });
+  const sound = page.getByRole("button", { name: "Sound" });
+  const played = () =>
+    page.evaluate(
+      () => (window as unknown as { played?: string[] }).played ?? [],
+    );
   await expect(sound).toHaveAttribute("aria-pressed", "true");
   await page.locator(".primary").click();
-  await expect(page).toHaveTitle(/piece.wav$/);
+  await expect
+    .poll(played)
+    .toEqual(expect.arrayContaining([expect.stringMatching(/piece\.wav$/)]));
+  await expect
+    .poll(played)
+    .toEqual(
+      expect.arrayContaining([expect.stringMatching(/\/audio\/kn\/.*\.wav$/)]),
+    );
   await page.locator(".primary").click();
   await page.locator(".primary").click();
   await page
-    .locator(".step button")
+    .locator(".step .key")
     .filter({ hasNotText: "Hello" })
     .first()
     .click();
-  await expect(page).toHaveTitle(/retry.wav$/);
+  await expect
+    .poll(played)
+    .toEqual(expect.arrayContaining([expect.stringMatching(/retry\.wav$/)]));
   await page.getByRole("button", { name: "Hello", exact: true }).click();
-  await expect(page).toHaveTitle(/correct.wav$/);
+  await expect
+    .poll(played)
+    .toEqual(expect.arrayContaining([expect.stringMatching(/correct\.wav$/)]));
   await sound.click();
   await page.reload();
   await expect(sound).toHaveAttribute("aria-pressed", "false");
   await page.locator(".primary").click();
   await page.locator(".primary").click();
-  await expect(page).not.toHaveTitle(/wav$/);
+  await page.waitForTimeout(350);
+  expect(await played()).toEqual([]);
   await sound.click();
   await page.evaluate(() => {
     HTMLMediaElement.prototype.play = () =>
@@ -698,6 +716,123 @@ test("sound follows practice actions and remembers mute across reloads", async (
   await page.locator(".primary").click();
   await page.getByRole("button", { name: "Hello", exact: true }).click();
   await expect(page.locator(".tray")).toBeVisible();
+});
+
+test("phrase recordings play on tickets, lessons, rides, and review", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      this.addEventListener(
+        "playing",
+        () => {
+          document.title = this.src;
+        },
+        { once: true },
+      );
+      return play.call(this);
+    };
+  });
+  await page.goto("/");
+  const listen = async (label: string, language: string) => {
+    await page.evaluate(() => {
+      document.title = "";
+    });
+    await page.getByRole("button", { name: "Listen: " + label }).click();
+    await expect(page).toHaveTitle(
+      new RegExp(`/audio/${language}/[a-f0-9]{12}\\.wav$`),
+    );
+  };
+
+  // The expanded ticket in My tickets plays the same recording.
+  await page.evaluate(() => {
+    localStorage.setItem("parley", "hi");
+    localStorage.setItem(
+      "parley-hi-Getting around",
+      JSON.stringify({ completed: [0, 1, 2] }),
+    );
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "My tickets" }).click();
+  await page.locator(".ticket-mini").first().click();
+  await expect(page).toHaveTitle(/\/audio\/kn\/[a-f0-9]{12}\.wav$/);
+  await listen("Namaskara", "kn");
+  await page.keyboard.press("Escape");
+
+  // The phrase card and the roman prompt in a lesson play on their own too.
+  await page.locator(".ticket-mini").first().click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Your route" }).click();
+  await page.evaluate(() => {
+    document.title = "";
+  });
+  await page.locator(".stop").first().click();
+  await expect(page).toHaveTitle(/\/audio\/kn\/[a-f0-9]{12}\.wav$/);
+  await listen("Namaskara", "kn");
+  await page.locator(".primary").click();
+  await page.evaluate(() => {
+    document.title = "";
+  });
+  await page.locator(".primary").click();
+  await expect(page).toHaveTitle(/\/audio\/kn\/[a-f0-9]{12}\.wav$/);
+  await listen("Namaskara", "kn");
+
+  // Each spoken choice on a ride has its own playback button.
+  await page.getByRole("button", { name: "Back to lessons" }).click();
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "parley-hi-Getting around",
+      JSON.stringify({ completed: Array.from({ length: 20 }, (_, i) => i) }),
+    ),
+  );
+  await page.reload();
+  await page.locator(".primary").click();
+  await expect(page.locator(".say-row .listen")).toHaveCount(3);
+  await listen("Namaskara", "kn");
+
+  // The revision quiz result and the other two target languages.
+  for (const [route, roman, language] of [
+    ["bn-hi", delhi[0].roman, "hi"],
+    ["hi-bn", kolkata[0].roman, "bn"],
+  ] as const) {
+    await page.evaluate(
+      ({ route }) => {
+        localStorage.setItem("parley", route);
+        localStorage.setItem(
+          "parley-" + route + "-Getting around",
+          JSON.stringify({ completed: [0] }),
+        );
+        localStorage.setItem(
+          "parley-" + route + "-Local sayings",
+          JSON.stringify({ completed: [0] }),
+        );
+      },
+      { route },
+    );
+    await page.reload();
+    await page.getByRole("button", { name: "My tickets" }).click();
+    await page.locator(".ticket-mini").first().click();
+    await listen(roman, language);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Start quick quiz" }).click();
+    await page.getByRole("button", { name: "Show answer" }).click();
+    await expect(page).toHaveTitle(
+      new RegExp(`/audio/${language}/[a-f0-9]{12}\\.wav$`),
+    );
+    await page.evaluate(() => {
+      document.title = "";
+    });
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Listen: " + roman })
+      .click();
+    await expect(page).toHaveTitle(
+      new RegExp(`/audio/${language}/[a-f0-9]{12}\\.wav$`),
+    );
+    await page.keyboard.press("Escape");
+  }
 });
 
 test("ticket revision samples up to four unique earned phrases", async ({

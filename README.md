@@ -33,7 +33,7 @@ Choose a topic in **Chapters** to make it your active course in **Your route**. 
 
 Progress and tickets are saved separately for each chapter and language pair. Existing ride and Getting around progress are combined when you open the chapter. Previously opened phrase notes do not count as completed lessons.
 
-Earn phrase tickets as you go. Progress and tickets are saved in your browser separately for each route. Practice works without a microphone, account, or API key. Short sound effects play from local files. Use the speaker button in the header to mute them. The browser remembers your choice.
+Earn phrase tickets as you go. Progress and tickets are saved in your browser separately for each route. Practice works without a microphone, account, or API key. Phrases play their recordings automatically as they appear and after a right answer, and you can tap the speaker button beside a phrase to hear it again. Short sound effects play from local files. Use the speaker button in the header to mute all sound. The browser remembers your choice.
 
 ## Installation
 
@@ -54,12 +54,31 @@ The brand sheet is a page in the app. Start the server and open [/brand](http://
 
 ## Sarvam integration
 
-The server-side speech adapter lives in [`server/sarvam.ts`](server/sarvam.ts). Both integrations have mocked contract tests. Live API verification and browser voice controls are pending.
+The server-side speech adapter lives in [`server/sarvam.ts`](server/sarvam.ts). Both integrations have mocked contract tests. Every word and phrase used in the current courses is recorded with Bulbul and served locally; the app makes no speech API calls at runtime.
 
 | Sarvam product | Implemented in this repo |
 | --- | --- |
 | [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes a short clip in Bengali, Hindi, or Kannada. A local command exercises the adapter. |
-| [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Takes native-script text and decodes the returned WAV audio in the server adapter. |
+| [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Records unique phrases once in Kannada, Hindi, and Bengali with native Bulbul voices and saves WAV files. The app plays them from local storage. |
+
+### Phrase audio
+
+Audio is grouped by target language in `public/audio/{kn,hi,bn}/` and named by a short SHA-1 hash of the phrase. `content/audio.json` maps each exact native phrase to its file for each language. `lib/audio.ts` looks up the recording for a phrase, and `tests/audio.mjs` checks that every phrase in the courses, chapters, joke replies, and solo-ride rematches has a valid WAV file.
+
+Preview which phrases would be recorded without calling the API:
+
+```sh
+npm run sarvam:record
+```
+
+Record only missing phrases (`--lang` limits a run to `kn`, `hi`, or `bn`):
+
+```sh
+npm run sarvam:record -- --live
+npm run sarvam:record -- --live --lang kn
+```
+
+The recorder skips phrases whose file already exists, so re-running it only fills gaps when new content is added. It uses the `chaitra_kn_conversation`, `simran_hi_conversation`, and `roopa_bn_conversational` voices and updates the manifest after each saved clip.
 
 Preview the transcription command without sending audio or making an API call.
 
@@ -84,7 +103,7 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The unit suite covers course content, fare rules, and mocked speech requests. The browser suite covers all four routes, including saved progress, review, and reduced-motion behavior. Set `PW_BROWSER` if you want Playwright to use an existing Chromium executable.
+The unit suite covers course content, recorded audio coverage, fare rules, and mocked speech requests. The browser suite covers all four routes, including saved progress, review, phrase playback, and reduced-motion behavior. Set `PW_BROWSER` if you want Playwright to use an existing Chromium executable.
 
 ## Hackathon update
 

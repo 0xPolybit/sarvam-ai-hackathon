@@ -22,6 +22,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { appLanguageNames } from "../content/ui";
 import { cities, useParley } from "../lib/useParley";
+import { phraseAudio } from "../lib/audio";
 import { worldVariables } from "../brand/tokens";
 import Auto from "./Auto";
 import City from "./City";
@@ -34,6 +35,7 @@ import { lessonIndex, isTest, isRide, rideStart } from "../content/chapters";
 import { useSound } from "./useSound";
 import { TicketBook } from "./TicketBook";
 import { Ticket } from "./Ticket";
+import { Listen } from "./Listen";
 
 const greetings = { bn: "নমস্কার!", hi: "नमस्ते!", kn: "ನಮಸ್ಕಾರ!", en: "Hello!" };
 const languageNames = { bn: "Bengali", hi: "Hindi", kn: "Kannada" } as const;
@@ -108,6 +110,56 @@ export default function Page() {
         ? "think"
         : "happy";
 
+  // Read new phrases aloud as they appear, then repeat them after a right answer.
+  const replyPhrase = parley.chapterEntry?.reply;
+  useEffect(() => {
+    if (screen !== "lesson" || test) return;
+    const text =
+      step === 0 || step === 2 || step === 4
+        ? phrase?.native
+        : step === 1
+          ? replyPhrase
+          : undefined;
+    if (!text) return;
+    const src = phraseAudio(target, text);
+    if (src) sound.say(src, true);
+  }, [
+    screen,
+    test,
+    step,
+    moduleId,
+    target,
+    phrase?.native,
+    replyPhrase,
+    sound.say,
+  ]);
+  useEffect(() => {
+    if (!confirmed) return;
+    const text =
+      screen === "lesson"
+        ? (test || step === 5) && phrases[parley.expected]?.native
+        : screen === "ride" && parley.picked !== null && parley.picked >= 0
+          ? phrases[parley.picked]?.native
+          : undefined;
+    if (!text) return;
+    const src = phraseAudio(target, text);
+    if (src) sound.say(src, true);
+  }, [
+    confirmed,
+    screen,
+    test,
+    step,
+    parley.expected,
+    parley.picked,
+    target,
+    sound.say,
+  ]);
+  useEffect(() => {
+    if (screen !== "reward" || test || parley.ride) return;
+    const src = phraseAudio(target, phrases[id]?.native);
+    if (src) sound.say(src, true);
+  }, [screen, test, parley.ride, id, target, sound.say]);
+
   const answer = (
     <form
       id="answer"
@@ -144,6 +196,8 @@ export default function Page() {
       roman={phrases[n].roman}
       meaning={phrases[n].meaning}
       meaningLanguage={appLanguage}
+      onSay={sound.say}
+      listenLabel={t("Listen") + ": " + phrases[n].roman}
     >
       {screen === "book" && (
         <p>
@@ -267,7 +321,7 @@ export default function Page() {
         {(tabbed || parley.active) && (
           <button
             className="icon sound-toggle"
-            aria-label={t("Sound effects")}
+            aria-label={t("Sound")}
             aria-pressed={sound.enabled}
             onClick={sound.toggle}
           >
@@ -469,6 +523,7 @@ export default function Page() {
               t={t}
               ticket={ticket}
               play={sound.play}
+              say={sound.say}
             />
           )}
         </section>
@@ -542,6 +597,16 @@ export default function Page() {
                         <strong lang={target}>
                           {parley.chapterEntry.reply}
                         </strong>
+                        <Listen
+                          language={target}
+                          text={parley.chapterEntry.reply}
+                          label={
+                            t("Listen") +
+                            ": " +
+                            parley.chapterEntry.replyRoman
+                          }
+                          onPlay={sound.say}
+                        />
                         <span>{parley.chapterEntry.replyRoman}</span>
                       </span>
                     )}
@@ -549,7 +614,15 @@ export default function Page() {
                 )}
                 {step === 2 && (
                   <>
-                    <h2>{phrase.roman}</h2>
+                    <div className="prompt-phrase">
+                      <h2>{phrase.roman}</h2>
+                      <Listen
+                        language={target}
+                        text={phrase.native}
+                        label={t("Listen") + ": " + phrase.roman}
+                        onPlay={sound.say}
+                      />
+                    </div>
                     {parley.order(parley.choices).map((i) => (
                       <button
                         className="key"
@@ -662,17 +735,24 @@ export default function Page() {
                     ? [4, 6, 5]
                     : [5]
                 ).map((i) => (
-                  <button
-                    className="key say"
-                    key={i}
-                    data-wrong={!!error && parley.picked === i}
-                    data-right={confirmed && parley.picked === i}
-                    disabled={confirmed}
-                    onClick={() => parley.turn(i)}
-                  >
-                    <strong>{phrases[i].roman}</strong>{" "}
-                    <span lang={appLanguage}>{phrases[i].meaning}</span>
-                  </button>
+                  <div className="say-row" key={i}>
+                    <button
+                      className="key say"
+                      data-wrong={!!error && parley.picked === i}
+                      data-right={confirmed && parley.picked === i}
+                      disabled={confirmed}
+                      onClick={() => parley.turn(i)}
+                    >
+                      <strong>{phrases[i].roman}</strong>{" "}
+                      <span lang={appLanguage}>{phrases[i].meaning}</span>
+                    </button>
+                    <Listen
+                      language={target}
+                      text={phrases[i].native}
+                      label={t("Listen") + ": " + phrases[i].roman}
+                      onPlay={sound.say}
+                    />
+                  </div>
                 ))}
               </div>
             )}

@@ -50,7 +50,11 @@ export function createSarvamClient(
       return data.transcript.trim();
     },
 
-    async synthesize(text: string, language: SpeechLanguage) {
+    async synthesize(
+      text: string,
+      language: SpeechLanguage,
+      speaker?: string,
+    ) {
       const phrase = text.trim();
       if (!phrase || phrase.length > 2500)
         throw new Error("Provide 1 to 2500 characters.");
@@ -59,6 +63,7 @@ export function createSarvamClient(
         language_code: language,
         model: "bulbul:v4-flash",
         output_audio_codec: "wav",
+        ...(speaker ? { speaker } : {}),
       });
       const data = (await post("text-to-speech", body)) as {
         audios?: unknown;

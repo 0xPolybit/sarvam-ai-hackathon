@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Listen } from "./Listen";
 
 /** A phrase on a ride ticket: city stub, perforation, phrase. */
 export function Ticket({
@@ -11,6 +12,8 @@ export function Ticket({
   meaning,
   meaningLanguage,
   action,
+  onSay,
+  listenLabel,
   children,
 }: {
   city: string;
@@ -22,6 +25,8 @@ export function Ticket({
   meaning: string;
   meaningLanguage: string;
   action?: ReactNode;
+  onSay?: (src: string) => void;
+  listenLabel?: string;
   children?: ReactNode;
 }) {
   return (
@@ -38,7 +43,17 @@ export function Ticket({
         <span />
       </div>
       <div className="ticket-body">
-        <h2 lang={language}>{native}</h2>
+        <div className="ticket-phrase">
+          <h2 lang={language}>{native}</h2>
+          {onSay && listenLabel && (
+            <Listen
+              language={language}
+              text={native}
+              label={listenLabel}
+              onPlay={onSay}
+            />
+          )}
+        </div>
         <strong>{roman}</strong>
         <p lang={meaningLanguage}>{meaning}</p>
         {children}

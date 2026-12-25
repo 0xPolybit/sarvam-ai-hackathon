@@ -6,7 +6,8 @@
     "build": "next build",
     "start": "next start",
     "test": "node --test tests/*.mjs",
-    "sarvam:transcribe": "node --env-file-if-exists=.env.local scripts/transcribe.mjs"
+    "sarvam:transcribe": "node --env-file-if-exists=.env.local scripts/transcribe.mjs",
+    "sarvam:record": "node --env-file-if-exists=.env.local scripts/record-audio.mjs"
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "^5.3.1",
