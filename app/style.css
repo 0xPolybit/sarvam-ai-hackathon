@@ -767,7 +767,8 @@ input:focus-visible {
   font: var(--type-display);
 }
 .reward header {
-  display: none;
+  position: relative;
+  z-index: 1;
 }
 .confetti {
   position: absolute;

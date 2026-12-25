@@ -218,30 +218,32 @@ export default function Page() {
             </button>
           </>
         )}
+        {(parley.active || screen === "reward") && (
+          <button
+            className="icon"
+            aria-label={t(
+              screen === "reward" ? "Your route" : "Back to lessons",
+            )}
+            onClick={() => navigate("close", parley.goBack)}
+          >
+            <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2.4} />
+          </button>
+        )}
         {parley.active && (
-          <>
-            <button
-              className="icon"
-              aria-label={t("Back to lessons")}
-              onClick={() => navigate("close", parley.goBack)}
-            >
-              <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2.4} />
-            </button>
-            <div
-              role="progressbar"
-              aria-label={t("Practice progress")}
-              aria-valuemin={0}
-              aria-valuemax={steps}
-              aria-valuenow={step + 1}
-              className="track"
-            >
-              <span
-                style={{
-                  transform: `translateX(${((step + 1) / steps - 1) * 100}%)`,
-                }}
-              />
-            </div>
-          </>
+          <div
+            role="progressbar"
+            aria-label={t("Practice progress")}
+            aria-valuemin={0}
+            aria-valuemax={steps}
+            aria-valuenow={step + 1}
+            className="track"
+          >
+            <span
+              style={{
+                transform: `translateX(${((step + 1) / steps - 1) * 100}%)`,
+              }}
+            />
+          </div>
         )}
         {(tabbed || parley.active) && (
           <button

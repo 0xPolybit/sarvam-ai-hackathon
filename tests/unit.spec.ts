@@ -511,6 +511,17 @@ test("three complete lessons unlock a recall test and save chapter progress", as
     await submit(expected[Math.max(i - 1, 0)][1]);
     await submit(roman);
     await expect(page.locator(".reward")).toBeVisible();
+    if (i === 0) {
+      await page.getByRole("button", { name: "Your route" }).click();
+      await expect(page.locator(".stop").first()).toHaveAttribute(
+        "data-state",
+        "done",
+      );
+      await expect(page.locator(".stop").nth(1)).toHaveAttribute(
+        "aria-current",
+        "step",
+      );
+    }
     await page.locator(".primary").click();
   }
   await expect(page.locator("h1")).toHaveText("Test 1");
@@ -529,6 +540,11 @@ test("three complete lessons unlock a recall test and save chapter progress", as
   }
   expect(seen.size).toBe(3);
   await expect(page.locator(".reward")).toContainText("2/3 first tries");
+  await page.getByRole("button", { name: "Your route" }).click();
+  await expect(page.locator(".stop").nth(3)).toHaveAttribute(
+    "data-state",
+    "done",
+  );
   await page.reload();
   await expect(page.locator(".stop").nth(4)).toHaveAttribute(
     "aria-current",
