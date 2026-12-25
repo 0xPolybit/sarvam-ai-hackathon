@@ -63,6 +63,7 @@ export function phraseCatalog() {
       if (text) phrases.add(normalizePhrase(text));
     };
     for (const entry of route) add(entry.native);
+    add(cities[language].morning.native);
     for (const chapter of Object.keys(chapters)) {
       for (const entry of chapterStops(language, chapter)) {
         add(entry.phrase);

@@ -83,6 +83,11 @@ export const messages = {
     "{language} में “{roman}” का मतलब “{meaning}” है।",
     "{language}-এ “{roman}” মানে “{meaning}”।",
   ],
+  "Good morning": ["सुप्रभात", "সুপ্রভাত"],
+  "Your first phrase": ["आपका पहला वाक्यांश", "আপনার প্রথম বাক্যাংশ"],
+  "What's your name?": ["आपका नाम क्या है?", "আপনার নাম কী?"],
+  "Your name": ["आपका नाम", "আপনার নাম"],
+  "Say it back": ["नाम दोहराएँ", "নামটি বলে শোনান"],
 
   Sound: ["ध्वनि", "শব্দ"],
   Listen: ["सुनिए", "শুনুন"],

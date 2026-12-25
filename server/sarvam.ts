@@ -2,6 +2,7 @@ import { Buffer } from "node:buffer";
 
 export const speechLanguages = [
   "bn-IN",
+  "en-IN",
   "gu-IN",
   "hi-IN",
   "kn-IN",

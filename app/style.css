@@ -657,6 +657,26 @@ nav [aria-current] svg {
 .ask h1 {
   font: var(--type-heading);
 }
+.name-step input {
+  font: var(--type-heading);
+}
+.name-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-radius: var(--radius-md);
+  background: var(--yellowSoft);
+  font: var(--type-title);
+}
+.name-card span {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.name-card .listen {
+  background: var(--surface);
+}
 .bridge {
   padding: var(--space-lg);
   border-radius: var(--radius-md);

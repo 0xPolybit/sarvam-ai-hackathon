@@ -20,8 +20,10 @@ import {
   Award01Icon,
   VolumeHighIcon,
   VolumeOffIcon,
+  VolumeUpIcon,
 } from "@hugeicons/core-free-icons";
 import { appLanguageNames } from "../content/ui";
+import { nameGreeting } from "../content/greetings";
 import { languageOrder, suggestions } from "../content/languages";
 import { cities, useParley } from "../lib/useParley";
 import { phraseAudio } from "../lib/audio";
@@ -80,6 +82,14 @@ export default function Page() {
     parley;
   const { phrases, progress, titles, solo, confirmed } = parley;
   const { chapter, moduleId, test, earned } = parley;
+  const [speaking, setSpeaking] = useState(false);
+  const nameAudio = useRef<string | null>(null);
+  useEffect(
+    () => () => {
+      if (nameAudio.current) URL.revokeObjectURL(nameAudio.current);
+    },
+    [],
+  );
   // A chosen word flies from its key into the tray.
   const lifted = useRef<DOMRect>(null);
   const land = useCallback((word: HTMLElement | null) => {
@@ -109,6 +119,14 @@ export default function Page() {
 
   const setup =
     screen === "home" || screen === "interface" || screen === "city";
+  const onboardingSteps = [
+    "home",
+    "interface",
+    "city",
+    "sample",
+    "name",
+  ] as const;
+  const onboarding = onboardingSteps.some((name) => name === screen);
   const tabbed = tabs.some((tab) => tab.screen === screen);
   const steps = test ? 3 : screen === "lesson" ? 7 : 6;
   const phrase = phrases[id];
@@ -174,13 +192,60 @@ export default function Page() {
     const src = phraseAudio(target, phrases[id]?.native);
     if (src) sound.say(src, true);
   }, [screen, test, parley.ride, id, target, sound.say]);
+  useEffect(() => {
+    if (screen !== "sample" || parley.sampleStep !== 0) return;
+    const src = phraseAudio(target, parley.samplePhrase.native);
+    if (src) sound.say(src, true);
+  }, [screen, parley.sampleStep, target, parley.samplePhrase.native, sound.say]);
+
+  async function speakName() {
+    const name = parley.studentName.trim();
+    if (!name || speaking) return;
+    setSpeaking(true);
+    try {
+      const response = await fetch("/api/say", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name, language: appLanguage }),
+      });
+      if (!response.ok) throw new Error("Speech unavailable");
+      const blob = await response.blob();
+      if (nameAudio.current) URL.revokeObjectURL(nameAudio.current);
+      const source = URL.createObjectURL(blob);
+      nameAudio.current = source;
+      sound.say(source);
+    } catch {
+      if (typeof speechSynthesis !== "undefined") {
+        const utterance = new SpeechSynthesisUtterance(
+          nameGreeting(appLanguage, name),
+        );
+        utterance.lang =
+          appLanguage === "en"
+            ? "en-IN"
+            : appLanguage === "ur"
+              ? "hi-IN"
+              : `${appLanguage}-IN`;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utterance);
+      }
+    } finally {
+      setSpeaking(false);
+      parley.markNameSpoken(name);
+    }
+  }
+
+  function replayName() {
+    if (nameAudio.current) sound.say(nameAudio.current);
+    else void speakName();
+  }
 
   const answer = (
     <form
       id="answer"
       onSubmit={(event) => {
         event.preventDefault();
-        parley.submit();
+        if (screen === "sample") parley.sampleSubmit();
+        else parley.submit();
       }}
     >
       <input
@@ -261,7 +326,10 @@ export default function Page() {
     >
       <LaunchScreen />
       <header>
-        {(screen === "interface" || screen === "city") && (
+        {(screen === "interface" ||
+          screen === "city" ||
+          screen === "sample" ||
+          screen === "name") && (
           <button
             className="icon"
             aria-label={t("Back")}
@@ -270,16 +338,16 @@ export default function Page() {
             <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2.4} />
           </button>
         )}
-        {setup && !parley.editingLanguage && (
+        {onboarding && !parley.editingLanguage && (
           <span
             className="dots"
             role="img"
             aria-label={t("{step} of {total}", {
-              step: ["home", "interface", "city"].indexOf(screen) + 1,
-              total: 3,
+              step: onboardingSteps.indexOf(screen as (typeof onboardingSteps)[number]) + 1,
+              total: onboardingSteps.length,
             })}
           >
-            {["home", "interface", "city"].map((name) => (
+            {onboardingSteps.map((name) => (
               <span key={name} data-on={name === screen} />
             ))}
           </span>
@@ -335,7 +403,10 @@ export default function Page() {
             />
           </div>
         )}
-        {(tabbed || parley.active) && (
+        {(tabbed ||
+          parley.active ||
+          screen === "sample" ||
+          screen === "name") && (
           <button
             className="icon sound-toggle"
             aria-label={t("Sound")}
@@ -446,6 +517,177 @@ export default function Page() {
                 </button>
               ))}
           </section>
+        </>
+      )}
+
+      {screen === "sample" && (
+        <>
+          <section className="content" key={parley.sampleStep}>
+            <div className="ask">
+              <Pom
+                mood={
+                  confirmed
+                    ? "cheer"
+                    : error
+                      ? "oops"
+                      : parley.sampleStep === 2
+                        ? "think"
+                        : "happy"
+                }
+                size={88}
+              />
+              <div className="bubble">
+                <h1 aria-live="polite">
+                  <span className="swap" key={parley.sampleStep}>
+                    {[
+                      t("Your first phrase"),
+                      t("What does it mean?"),
+                      t("Type the phrase"),
+                    ][parley.sampleStep]}
+                  </span>
+                </h1>
+              </div>
+            </div>
+            <div className="step" key={parley.sampleStep}>
+              {parley.sampleStep === 0 && (
+                <Ticket
+                  city={route.city}
+                  code={route.code}
+                  number={1}
+                  language={target}
+                  native={parley.samplePhrase.native}
+                  roman={parley.samplePhrase.roman}
+                  meaning={t("Good morning")}
+                  meaningLanguage={appLanguage}
+                  onSay={sound.say}
+                  listenLabel={t("Listen") + ": " + parley.samplePhrase.roman}
+                />
+              )}
+              {parley.sampleStep === 1 && (
+                <>
+                  <div className="prompt-phrase">
+                    <h2>{parley.samplePhrase.roman}</h2>
+                    <Listen
+                      language={target}
+                      text={parley.samplePhrase.native}
+                      label={t("Listen") + ": " + parley.samplePhrase.roman}
+                      onPlay={sound.say}
+                    />
+                  </div>
+                  {parley.sampleOptions.map((option, i) => (
+                    <button
+                      className="key"
+                      key={i}
+                      data-wrong={!!error && parley.picked === i}
+                      data-right={confirmed && parley.picked === i}
+                      disabled={confirmed}
+                      onClick={() => parley.sampleChooseMeaning(i)}
+                    >
+                      <span lang={appLanguage}>{option}</span>
+                    </button>
+                  ))}
+                </>
+              )}
+              {parley.sampleStep === 2 && (
+                <>
+                  <h2 lang={appLanguage}>{t("Good morning")}</h2>
+                  {answer}
+                </>
+              )}
+            </div>
+          </section>
+          <div className="dock" data-retry={!!error}>
+            <p role="status">{error}</p>
+            {parley.sampleStep === 0 && (
+              <button
+                className="key primary"
+                onClick={() => navigate("forward", parley.sampleContinue)}
+              >
+                {t("Continue")}
+              </button>
+            )}
+            {parley.sampleStep === 2 && (
+              <button
+                className="key primary"
+                form="answer"
+                disabled={confirmed || !parley.answer.trim()}
+              >
+                {t("Check answer")}
+              </button>
+            )}
+          </div>
+        </>
+      )}
+
+      {screen === "name" && (
+        <>
+          <section className="content name-step">
+            <div className="ask">
+              <Pom mood={parley.nameDone ? "cheer" : "happy"} size={88} />
+              <div className="bubble">
+                <h1 aria-live="polite">
+                  <span className="swap" key={parley.nameDone ? "done" : "ask"}>
+                    {parley.nameDone
+                      ? nameGreeting(appLanguage, parley.studentName)
+                      : t("What's your name?")}
+                  </span>
+                </h1>
+              </div>
+            </div>
+            {!parley.nameDone ? (
+              <form
+                id="name-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void speakName();
+                }}
+              >
+                <input
+                  aria-label={t("Your name")}
+                  autoComplete="name"
+                  autoFocus
+                  maxLength={50}
+                  placeholder={t("Your name")}
+                  value={parley.studentName}
+                  onChange={(event) => parley.editName(event.target.value)}
+                />
+              </form>
+            ) : (
+              <div className="name-card">
+                <span>{parley.studentName}</span>
+                <button
+                  type="button"
+                  className="listen"
+                  aria-label={t("Listen")}
+                  onClick={replayName}
+                >
+                  <HugeiconsIcon
+                    icon={VolumeUpIcon}
+                    size={20}
+                    strokeWidth={2.2}
+                  />
+                </button>
+              </div>
+            )}
+          </section>
+          <div className="dock">
+            {!parley.nameDone ? (
+              <button
+                className="key primary"
+                form="name-form"
+                disabled={speaking || !parley.studentName.trim()}
+              >
+                {t("Say it back")}
+              </button>
+            ) : (
+              <button
+                className="key primary"
+                onClick={() => navigate("forward", parley.finishOnboarding)}
+              >
+                {t("Continue")}
+              </button>
+            )}
+          </div>
         </>
       )}
 

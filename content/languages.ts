@@ -36,6 +36,7 @@ export type RouteInfo = {
   rematch: string;
   script: string;
   replacement: string;
+  morning: { native: string; roman: string };
 };
 
 export const cities: Record<LanguageCode, RouteInfo> = {
@@ -49,6 +50,7 @@ export const cities: Record<LanguageCode, RouteInfo> = {
     rematch: "Rohini",
     script: "साकेत",
     replacement: "रोहिणी",
+    morning: { native: "सुप्रभात", roman: "Suprabhat" },
   },
   bn: {
     name: "Bengali",
@@ -60,6 +62,7 @@ export const cities: Record<LanguageCode, RouteInfo> = {
     rematch: "Gariahat",
     script: "পার্ক স্ট্রিট",
     replacement: "গড়িয়াহাট",
+    morning: { native: "সুপ্রভাত", roman: "Suprobhat" },
   },
   mr: {
     name: "Marathi",
@@ -71,6 +74,7 @@ export const cities: Record<LanguageCode, RouteInfo> = {
     rematch: "Bandra",
     script: "अंधेरी",
     replacement: "बांद्रा",
+    morning: { native: "सुप्रभात", roman: "Suprabhat" },
   },
   te: {
     name: "Telugu",
@@ -82,6 +86,7 @@ export const cities: Record<LanguageCode, RouteInfo> = {
     rematch: "Banjara Hills",
     script: "అమీర్‌పేట",
     replacement: "బంజారా హిల్స్",
+    morning: { native: "శుభోదయం", roman: "Shubhodayam" },
   },
   ta: {
     name: "Tamil",
@@ -93,6 +98,7 @@ export const cities: Record<LanguageCode, RouteInfo> = {
     rematch: "Adyar",
     script: "கிண்டி",
     replacement: "அடையார்",
+    morning: { native: "காலை வணக்கம்", roman: "Kaalai vanakkam" },
   },
   gu: {
     name: "Gujarati",
@@ -104,6 +110,7 @@ export const cities: Record<LanguageCode, RouteInfo> = {
     rematch: "Bopal",
     script: "મણિનગર",
     replacement: "બોપલ",
+    morning: { native: "સુપ્રભાત", roman: "Suprabhat" },
   },
   ur: {
     name: "Urdu",
@@ -115,6 +122,7 @@ export const cities: Record<LanguageCode, RouteInfo> = {
     rematch: "Gomti Nagar",
     script: "حضرت گنج",
     replacement: "گومتی نگر",
+    morning: { native: "صبح بخیر", roman: "Subah bakhair" },
   },
   kn: {
     name: "Kannada",
@@ -126,6 +134,7 @@ export const cities: Record<LanguageCode, RouteInfo> = {
     rematch: "Brigade Road",
     script: "ಎಂ ಜಿ ರೋಡ್",
     replacement: "ಬ್ರಿಗೇಡ್ ರೋಡ್",
+    morning: { native: "ಶುಭೋದಯ", roman: "Shubhodaya" },
   },
   or: {
     name: "Odia",
@@ -137,6 +146,7 @@ export const cities: Record<LanguageCode, RouteInfo> = {
     rematch: "Patia",
     script: "ମାଷ୍ଟର କ୍ୟାଣ୍ଟିନ",
     replacement: "ପାଟିଆ",
+    morning: { native: "ଶୁଭ ସକାଳ", roman: "Shubha sakala" },
   },
   ml: {
     name: "Malayalam",
@@ -148,6 +158,7 @@ export const cities: Record<LanguageCode, RouteInfo> = {
     rematch: "Kakkanad",
     script: "എറണാകുളം",
     replacement: "കാക്കനാട്",
+    morning: { native: "സുപ്രഭാതം", roman: "Suprabhatam" },
   },
 };
 

@@ -15,6 +15,7 @@ import {
   cities,
   parseRoute,
   routeKey as routeKeyFor,
+  suggestions,
   type LanguageCode,
 } from "../content/languages";
 import { newTargets } from "../content/targets";
@@ -114,6 +115,8 @@ export type Screen =
   | "home"
   | "interface"
   | "city"
+  | "sample"
+  | "name"
   | "path"
   | "lesson"
   | "ride"
@@ -121,6 +124,37 @@ export type Screen =
   | "book"
   | "culture"
   | "coach";
+export type OnboardingStage =
+  | "home"
+  | "interface"
+  | "city"
+  | "sample"
+  | "name";
+type OnboardingState = {
+  stage: OnboardingStage;
+  home?: Language;
+  appLanguage?: AppLanguage;
+  target?: Target;
+  sampleStep?: number;
+  name?: string;
+  nameDone?: boolean;
+};
+const onboardingKey = "parley-onboarding";
+const nameKey = "parley-name";
+
+function readOnboarding(): OnboardingState | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(onboardingKey) || "null");
+    return value && typeof value === "object" ? (value as OnboardingState) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeOnboarding(state: OnboardingState | null) {
+  if (!state) localStorage.removeItem(onboardingKey);
+  else localStorage.setItem(onboardingKey, JSON.stringify(state));
+}
 const lessonTitles = [
   "Say hello",
   "Name your stop",
@@ -204,6 +238,10 @@ export function useParley(play: (effect: SoundEffect) => void) {
   const [hint, setHint] = useState(0);
   const [reviewId, setReviewId] = useState(0);
   const [confirmed, confirm] = useState(false);
+  const [freshOnboarding, setFreshOnboarding] = useState(false);
+  const [sampleStep, setSampleStep] = useState(0);
+  const [studentName, setStudentName] = useState("");
+  const [nameDone, setNameDone] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const review = step === 5 && screen === "lesson";
@@ -311,6 +349,16 @@ export function useParley(play: (effect: SoundEffect) => void) {
     progress.completed.includes(lessonModule(i)) ? [i] : [],
   );
   const prompts = ridePrompts.map((prompt) => t(prompt));
+  const samplePhrase = {
+    native: route.morning.native,
+    roman: route.morning.roman,
+    alternatives: [] as string[],
+  };
+  const sampleOptions = [
+    t("Good morning"),
+    t("Thank you"),
+    t("See you again"),
+  ];
   const appOptions: AppLanguage[] = bn
     ? ["hi", "bn", "en"]
     : lang === "hi"
@@ -343,14 +391,63 @@ export function useParley(play: (effect: SoundEffect) => void) {
     return readProgress(routeKey, topic).completed.length;
   }
   useEffect(() => {
-    const preference = localStorage.getItem("parley-app-language");
-    if (preference === "en" || preference === "bn" || preference === "hi")
-      setAppLanguage(preference);
+    const savedPreference = localStorage.getItem("parley-app-language");
+    const preference =
+      savedPreference && appLanguages.includes(savedPreference as AppLanguage)
+        ? (savedPreference as AppLanguage)
+        : null;
+    if (preference) setAppLanguage(preference);
+    const onboarding = readOnboarding();
+    if (onboarding) {
+      const home =
+        onboarding.home && Object.hasOwn(cities, onboarding.home)
+          ? onboarding.home
+          : null;
+      if (home) {
+        setLang(home);
+        const chosenApp =
+          onboarding.appLanguage && appLanguages.includes(onboarding.appLanguage)
+            ? onboarding.appLanguage
+            : preference ?? "en";
+        setAppLanguage(chosenApp);
+        if (onboarding.stage === "home") {
+          setFreshOnboarding(true);
+          show("home");
+          return;
+        }
+        if (onboarding.stage === "interface") {
+          setFreshOnboarding(true);
+          show("interface");
+          return;
+        }
+        if (onboarding.stage === "city") {
+          setFreshOnboarding(true);
+          show("city");
+          return;
+        }
+        if (
+          onboarding.target &&
+          suggestions[home]?.includes(onboarding.target) &&
+          (onboarding.stage === "sample" || onboarding.stage === "name")
+        ) {
+          load(home, onboarding.target);
+          setFreshOnboarding(true);
+          setSampleStep(onboarding.sampleStep ?? 0);
+          setStudentName(onboarding.name ?? "");
+          setNameDone(Boolean(onboarding.nameDone));
+          show(onboarding.stage);
+          return;
+        }
+      }
+    }
     const saved = parseRoute(localStorage.getItem("parley"));
     if (saved) {
+      setFreshOnboarding(false);
       load(saved.home, saved.target);
       show("path");
+      return;
     }
+    setFreshOnboarding(true);
   }, []);
   function save(data: typeof empty) {
     setProgress(data);
@@ -516,17 +613,154 @@ export function useParley(play: (effect: SoundEffect) => void) {
   function chooseHome(language: Language) {
     setLang(language);
     setEditingLanguage(false);
+    if (freshOnboarding)
+      writeOnboarding({ stage: "interface", home: language });
     show("interface");
   }
   function chooseAppLanguage(language: AppLanguage) {
     setAppLanguage(language);
     localStorage.setItem("parley-app-language", language);
-    show(editingLanguage ? "path" : "city");
+    if (editingLanguage) {
+      setEditingLanguage(false);
+      show("path");
+      return;
+    }
+    if (freshOnboarding)
+      writeOnboarding({ stage: "city", home: lang, appLanguage: language });
+    show("city");
     setEditingLanguage(false);
   }
   function chooseCity(city: Target) {
     load(lang, city);
     localStorage.setItem("parley", routeKeyFor(lang, city));
+    if (freshOnboarding) {
+      reset();
+      setSampleStep(0);
+      setStudentName("");
+      setNameDone(false);
+      writeOnboarding({
+        stage: "sample",
+        home: lang,
+        appLanguage,
+        target: city,
+        sampleStep: 0,
+      });
+      show("sample");
+      return;
+    }
+    show("path");
+  }
+  function sampleContinue() {
+    if (sampleStep !== 0) return;
+    play("piece");
+    reset();
+    setSampleStep(1);
+    writeOnboarding({
+      stage: "sample",
+      home: lang,
+      appLanguage,
+      target,
+      sampleStep: 1,
+    });
+  }
+  function sampleChooseMeaning(i: number) {
+    if (confirmed) return;
+    pick(i);
+    if (i !== 0) {
+      play("retry");
+      feedback(t("Try again"));
+      return;
+    }
+    play("correct");
+    confirm(true);
+    timer.current = setTimeout(() => {
+      confirm(false);
+      reset();
+      setSampleStep(2);
+      writeOnboarding({
+        stage: "sample",
+        home: lang,
+        appLanguage,
+        target,
+        sampleStep: 2,
+      });
+    }, motion.confirm);
+  }
+  function sampleSubmit() {
+    if (confirmed) return;
+    if (!matchesAnswer(answer, samplePhrase)) {
+      play("retry");
+      feedback(t("Try again"));
+      return;
+    }
+    play("reward");
+    confirm(true);
+    writeOnboarding({
+      stage: "name",
+      home: lang,
+      appLanguage,
+      target,
+      sampleStep: 2,
+      name: "",
+      nameDone: false,
+    });
+    timer.current = setTimeout(() => {
+      confirm(false);
+      reset();
+      setStudentName("");
+      setNameDone(false);
+      show("name");
+    }, motion.confirm);
+  }
+  function editName(value: string) {
+    setStudentName(value);
+    if (nameDone) setNameDone(false);
+    writeOnboarding({
+      stage: "name",
+      home: lang,
+      appLanguage,
+      target,
+      sampleStep: 2,
+      name: value,
+      nameDone: false,
+    });
+  }
+  function markNameSpoken(value: string) {
+    const clean = value
+      .replace(/[\u0000-\u001f\u007f]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 50);
+    if (!clean) return;
+    setStudentName(clean);
+    setNameDone(true);
+    localStorage.setItem(nameKey, clean);
+    writeOnboarding({
+      stage: "name",
+      home: lang,
+      appLanguage,
+      target,
+      sampleStep: 2,
+      name: clean,
+      nameDone: true,
+    });
+  }
+  function finishOnboarding() {
+    localStorage.setItem(
+      "parley-profile",
+      JSON.stringify({
+        name: studentName,
+        home: lang,
+        appLanguage,
+        target,
+        sample: route.morning.native,
+        sampleCompletedAt: new Date().toISOString(),
+      }),
+    );
+    writeOnboarding(null);
+    localStorage.setItem("parley-onboarded", "1");
+    setFreshOnboarding(false);
+    reset();
     show("path");
   }
   function changeAppLanguage() {
@@ -536,9 +770,31 @@ export function useParley(play: (effect: SoundEffect) => void) {
   function goBack() {
     clearTimeout(timer.current);
     confirm(false);
-    if (screen === "city") show("interface");
-    else if (screen === "interface" && !editingLanguage) show("home");
-    else {
+    if (screen === "name") {
+      reset();
+      setNameDone(false);
+      setSampleStep(2);
+      writeOnboarding({
+        stage: "sample",
+        home: lang,
+        appLanguage,
+        target,
+        sampleStep: 2,
+      });
+      show("sample");
+    } else if (screen === "sample") {
+      reset();
+      setSampleStep(0);
+      writeOnboarding({ stage: "city", home: lang, appLanguage });
+      show("city");
+    } else if (screen === "city") {
+      if (freshOnboarding)
+        writeOnboarding({ stage: "interface", home: lang, appLanguage });
+      show("interface");
+    } else if (screen === "interface" && !editingLanguage) {
+      if (freshOnboarding) writeOnboarding({ stage: "home" });
+      show("home");
+    } else {
       setEditingLanguage(false);
       show("path");
     }
@@ -623,9 +879,20 @@ export function useParley(play: (effect: SoundEffect) => void) {
     chunks,
     confirmed,
     edit,
+    editName,
     editingLanguage,
     error,
     expected,
+    finishOnboarding,
+    markNameSpoken,
+    nameDone,
+    sampleChooseMeaning,
+    sampleContinue,
+    sampleOptions,
+    samplePhrase,
+    sampleStep,
+    sampleSubmit,
+    studentName,
     chapterEntry: chapterEntries[id - (travel ? lessonTitles.length : 0)],
     objection: rideLessons[6],
     ride,

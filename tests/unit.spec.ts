@@ -1,8 +1,38 @@
-import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { test, expect, type Page } from "@playwright/test";
 import course from "../content/course.json" with { type: "json" };
 
 import delhi from "../content/delhi.json" with { type: "json" };
 import kolkata from "../content/kolkata.json" with { type: "json" };
+
+const sampleWav = readFileSync(
+  new URL("../public/sounds/correct.wav", import.meta.url),
+);
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/say", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "audio/wav",
+      body: sampleWav,
+    }),
+  );
+});
+
+async function finishOnboarding(page: Page, name = "Aarav") {
+  const roman = await page.locator(".ticket strong").innerText();
+  await page.locator(".dock .primary").click();
+  await page.locator(".step .key").first().click();
+  await page.locator("#answer input").waitFor();
+  await page.locator("#answer input").fill(roman);
+  await page.locator("#answer input").press("Enter");
+  await page.locator(".name-step input").waitFor();
+  await page.locator(".name-step input").fill(name);
+  await page.locator(".dock .primary").click();
+  await page.locator(".name-card").waitFor();
+  await page.locator(".dock .primary").click();
+  await expect(page.locator(".stop").first()).toBeVisible();
+}
 
 for (const lang of ["bn", "hi"] as const)
   for (const other of [true, false])
@@ -35,6 +65,7 @@ for (const lang of ["bn", "hi"] as const)
           .click();
         await page.getByRole("button", { name: "English" }).click();
         await page.getByText(city).click();
+        await finishOnboarding(page);
         await page.locator(".primary").click();
         for (const [i, p] of items.slice(0, 5).entries()) {
           await page.locator(".primary").click();
@@ -166,6 +197,94 @@ for (const lang of ["bn", "hi"] as const)
         await expect(page.locator(".primary")).toContainText("Start");
       },
     );
+test("first launch teaches Good morning, greets by name, and saves progress", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const said: unknown[] = [];
+  await page.unroute("**/api/say");
+  await page.route("**/api/say", async (route) => {
+    said.push(route.request().postDataJSON());
+    await route.fulfill({
+      status: 200,
+      contentType: "audio/wav",
+      body: sampleWav,
+    });
+  });
+  await page.goto("/");
+  await page
+    .locator(".language-grid button", { hasText: "Telugu" })
+    .click();
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.getByText("Chennai", { exact: true }).click();
+
+  await expect(page.locator("h1")).toHaveText("Your first phrase");
+  await expect(page.locator(".ticket h2")).toHaveText("காலை வணக்கம்");
+  await expect(page.locator(".ticket strong")).toHaveText("Kaalai vanakkam");
+  await expect(page.locator(".ticket .listen")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("parley-onboarding")!).stage,
+    ),
+  ).toBe("sample");
+
+  // Reloading mid-module resumes the same step.
+  await page.reload();
+  await expect(page.locator("h1")).toHaveText("Your first phrase");
+  await page.locator(".dock .primary").click();
+  await expect(page.locator("h1")).toHaveText("What does it mean?");
+  await page.locator(".step .key").nth(1).click();
+  await expect(page.getByRole("status")).toContainText("Try again");
+  await page.locator(".step .key").first().click();
+  await expect(page.locator("h1")).toHaveText("Type the phrase");
+  await page.locator("#answer input").fill("Kaalai vanakkam");
+  await page.locator("#answer input").press("Enter");
+
+  await expect(page.locator(".name-step input")).toBeVisible();
+  await page.locator(".name-step input").fill("Meera");
+  await page.getByRole("button", { name: "Say it back", exact: true }).click();
+  await expect(page.locator(".name-card")).toContainText("Meera");
+  expect(said).toEqual([{ name: "Meera", language: "en" }]);
+  await expect(page.locator("h1")).toContainText("Nice to meet you, Meera!");
+
+  // Reloading after the name is spoken keeps the greeting and Continue.
+  await page.reload();
+  await expect(page.locator("h1")).toContainText("Nice to meet you, Meera!");
+  await expect(page.locator(".name-card")).toContainText("Meera");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.locator("h1")).toHaveText("Getting around");
+  expect(
+    await page.evaluate(() => ({
+      onboarding: localStorage.getItem("parley-onboarding"),
+      name: localStorage.getItem("parley-name"),
+      route: localStorage.getItem("parley"),
+      profile: JSON.parse(localStorage.getItem("parley-profile")!),
+    })),
+  ).toEqual({
+    onboarding: null,
+    name: "Meera",
+    route: "te-ta",
+    profile: {
+      name: "Meera",
+      home: "te",
+      appLanguage: "en",
+      target: "ta",
+      sample: "காலை வணக்கம்",
+      sampleCompletedAt: expect.any(String),
+    },
+  });
+
+  await page.reload();
+  await expect(page.locator("h1")).toHaveText("Getting around");
+
+  // Changing route after onboarding goes straight to the new road.
+  await page.getByRole("button", { name: "Change route" }).click();
+  await page.locator(".language-grid button", { hasText: "Hindi" }).click();
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.getByText("Kolkata", { exact: true }).click();
+  await expect(page.locator("h1")).toHaveText("Getting around");
+});
+
 test("branding only appears during the one-second launch", async ({ page }) => {
   await page.clock.install();
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -353,6 +472,7 @@ test("interface language is separate from course explanations and the saved rout
     page.getByRole("heading", { name: "कहाँ जाना चाहते हैं?" }),
   ).toBeVisible();
   await page.getByText("Bengaluru").click();
+  await finishOnboarding(page);
   await page.getByRole("button", { name: /शुरू करें/ }).click();
   await expect(
     page.getByRole("heading", { name: "वाक्यांश से परिचय" }),
@@ -482,6 +602,7 @@ test("ten home languages suggest matching learning routes", async ({
   ])
     await expect(page.getByText(city, { exact: true })).toBeVisible();
   await page.getByText("Chennai", { exact: true }).click();
+  await finishOnboarding(page);
   await expect(page.locator("h1")).toHaveText("Getting around");
   await expect(page.locator(".stop")).toHaveCount(22);
   await page.locator(".stop").first().click();
