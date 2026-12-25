@@ -106,7 +106,7 @@ Progress is saved in your browser, separately for each route and chapter. The sp
 | Product | What it does here | Where it runs |
 | --- | --- | --- |
 | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Voices every phrase the app teaches in Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, and Telugu, plus a Hindi voice for Urdu (Bulbul has no Urdu voice yet). Produce all 448 recordings with the `sarvam:record` command | Recorded once, committed to the repo, and played locally throughout the app |
-| [Sarvam-Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Produces the Hindi pronunciation text for the Urdu recordings and drafts the interface, meaning, and explanation translations for the added app languages | Offline content generation; the resulting `content/urdu-speech.json` and `content/translations.ts` are committed, so it is not called at runtime |
+| [Sarvam-Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Produces the Hindi pronunciation text for the Urdu recordings and drafts the interface, meaning, and explanation translations for the added app languages | Offline content generation and live Urdu translation in Coach |
 | [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes a short clip in a supported language | Command line only ([`sarvam:transcribe`](scripts/transcribe.mjs)); speaking practice isn't in the app yet |
 
 The speech calls use the server-side client in [`server/sarvam.ts`](server/sarvam.ts), so the API key never reaches the browser.
@@ -141,6 +141,12 @@ Only the `--live` commands need a key. Put it in `.env.local`, which Git ignores
 ```dotenv
 SARVAM_API_KEY=your_key_here
 ```
+
+## AI language coach
+
+Open **Coach** from the bottom navigation to ask about practical phrases, meanings or translations for your route. The recent conversation is stored in your browser. Starting a new chat clears that history. The app sends recent messages to Sarvam when you ask for a reply.
+
+Set `SARVAM_API_KEY` on the Next.js server to enable the coach. Sarvam 105B handles tutoring and topic checks. Direct translations use Mayura, or Sarvam Translate for Urdu. Chat needs an internet connection and uses live Sarvam credits. The endpoint limits requests per server instance. Use a deployment-level rate limit or provider budget for public hosting.
 
 ## Project structure
 

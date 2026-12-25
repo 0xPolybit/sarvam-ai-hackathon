@@ -42,6 +42,30 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  Coach: ["भाषा साथी", "ভাষা সঙ্গী"],
+  "Ask about a phrase": ["किसी वाक्यांश के बारे में पूछें", "কোনো বাক্যাংশ নিয়ে জিজ্ঞেস করুন"],
+  "Practise everyday phrases, ask what a word means, or translate something for your route.": [
+    "रोज़मर्रा के वाक्यांशों का अभ्यास करें, किसी शब्द का अर्थ पूछें या अपने सफ़र के लिए अनुवाद करें।",
+    "দৈনন্দিন বাক্যাংশ অনুশীলন করুন, শব্দের অর্থ জিজ্ঞেস করুন বা যাত্রার জন্য অনুবাদ করুন।",
+  ],
+  'Translate “How much is the fare?”': ['“किराया कितना है?” का अनुवाद करें', '“ভাড়া কত?” অনুবাদ করুন'],
+  "How do I greet a driver politely?": ["ड्राइवर का विनम्रता से अभिवादन कैसे करूँ?", "চালককে ভদ্রভাবে কীভাবে অভিবাদন জানাব?"],
+  Send: ["भेजें", "পাঠান"],
+  "New chat": ["नई चैट", "নতুন চ্যাট"],
+  "Clear this chat?": ["यह चैट मिटाएँ?", "এই চ্যাট মুছে ফেলবেন?"],
+  "Thinking…": ["सोच रहा हूँ…", "ভাবছি…"],
+  "I can help with everyday phrases, meanings, and translations for your Parley route.": [
+    "मैं आपके Parley सफ़र के लिए रोज़मर्रा के वाक्यांशों, अर्थों और अनुवादों में मदद कर सकता हूँ।",
+    "আপনার Parley যাত্রার দৈনন্দিন বাক্যাংশ, অর্থ ও অনুবাদে সাহায্য করতে পারি।",
+  ],
+  "The coach is unavailable right now. Try again shortly.": [
+    "भाषा साथी अभी उपलब्ध नहीं है। थोड़ी देर बाद फिर कोशिश करें।",
+    "ভাষা সঙ্গী এখন উপলব্ধ নয়। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+  ],
+  "Your recent chat stays in this browser. Messages are sent to Sarvam for replies.": [
+    "हाल की चैट इस ब्राउज़र में रहती है। जवाब के लिए संदेश Sarvam को भेजे जाते हैं।",
+    "সাম্প্রতিক চ্যাট এই ব্রাউজারে থাকে। উত্তরের জন্য বার্তা Sarvam-এ পাঠানো হয়।",
+  ],
   Revise: ["दोहराएँ", "ঝালিয়ে নিন"],
   "Start quick quiz": ["छोटी प्रश्नोत्तरी शुरू करें", "ছোট কুইজ শুরু করুন"],
   "1 random ticket": ["यादृच्छिक रूप से चुना 1 टिकट", "এলোমেলোভাবে বাছা ১টি টিকিট"],

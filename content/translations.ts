@@ -1,5 +1,125 @@
 // Generated translations for the added app languages.
 export const uiTranslations: Record<string, Record<string, string>> = {
+  "Coach": {
+    "ta": "Coach",
+    "ur": "کوچ",
+    "mr": "Coach",
+    "ml": "Coach",
+    "or": "Coach",
+    "gu": "Coach",
+    "te": "Coach",
+    "kn": "Coach"
+  },
+  "Ask about a phrase": {
+    "ur": "کسی فقرے کے بارے میں پوچھیں۔",
+    "gu": "એક phrase વિશે પૂછો",
+    "or": "ଏକ phrase ବିଷୟରେ ପଚାରନ୍ତୁ",
+    "mr": "एक phrase बद्दल विचारा",
+    "ml": "ഒരു phrase-നെ കുറിച്ച് ചോദിക്കാനാണോ",
+    "ta": "ஒரு phrase பத்தி கேளுங்க",
+    "kn": "ಒಂದು phrase ಬಗ್ಗೆ ಕೇಳಿ",
+    "te": "ఒక phrase గురించి అడగాలనుకుంటున్నారా"
+  },
+  "Practise everyday phrases, ask what a word means, or translate something for your route.": {
+    "ur": "روزمرہ کے جملوں کی مشق کریں، پوچھیں کہ کسی لفظ کا کیا مطلب ہے، یا اپنے راستے کے لیے کسی چیز کا ترجمہ کریں۔",
+    "gu": "રોજના phrases practice કરો, કોઈ word-નો meaning પૂછો, અથવા તમારા route માટે કંઈક translate કરો.",
+    "mr": "रोजचे phrases practice करा, एखाद्या word-चा meaning विचारा, किंवा तुमच्या route-साठी काहीतरी translate करा.",
+    "or": "Daily phrases practice କରନ୍ତୁ, କୌଣସି word-ର meaning ପଚାରନ୍ତୁ, କିମ୍ବା ଆପଣଙ୍କ route ପାଇଁ କିଛି translate କରନ୍ତୁ।",
+    "ml": "Daily phrases practice ചെയ്യാം, ഒരു word-ൻ്റെ meaning ചോദിക്കാം, അല്ലെങ്കിൽ നിങ്ങളുടെ route-ന് വേണ്ടി എന്തെങ്കിലും translate ചെയ്യാം.",
+    "kn": "Daily phrases practice ಮಾಡಿ, ಒಂದು word-ನ meaning ಕೇಳಿ, ಇಲ್ಲ ನಿಮ್ಮ route-ಗೋಸ್ಕರ ಏನಾದ್ರೂ translate ಮಾಡಿ.",
+    "te": "రోజూ phrases practice చేయండి, ఒక word meaning ఏంటో అడగండి, లేదంటే మీ route కోసం ఏదైనా translate చేయండి.",
+    "ta": "Daily phrases practice பண்ணுங்க, ஒரு word-ஓட meaning கேளுங்க, இல்லன்னா உங்க route-க்கு ஏதாவது translate பண்ணுங்க."
+  },
+  "Translate “How much is the fare?”": {
+    "ur": "\"کرایہ کتنا ہے؟\" کا ترجمہ کریں۔",
+    "gu": "\"Fare કેટલા rupees છે?\"",
+    "or": "\"Fare କେତେ?\"-ର ଅନୁବାଦ କରନ୍ତୁ",
+    "mr": "\"Fare किती आहे?\" याचा अनुवाद करा",
+    "kn": "\"Fare ಎಷ್ಟು?\" ಅಂತ translate ಮಾಡಿ",
+    "ml": "\"Fare എത്രയാണ്?\" എന്ന് translate ചെയ്യണം",
+    "te": "\"Fare ఎంత?\" అని translate చేయండి",
+    "ta": "\"Fare எவ்ளோ?\"-ன்னு translate பண்ணனும்"
+  },
+  "How do I greet a driver politely?": {
+    "ur": "میں ایک ڈرائیور کو شائستگی سے کیسے سلام کروں؟",
+    "gu": "Driver-ને politely કેવી રીતે greet કરું?",
+    "mr": "Driver-ला कसे politely greet करायचे?",
+    "or": "Driver-ଙ୍କୁ କିପରି politely greet କରିବି?",
+    "ml": "ഒരു driver-നെ എങ്ങനെ politely greet ചെയ്യണം?",
+    "kn": "Driver-ನ ಹೇಗೆ politely greet ಮಾಡೋದು?",
+    "te": "Driver-ని ఎలా politely greet చేయాలి?",
+    "ta": "Driver-அ எப்படி politely greet பண்ணனும்?"
+  },
+  "Send": {
+    "ur": "بھیجیں۔",
+    "gu": "મોકલો",
+    "mr": "पाठवा",
+    "or": "ପଠାନ୍ତୁ",
+    "ml": "Send ചെയ്യുക",
+    "te": "పంపండి",
+    "kn": "Send ಮಾಡಿ",
+    "ta": "அனுப்புங்க"
+  },
+  "New chat": {
+    "ur": "نئی چیٹ",
+    "gu": "નવી chat",
+    "mr": "नवीन chat",
+    "or": "ନୂଆ chat",
+    "ml": "New chat",
+    "te": "కొత్త chat",
+    "ta": "New chat",
+    "kn": "ಹೊಸ chat"
+  },
+  "Clear this chat?": {
+    "ur": "کیا میں یہ چیٹ صاف کر دوں؟",
+    "gu": "આ chat clear?",
+    "mr": "ही chat clear करायची आहे का?",
+    "or": "ଏହି chat clear କରିଦେବେ?",
+    "ml": "ഈ chat clear ആക്കണോ?",
+    "te": "ఈ chat clear చేద్దామా?",
+    "ta": "இந்த chat-அ clear பண்ணிட்டீங்களா?",
+    "kn": "ಈ chat clear ಮಾಡ್ತೀರಾ?"
+  },
+  "Thinking…": {
+    "ur": "سوچ رہی ہے...",
+    "gu": "વિચારું છું…",
+    "mr": "विचार करत आहे…",
+    "ml": "Think ചെയ്യുന്നു…",
+    "or": "ଭାବୁଛି…",
+    "ta": "யோசிச்சிட்டு…",
+    "kn": "ಯೋಚಿಸುತ್ತಿದ್ದೇನೆ…",
+    "te": "ఆలోచిస్తున్నాను…"
+  },
+  "I can help with everyday phrases, meanings, and translations for your Parley route.": {
+    "ur": "میں آپ کے پارلے روٹ کے لیے روزمرہ کے جملوں، معانی اور تراجم میں مدد کر سکتی ہوں۔",
+    "gu": "હું તમારા Parley route માટે everyday phrases, meanings, અને translations-માં help કરી શકું છું.",
+    "mr": "मी तुमच्या Parley route-साठी everyday phrases, meanings आणि translations-मध्ये मदत करू शकते.",
+    "or": "ଆପଣଙ୍କ Parley route ପାଇଁ ମୁଁ everyday phrases, meanings, ଏବଂ translations-ରେ help କରିପାରିବି।",
+    "ta": "உங்க Parley route-க்கான everyday phrases, meanings, and translations-க்கு நான் help பண்ண முடியும்.",
+    "kn": "ನಿಮ್ಮ Parley route-ಗೋಸ್ಕರ everyday phrases, meanings, and translations-ನಲ್ಲಿ ನಾನು help ಮಾಡಬಲ್ಲೆ.",
+    "ml": "താങ്കളുടെ Parley route-ന് വേണ്ടിയുള്ള everyday phrases, meanings, translations എന്നിവയിലൊക്കെ എനിക്ക് help ചെയ്യാൻ പറ്റും.",
+    "te": "మీ Parley route-కి సంబంధించిన everyday phrases, meanings, translations-లో నేను మీకు help చేయగలను."
+  },
+  "The coach is unavailable right now. Try again shortly.": {
+    "ur": "کوچ اس وقت دستیاب نہیں ہے۔ تھوڑی دیر میں دوبارہ کوشش کریں۔",
+    "gu": "Coach right now unavailable છે. થોડી વાર પછી try કરજો.",
+    "mr": "Coach आत्ता unavailable आहेत. थोड्या वेळाने पुन्हा try करा.",
+    "ta": "Coach இப்ப available இல்ல. கொஞ்ச நேரத்துல try பண்ணிப் பாருங்க.",
+    "kn": "Coach ಈಗ unavailable ಇದ್ದಾರೆ. ಸ್ವಲ್ಪ ಹೊತ್ತಿನಲ್ಲಿ try ಮಾಡಿ.",
+    "ml": "Coach ഇപ്പോൾ available അല്ല. കുറച്ചു കഴിഞ്ഞു try ചെയ്തു നോക്കിക്കേ.",
+    "or": "Coach ଏବେ unavailable ଅଛନ୍ତି। ଟିକେ ପରେ ପୁଣି try କରନ୍ତୁ।",
+    "te": "Coach ఇప్పుడు unavailable. కొంచెం సేపట్లో try చేయండి."
+  },
+  "Your recent chat stays in this browser. Messages are sent to Sarvam for replies.": {
+    "ur": "آپ کی حالیہ گفتگو اس براؤزر میں محفوظ رہتی ہے۔ جوابات کے لیے سروم کو پیغامات بھیجے جاتے ہیں۔",
+    "gu": "તમારો recent chat આ browser-માં store થાય છે. Sarvam પર replies માટે messages send કરવામાં આવે છે.",
+    "mr": "तुमचा recent chat या browser-मध्ये राहतो. Replies-साठी Sarvam-ला messages पाठवले जातात.",
+    "ta": "உங்க recent chat இந்த browser-ல தான் இருக்கு. Messages Sarvam-க்கு அனுப்பப்படும், replies-க்காக.",
+    "kn": "ನಿಮ್ಮ recent chat ಈ browser-ನಲ್ಲಿ store ಆಗಿರುತ್ತೆ. Messages-ನ Sarvam-ಗೆ replies-ಗೋಸ್ಕರ send ಮಾಡ್ತಾರೆ.",
+    "ml": "താങ്കളുടെ recent chat ഈ browser-ൽ തന്നെയാണ്. Replies-ന് വേണ്ടി Sarvam-ലേക്ക് messages send ചെയ്യുന്നു.",
+    "or": "ଆପଣଙ୍କର recent chat ଏହି browser-ରେ store ହୋଇଛି। Replies ପାଇଁ Sarvam-କୁ messages send କରାଯାଏ।",
+    "te": "మీ recent chat ఈ browser-లోనే store అవుతుంది. Replies కోసం Sarvam-కి messages పంపిస్తారు."
+  },
   "Revise": {
     "mr": "सुधारा",
     "te": "సవరించు",

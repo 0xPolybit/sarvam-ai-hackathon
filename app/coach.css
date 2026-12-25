@@ -1,0 +1,107 @@
+main.coach {
+  height: 100dvh;
+  min-height: 0;
+}
+.coach > header .chip {
+  margin-left: auto;
+}
+.coach-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.coach-title {
+  display: flex;
+  align-items: center;
+  min-height: 66px;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 20px;
+  border-bottom: 1px solid var(--line);
+}
+.coach-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.coach-welcome {
+  margin: auto 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.coach-suggestions {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.coach-suggestions button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  background: var(--greenSoft);
+}
+.coach-message {
+  align-self: flex-start;
+  max-width: 92%;
+  padding: 12px 16px;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.coach-message[data-role="user"] {
+  align-self: flex-end;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--yellowSoft);
+}
+.coach-composer {
+  padding: 8px 16px 10px;
+  border-top: 1px solid var(--line);
+}
+.coach-composer > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--soft);
+}
+.coach-composer textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  border: 0;
+  border-radius: 14px;
+  padding: 6px 10px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+.coach-composer > p {
+  margin-top: 4px;
+  font: var(--type-label);
+  color: var(--muted);
+}
+.coach-send {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--yellow);
+}
+.coach-send:disabled {
+  background: var(--line);
+  color: var(--muted);
+}
+.coach nav {
+  flex-shrink: 0;
+}

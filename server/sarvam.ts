@@ -41,6 +41,34 @@ export function createSarvamClient(
   }
 
   return {
+    async chat(system: string, input: string, maxTokens: number, json = false) {
+      const data = (await post("v2/chat/completions", JSON.stringify({
+        model: "sarvam-105b",
+        reasoning_effort: "none",
+        temperature: 0,
+        max_tokens: maxTokens,
+        ...(json ? { response_format: { type: "json_object" } } : {}),
+        messages: [{ role: "system", content: system }, { role: "user", content: input }],
+      }))) as { choices?: { message?: { content?: unknown }; finish_reason?: string }[] };
+      const choice = data?.choices?.[0];
+      const content = choice?.message?.content;
+      if (choice?.finish_reason !== "stop" || typeof content !== "string" || !content.trim())
+        throw new Error("Sarvam returned an incomplete chat response.");
+      return content.trim();
+    },
+    async translate(input: string, source: string, target: string) {
+      const urdu = source === "ur-IN" || target === "ur-IN";
+      const data = (await post("translate", JSON.stringify({
+        input,
+        source_language_code: source,
+        target_language_code: target,
+        model: urdu ? "sarvam-translate:v1" : "mayura:v1",
+        mode: "formal",
+      }))) as { translated_text?: unknown };
+      if (typeof data?.translated_text !== "string" || !data.translated_text.trim())
+        throw new Error("Sarvam returned an invalid translation.");
+      return data.translated_text.trim();
+    },
     async transcribe(file: File, language: SpeechLanguage) {
       if (!file.size || file.size > maxClipBytes) {
         throw new Error("Provide an audio file between 1 byte and 2 MiB.");

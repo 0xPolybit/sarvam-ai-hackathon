@@ -12,6 +12,7 @@ import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
   BubbleChatIcon,
+  Message01Icon,
   Cancel01Icon,
   LanguageSquareIcon,
   Route01Icon,
@@ -34,6 +35,7 @@ import { RoadMap } from "./RoadMap";
 import { ChapterGrid, ChapterScene } from "./ChapterGrid";
 import { lessonIndex, isTest, isRide, rideStart } from "../content/chapters";
 import { useSound } from "./useSound";
+import { Coach } from "./Coach";
 import { TicketBook } from "./TicketBook";
 import { Ticket } from "./Ticket";
 import { Listen } from "./Listen";
@@ -55,6 +57,7 @@ const tabs = [
   { screen: "path", label: "Your route", icon: Route01Icon },
   { screen: "culture", label: "Chapters", icon: BubbleChatIcon },
   { screen: "book", label: "My tickets", icon: Ticket01Icon },
+  { screen: "coach", label: "Coach", icon: Message01Icon },
 ] as const;
 
 function LaunchScreen() {
@@ -211,6 +214,8 @@ export default function Page() {
       onSay={sound.say}
       listenLabel={t("Listen") + ": " + phrases[n].roman}
     >
+      {screen === "coach" && <Coach key={lang + target + appLanguage} home={lang} target={target} language={appLanguage} />}
+
       {screen === "book" && (
         <p>
           {progress.earnedAt[n]
@@ -517,6 +522,8 @@ export default function Page() {
           }
         />
       )}
+
+      {screen === "coach" && <Coach key={lang + target + appLanguage} home={lang} target={target} language={appLanguage} />}
 
       {screen === "book" && (
         <section className="content">

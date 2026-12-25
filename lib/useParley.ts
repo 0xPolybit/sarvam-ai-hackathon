@@ -119,7 +119,8 @@ export type Screen =
   | "ride"
   | "reward"
   | "book"
-  | "culture";
+  | "culture"
+  | "coach";
 const lessonTitles = [
   "Say hello",
   "Name your stop",
