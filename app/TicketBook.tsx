@@ -1,0 +1,178 @@
+import { useRef, useState, type ReactNode } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import type { translate } from "../content/ui";
+import { matchesAnswer } from "../lib/learning";
+import type { SoundEffect } from "../lib/useParley";
+
+type Phrase = Parameters<typeof matchesAnswer>[1] & { meaning: string };
+
+export function TicketBook({
+  earned,
+  phrases,
+  language,
+  t,
+  ticket,
+  play,
+}: {
+  earned: number[];
+  phrases: Phrase[];
+  language: string;
+  t: (
+    message: Parameters<typeof translate>[1],
+    values?: Parameters<typeof translate>[2],
+  ) => string;
+  ticket: (index: number) => ReactNode;
+  play: (effect: SoundEffect) => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [detail, setDetail] = useState<number | null>(null);
+  const [quiz, setQuiz] = useState<number[]>([]);
+  const [index, setIndex] = useState(0);
+  const [answer, setAnswer] = useState("");
+  const [result, setResult] = useState<boolean | null>(null);
+  const [score, setScore] = useState(0);
+  const count = Math.min(4, earned.length);
+  const question = phrases[quiz[index]];
+  const finished = index === quiz.length;
+
+  function start() {
+    const pool = [...earned];
+    const sample = Array.from(
+      { length: count },
+      () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0],
+    );
+    setDetail(null);
+    setQuiz(sample);
+    setIndex(0);
+    setAnswer("");
+    setResult(null);
+    setScore(0);
+    dialog.current?.showModal();
+  }
+
+  function check(correct: boolean) {
+    setResult(correct);
+    if (correct) setScore(score + 1);
+    play(correct ? "correct" : "retry");
+  }
+
+  return (
+    <>
+      <section className="ticket-revise" aria-labelledby="revise-heading">
+        <div>
+          <h2 id="revise-heading">{t("Revise")}</h2>
+          <p>
+            {count === 1 ? t("1 random ticket") : t("{count} random tickets", { count })}
+          </p>
+        </div>
+        <button className="key primary" onClick={start}>
+          {t("Start quick quiz")}
+        </button>
+      </section>
+      <div className="ticket-grid">
+        {earned.map((n) => (
+          <button
+            className="ticket-mini"
+            key={n}
+            lang={language}
+            onClick={() => {
+              setDetail(n);
+              dialog.current?.showModal();
+            }}
+          >
+            {phrases[n].native}
+          </button>
+        ))}
+      </div>
+      <dialog
+        className="ticket-dialog"
+        ref={dialog}
+        aria-labelledby="ticket-dialog-title"
+      >
+        <div className="ticket-dialog-head">
+          <h2 id="ticket-dialog-title">
+            {t(detail !== null ? "Ticket details" : "Quick quiz")}
+          </h2>
+          <button
+            className="icon"
+            aria-label={t("Close")}
+            onClick={() => dialog.current?.close()}
+          >
+            <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2.4} />
+          </button>
+        </div>
+        {detail !== null ? (
+          ticket(detail)
+        ) : finished ? (
+          <div className="ticket-quiz">
+            <h3>{t("Quiz complete")}</h3>
+            <p role="status">
+              {t("{score} of {total} correct", { score, total: quiz.length })}
+            </p>
+          </div>
+        ) : (
+          <form
+            className="ticket-quiz"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (result === null && answer.trim())
+                check(matchesAnswer(answer, question));
+            }}
+          >
+            <p>
+              {t("{step} of {total}", { step: index + 1, total: quiz.length })}{" "}
+              · {t("Translate from memory")}
+            </p>
+            <h3>{question.meaning}</h3>
+            {result === null ? (
+              <>
+                <input
+                  aria-label={t("Answer")}
+                  value={answer}
+                  onChange={(event) => setAnswer(event.target.value)}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                />
+                <button className="key primary" disabled={!answer.trim()}>
+                  {t("Check answer")}
+                </button>
+                <button
+                  className="link"
+                  type="button"
+                  onClick={() => check(false)}
+                >
+                  {t("Show answer")}
+                </button>
+              </>
+            ) : (
+              <>
+                <div
+                  role="status"
+                  className="ticket-quiz-result"
+                  data-right={result}
+                >
+                  <span>{t(result ? "Correct" : "Correct answer")}</span>
+                  <strong lang={language}>{question.native}</strong>
+                  <span>{question.roman}</span>
+                </div>
+                <button
+                  className="key primary"
+                  type="button"
+                  onClick={() => {
+                    setIndex(index + 1);
+                    setAnswer("");
+                    setResult(null);
+                  }}
+                >
+                  {t("Continue")}
+                </button>
+              </>
+            )}
+          </form>
+        )}
+      </dialog>
+    </>
+  );
+}

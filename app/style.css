@@ -1332,3 +1332,71 @@ input:focus-visible {
   color: var(--greenEdge);
   font-weight: 700;
 }
+
+.ticket-revise {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--greenSoft);
+}
+.ticket-revise .key {
+  width: auto;
+}
+.ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+.ticket-mini {
+  min-height: 84px;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(circle at left center, var(--surface) 6px, transparent 7px),
+    radial-gradient(circle at right center, var(--surface) 6px, transparent 7px),
+    var(--yellowSoft);
+  font: var(--type-heading);
+  overflow-wrap: anywhere;
+}
+.ticket-mini:hover {
+  background-color: var(--yellow);
+}
+.ticket-dialog {
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: var(--space-md);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+}
+.ticket-dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+.ticket-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-sm);
+}
+.ticket-quiz {
+  display: grid;
+  gap: var(--space-sm);
+}
+.ticket-quiz h3 {
+  margin: 0;
+  font: var(--type-heading);
+}
+.ticket-quiz-result {
+  display: grid;
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--yellowSoft);
+}
+.ticket-quiz-result[data-right="true"] {
+  background: var(--greenSoft);
+}

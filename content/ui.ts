@@ -3,6 +3,21 @@ export type AppLanguage = "en" | "hi" | "bn";
 export const appLanguageNames = { en: "English", hi: "हिन्दी", bn: "বাংলা" };
 
 const messages = {
+  Revise: ["दोहराएँ", "ঝালিয়ে নিন"],
+  "Start quick quiz": ["छोटी प्रश्नोत्तरी शुरू करें", "ছোট কুইজ শুরু করুন"],
+  "1 random ticket": ["यादृच्छिक रूप से चुना 1 टिकट", "এলোমেলোভাবে বাছা ১টি টিকিট"],
+  "{count} random tickets": ["यादृच्छिक रूप से चुने {count} टिकट", "এলোমেলোভাবে বাছা {count}টি টিকিট"],
+  "Quick quiz": ["छोटी प्रश्नोत्तरी", "ছোট কুইজ"],
+  "Ticket details": ["टिकट की जानकारी", "টিকিটের বিবরণ"],
+  "Earned {date}": ["{date} को मिला", "{date} তারিখে অর্জিত"],
+  "Earned date unavailable": ["मिलने की तारीख उपलब्ध नहीं", "অর্জনের তারিখ জানা নেই"],
+  "Close": ["बंद करें", "বন্ধ করুন"],
+  "Correct": ["सही", "সঠিক"],
+  "Correct answer": ["सही जवाब", "সঠিক উত্তর"],
+  "Show answer": ["जवाब देखें", "উত্তর দেখুন"],
+  "Quiz complete": ["प्रश्नोत्तरी पूरी हुई", "কুইজ শেষ"],
+  "{score} of {total} correct": ["{total} में से {score} सही", "{total}টির মধ্যে {score}টি সঠিক"],
+
   "Sound effects": ["ध्वनि प्रभाव", "শব্দের প্রভাব"],
   "Where is the station?": ["स्टेशन कहाँ है?", "স্টেশন কোথায়?"],
   "Thank you": ["धन्यवाद", "ধন্যবাদ"],

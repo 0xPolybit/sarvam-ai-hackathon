@@ -81,6 +81,7 @@ const empty = {
   punched: [] as number[],
   score: 0,
   pending: [] as number[],
+  earnedAt: {} as Record<number, string>,
 };
 
 // Older saves counted a prefix of each road. The two roads can have different
@@ -101,6 +102,7 @@ function readProgress(base: string, chapter: Chapter): typeof empty {
     punched: [...(ride.punched ?? []), ...shift(saved.punched)],
     pending: [...(ride.pending ?? []), ...shift(saved.pending)],
     score: ride.score ?? 0,
+    earnedAt: {},
   };
 }
 
@@ -289,6 +291,10 @@ export function useParley(play: (effect: SoundEffect) => void) {
       completed: progress.completed.includes(moduleId)
         ? progress.completed
         : [...progress.completed, moduleId],
+      earnedAt:
+        screen === "lesson" && !test && !progress.completed.includes(moduleId)
+          ? { ...progress.earnedAt, [id]: new Date().toISOString() }
+          : progress.earnedAt,
       score: solo
         ? Math.max(progress.score, firstTries(missed, walk, step))
         : progress.score,

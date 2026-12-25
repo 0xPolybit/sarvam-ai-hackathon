@@ -143,7 +143,14 @@ for (const lang of ["bn", "hi"] as const)
         await expect(page.locator("article")).toContainText("₹170");
         await page.reload();
         await click("My tickets");
-        await expect(page.getByText("Used in " + city)).toHaveCount(5);
+        for (const item of items.slice(0, 5)) {
+          await click(item.native);
+          await expect(page.getByRole("dialog")).toContainText(
+            "Used in " + city,
+          );
+          await expect(page.getByRole("dialog")).toContainText("Earned ");
+          await click("Close");
+        }
         await expect(page.getByText(items[1].native)).toBeVisible();
         await click("Your route");
         await expect(page.getByText("Best 4/5")).toBeVisible();
@@ -633,8 +640,13 @@ test("Getting around merges both previous roads without skipping tests", async (
   await expect(page.locator(".stop[aria-current]")).toContainText("Test 1");
   await expect(page.locator(".stop").last()).toContainText("Best 4/5");
   await page.getByRole("button", { name: "My tickets" }).click();
-  await expect(page.locator(".ticket")).toHaveCount(8);
-  await expect(page.locator(".stamp")).toHaveCount(2);
+  await expect(page.locator(".ticket-mini")).toHaveCount(8);
+  await page.locator(".ticket-mini").first().click();
+  await expect(page.getByRole("dialog").locator(".stamp")).toBeVisible();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Earned date unavailable",
+  );
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Chapters" }).click();
   await expect(page.locator(".chapter-card").first()).toContainText("50%");
 });
@@ -686,4 +698,45 @@ test("sound follows practice actions and remembers mute across reloads", async (
   await page.locator(".primary").click();
   await page.getByRole("button", { name: "Hello", exact: true }).click();
   await expect(page.locator(".tray")).toBeVisible();
+});
+
+test("ticket revision samples up to four unique earned phrases", async ({
+  page,
+}) => {
+  await page.goto("/");
+  for (const count of [1, 5]) {
+    await page.evaluate((count) => {
+      localStorage.setItem("parley", "hi");
+      localStorage.setItem("parley-hi", JSON.stringify({ done: count }));
+    }, count);
+    await page.reload();
+    await page.getByRole("button", { name: "My tickets" }).click();
+    const tiles = page.locator(".ticket-mini");
+    await expect(tiles).toHaveCount(count);
+    await expect(tiles.first()).toHaveText(course[0].native);
+    await tiles.first().click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText(course[0].meaning.en);
+    await page.keyboard.press("Escape");
+    await expect(tiles.first()).toBeFocused();
+
+    await page.getByRole("button", { name: "Start quick quiz" }).click();
+    const prompts = new Set<string>();
+    const total = Math.min(4, count);
+    for (let i = 0; i < total; i++) {
+      const prompt = await dialog.locator("h3").innerText();
+      prompts.add(prompt);
+      const phrase = course
+        .slice(0, count)
+        .find((item) => item.meaning.en.replace("{place}", "MG Road") === prompt)!;
+      await dialog.getByRole("textbox").fill(phrase.roman);
+      await dialog.getByRole("button", { name: "Check answer" }).click();
+      await expect(dialog.getByRole("status")).toContainText("Correct");
+      await dialog.getByRole("button", { name: "Continue" }).click();
+    }
+    expect(prompts.size).toBe(total);
+    await expect(dialog.getByRole("status")).toHaveText(
+      `${total} of ${total} correct`,
+    );
+  }
 });

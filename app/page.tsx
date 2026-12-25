@@ -26,6 +26,7 @@ import { RoadMap } from "./RoadMap";
 import { ChapterGrid, ChapterScene } from "./ChapterGrid";
 import { lessonIndex, isTest, isRide, rideStart } from "../content/chapters";
 import { useSound } from "./useSound";
+import { TicketBook } from "./TicketBook";
 import { Ticket } from "./Ticket";
 
 const greetings = { bn: "নমস্কার!", hi: "नमस्ते!", kn: "ನಮಸ್ಕಾರ!", en: "Hello!" };
@@ -137,6 +138,17 @@ export default function Page() {
       meaning={phrases[n].meaning}
       meaningLanguage={appLanguage}
     >
+      {screen === "book" && (
+        <p>
+          {progress.earnedAt[n]
+            ? t("Earned {date}", {
+                date: new Intl.DateTimeFormat(appLanguage, {
+                  dateStyle: "medium",
+                }).format(new Date(progress.earnedAt[n])),
+              })
+            : t("Earned date unavailable")}
+        </p>
+      )}
       {earned.includes(n) &&
         (screen === "book" || screen === "reward") &&
         (progress.punched.includes(n) ? (
@@ -441,7 +453,16 @@ export default function Page() {
               </button>
             </div>
           )}
-          {earned.map(ticket)}
+          {earned.length > 0 && (
+            <TicketBook
+              earned={earned}
+              phrases={phrases}
+              language={target}
+              t={t}
+              ticket={ticket}
+              play={sound.play}
+            />
+          )}
         </section>
       )}
 
