@@ -361,6 +361,13 @@ main:is(.home, .interface, .city) {
   padding: 8px 12px;
   gap: var(--space-xs);
 }
+.language-grid .choice[aria-pressed="true"] {
+  background: var(--greenSoft);
+  border-color: var(--green);
+}
+.language-grid .choice:disabled {
+  opacity: 0.55;
+}
 .language-grid .choice > span {
   min-width: 0;
 }
@@ -945,7 +952,7 @@ input:focus-visible {
 }
 
 @media (hover: hover) {
-  .key:hover:enabled:not(.primary, [data-wrong="true"]) {
+  .key:hover:enabled:not(.primary, [data-wrong="true"], [aria-pressed="true"]) {
     background: var(--soft);
   }
   .primary:hover:enabled {

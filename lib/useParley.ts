@@ -13,6 +13,7 @@ import {
 } from "../content/chapters";
 import {
   cities,
+  languageOrder,
   parseRoute,
   routeKey as routeKeyFor,
   suggestions,
@@ -168,7 +169,20 @@ type OnboardingState = {
   nameDone?: boolean;
 };
 const onboardingKey = "parley-onboarding";
+const knownLanguagesKey = "parley-known-languages";
 const nameKey = "parley-name";
+export const knownLanguageLimit = 3;
+
+function readKnownLanguages(): Language[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(knownLanguagesKey) ?? "[]");
+    if (!Array.isArray(saved)) return [];
+    const valid = saved.filter((language) => languageOrder.includes(language));
+    return [...new Set<Language>(valid)].slice(0, knownLanguageLimit);
+  } catch {
+    return [];
+  }
+}
 
 function readOnboarding(): OnboardingState | null {
   try {
@@ -267,6 +281,16 @@ export type SoundEffect = "piece" | "correct" | "retry" | "reward" | "ride";
 export function useParley(play: (effect: SoundEffect) => void) {
   const [screen, show] = useState<Screen>("home");
   const [lang, setLang] = useState<Language>("bn");
+  const [knownLanguages, setKnownLanguages] = useState<Language[]>([]);
+  const availableRoutes = useMemo(() => {
+    const routes = new Map<Target, Language>();
+    for (const home of knownLanguages) {
+      for (const city of suggestions[home]) {
+        if (!knownLanguages.includes(city) && !routes.has(city)) routes.set(city, home);
+      }
+    }
+    return routes;
+  }, [knownLanguages]);
   const [appLanguage, setAppLanguage] = useState<AppLanguage>("en");
   const [target, setTarget] = useState<Target>("kn");
   const [progress, setProgress] = useState(empty);
@@ -425,6 +449,8 @@ export function useParley(play: (effect: SoundEffect) => void) {
         ? (savedPreference as AppLanguage)
         : null;
     const onboarding = readOnboarding();
+    const known = readKnownLanguages();
+    setKnownLanguages(known);
     if (onboarding?.stage === "home") {
       setFreshOnboarding(true);
       return;
@@ -436,6 +462,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
           : null;
       if (home) {
         setLang(home);
+        if (!known.length) setKnownLanguages([home]);
         if (onboarding.stage === "interface" || onboarding.stage === "city") {
           setFreshOnboarding(true);
           show("city");
@@ -460,6 +487,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
     if (saved) {
       if (preference) setAppLanguage(preference);
       setFreshOnboarding(false);
+      if (!known.length) setKnownLanguages([saved.home]);
       load(saved.home, saved.target);
       show("path");
       return;
@@ -640,9 +668,18 @@ export function useParley(play: (effect: SoundEffect) => void) {
       else play("piece");
     }
   }
-  function chooseHome(language: Language) {
-    setLang(language);
-    if (freshOnboarding) writeOnboarding({ stage: "city", home: language });
+  function toggleKnownLanguage(language: Language) {
+    const selected = knownLanguages.includes(language);
+    if (!selected && knownLanguages.length >= knownLanguageLimit) return;
+    const next = selected
+      ? knownLanguages.filter((known) => known !== language)
+      : [...knownLanguages, language];
+    setKnownLanguages(next);
+    if (freshOnboarding) localStorage.setItem(knownLanguagesKey, JSON.stringify(next));
+  }
+  function continueToRoutes() {
+    if (!knownLanguages.length) return;
+    if (freshOnboarding) writeOnboarding({ stage: "city", home: knownLanguages[0] });
     show("city");
   }
   function chooseAppLanguage(language: AppLanguage) {
@@ -651,8 +688,11 @@ export function useParley(play: (effect: SoundEffect) => void) {
     show("path");
   }
   function chooseCity(city: Target) {
-    load(lang, city);
-    localStorage.setItem("parley", routeKeyFor(lang, city));
+    const home = availableRoutes.get(city);
+    if (!home) return;
+    load(home, city);
+    localStorage.setItem(knownLanguagesKey, JSON.stringify(knownLanguages));
+    localStorage.setItem("parley", routeKeyFor(home, city));
     if (freshOnboarding) {
       reset();
       setSampleStep(0);
@@ -660,7 +700,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
       setNameDone(false);
       writeOnboarding({
         stage: "sample",
-        home: lang,
+        home,
         target: city,
         sampleStep: 0,
       });
@@ -884,7 +924,10 @@ export function useParley(play: (effect: SoundEffect) => void) {
     changeAppLanguage,
     chooseAppLanguage,
     chooseCity,
-    chooseHome,
+    availableRoutes,
+    continueToRoutes,
+    knownLanguages,
+    toggleKnownLanguage,
     chooseMeaning,
     choosePiece,
     choices,

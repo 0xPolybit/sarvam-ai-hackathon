@@ -56,6 +56,17 @@ async function finishOnboarding(page: Page, name = "Aarav") {
   await expect(page.locator(".stop").first()).toBeVisible();
 }
 
+async function chooseOneKnownLanguage(page: Page, name: string) {
+  const options = page.locator(".language-grid");
+  await expect(options).toBeVisible();
+  const selected = options.getByRole("button", { pressed: true });
+  while (await selected.count()) {
+    await selected.first().click();
+  }
+  await options.getByRole("button", { name }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+}
+
 for (const lang of ["bn", "hi"] as const)
   for (const other of [true, false])
     test(
@@ -81,9 +92,7 @@ for (const lang of ["bn", "hi"] as const)
         const submit = async (text: string) => {
           await speak(page, text);
         };
-        await page
-          .getByRole("button", { name: hindi ? "Bengali" : "Hindi" })
-          .click();
+        await chooseOneKnownLanguage(page, hindi ? "Bengali" : "Hindi");
         await page.getByText(city).click();
         await finishOnboarding(page);
         await page.locator(".primary").click();
@@ -210,9 +219,7 @@ for (const lang of ["bn", "hi"] as const)
           page.evaluate(() => document.body.scrollWidth),
         ).resolves.toBe(360);
         await click("Change route");
-        await page
-          .getByRole("button", { name: hindi === other ? "Bengali" : "Hindi" })
-          .click();
+        await chooseOneKnownLanguage(page, hindi === other ? "Bengali" : "Hindi");
         await page.getByText("Bengaluru").click();
         await expect(page.locator(".primary")).toContainText("Start");
       },
@@ -232,9 +239,7 @@ test("first launch teaches Good morning, greets by name, and saves progress", as
     });
   });
   await page.goto("/");
-  await page
-    .locator(".language-grid button", { hasText: "Telugu" })
-    .click();
+  await chooseOneKnownLanguage(page, "Telugu");
   await page.getByText("Chennai", { exact: true }).click();
 
   await expect(page.locator("h1")).toHaveText("Your first phrase");
@@ -298,7 +303,7 @@ test("first launch teaches Good morning, greets by name, and saves progress", as
 
   // Changing route after onboarding goes straight to the new road.
   await page.getByRole("button", { name: "Change route" }).click();
-  await page.locator(".language-grid button", { hasText: "Hindi" }).click();
+  await chooseOneKnownLanguage(page, "Hindi");
   await page.getByText("Kolkata", { exact: true }).click();
   await expect(page.locator("h1")).toHaveText("Getting around");
 });
@@ -313,7 +318,7 @@ test("branding only appears during the one-second launch", async ({ page }) => {
   await expect(page.locator(".launch")).toBeVisible();
   await page.clock.runFor(1);
   await expect(page.locator(".logo")).toHaveCount(0);
-  await page.getByRole("button", { name: "Bengali" }).click();
+  await chooseOneKnownLanguage(page, "Bengali");
   await expect(page.locator(".logo")).toHaveCount(0);
 });
 
@@ -499,7 +504,7 @@ test("interface language is separate from course explanations and the saved rout
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Bengali" }).click();
+  await chooseOneKnownLanguage(page, "Bengali");
   await page.getByText("Bengaluru").click();
   await finishOnboarding(page);
   await page.getByRole("button", { name: "Change app language" }).click();
@@ -524,7 +529,7 @@ test("interface language is separate from course explanations and the saved rout
 
 test("Hindi home shows Hindi once and offers English", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Hindi" }).click();
+  await chooseOneKnownLanguage(page, "Hindi");
   await page.getByText("Bengaluru").click();
   await finishOnboarding(page);
   await page.getByRole("button", { name: "Change app language" }).click();
@@ -615,9 +620,7 @@ test("ten home languages suggest matching learning routes", async ({
     ).toHaveCount(1);
 
   // Telugu suggests Hindi, Tamil, Kannada, Marathi, and Odia.
-  await page
-    .locator(".language-grid button", { hasText: "Telugu" })
-    .click();
+  await chooseOneKnownLanguage(page, "Telugu");
   await expect(page.locator("section.sheet .choice")).toHaveCount(5);
   for (const city of [
     "Delhi",
@@ -638,9 +641,7 @@ test("ten home languages suggest matching learning routes", async ({
 
   // Hindi offers Urdu, Marathi, Bengali, and Kannada routes.
   await page.getByRole("button", { name: "Change route" }).click();
-  await page
-    .locator(".language-grid button", { hasText: "Hindi" })
-    .click();
+  await chooseOneKnownLanguage(page, "Hindi");
   await expect(page.locator("section.sheet .choice")).toHaveCount(4);
   for (const city of ["Lucknow", "Mumbai", "Kolkata", "Bengaluru"])
     await expect(page.getByText(city, { exact: true })).toBeVisible();
@@ -648,6 +649,38 @@ test("ten home languages suggest matching learning routes", async ({
   await expect(page.locator("h1")).toHaveText("Getting around");
   await page.locator(".stop").first().click();
   await expect(page.locator("main.lesson .ticket h2")).toHaveText("नमस्कार");
+});
+
+test("three known languages persist and combine their route suggestions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const languages = page.locator(".language-grid");
+  const next = page.getByRole("button", { name: "Continue", exact: true });
+  await expect(next).toBeDisabled();
+
+  for (const name of ["Telugu", "Hindi", "Tamil"]) {
+    await languages.getByRole("button", { name }).click();
+  }
+  const bengali = languages.getByRole("button", { name: "Bengali" });
+  await expect(bengali).toBeDisabled();
+  await languages.getByRole("button", { name: "Tamil" }).click();
+  await expect(bengali).toBeEnabled();
+  await languages.getByRole("button", { name: "Tamil" }).click();
+  await page.reload();
+  await expect(languages.getByRole("button", { pressed: true })).toHaveCount(3);
+
+  await next.click();
+  await page.reload();
+  await expect(page.getByText("Bengaluru", { exact: true })).toHaveCount(1);
+  for (const city of ["Delhi", "Chennai", "Hyderabad"]) {
+    await expect(page.getByText(city, { exact: true })).toHaveCount(0);
+  }
+
+  await page.getByText("Lucknow", { exact: true }).click();
+  await finishOnboarding(page);
+  expect(await page.evaluate(() => localStorage.getItem("parley"))).toBe("hi-ur");
+  await page.getByRole("button", { name: "Change route" }).click();
+  await expect(languages.getByRole("button", { pressed: true })).toHaveCount(3);
 });
 
 test("a saved app language step resumes at route selection in English", async ({ page }) => {

@@ -75,7 +75,7 @@ The interface can be used in English, Hindi, or any of the ten home languages. T
 
 ### Start with your first phrase
 
-1. Choose the language you speak and a suggested language to learn. Onboarding uses English.
+1. Choose up to three languages you know, then pick a suggested language to learn. Onboarding uses English.
 2. Hear “Good morning” in the language you're learning, match it to its meaning, and type it from memory.
 3. Enter your name and tap **Say it back** to hear your greeting. Tap **Continue** to open **Your route**.
 

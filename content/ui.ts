@@ -201,6 +201,10 @@ export const messages = {
   "I used this today": ["आज मैंने यह कहा", "আজ এটি বলেছি"],
   "Used in {city}": ["{city} में इस्तेमाल किया", "{city}-এ ব্যবহার করেছেন"],
   "Practice progress": ["अभ्यास की प्रगति", "অনুশীলনের অগ্রগতি"],
+  "Choose up to three languages you know.": [
+    "अपनी जानकारी की अधिकतम तीन भाषाएँ चुनें।",
+    "আপনি জানেন এমন সর্বোচ্চ তিনটি ভাষা বেছে নিন।",
+  ],
   "What do you speak?": ["आप कौन-सी भाषा बोलते हैं?", "আপনি কোন ভাষায় কথা বলেন?"],
   "Which language should the app use?": [
     "ऐप किस भाषा में चाहिए?",

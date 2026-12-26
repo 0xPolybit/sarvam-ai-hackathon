@@ -17,6 +17,7 @@ import {
   LanguageSquareIcon,
   Route01Icon,
   Ticket01Icon,
+  Tick02Icon,
   Award01Icon,
   VolumeHighIcon,
   VolumeOffIcon,
@@ -24,8 +25,8 @@ import {
 } from "@hugeicons/core-free-icons";
 import { appLanguageNames } from "../content/ui";
 import { nameGreeting } from "../content/greetings";
-import { languageOrder, suggestions } from "../content/languages";
-import { cities, useParley } from "../lib/useParley";
+import { languageOrder } from "../content/languages";
+import { cities, knownLanguageLimit, useParley } from "../lib/useParley";
 import { phraseAudio } from "../lib/audio";
 import { worldVariables } from "../brand/tokens";
 import Auto from "./Auto";
@@ -113,11 +114,24 @@ export default function Page() {
     );
   }, []);
   useEffect(() => {
-    if (document.activeElement instanceof HTMLInputElement) return;
-    window.scrollTo(0, 0);
-    document
-      .querySelector("li:not(:first-child) > .stop[aria-current]")
-      ?.scrollIntoView({ block: "center" });
+    function resetScroll() {
+      if (document.activeElement instanceof HTMLInputElement) return;
+      window.scrollTo(0, 0);
+      document
+        .querySelector("li:not(:first-child) > .stop[aria-current]")
+        ?.scrollIntoView({ block: "center" });
+    }
+    if (screen === "path" && document.readyState !== "complete") {
+      // Let the browser restore its scroll position before centering the route.
+      let frame = 0;
+      const afterLoad = () => { frame = requestAnimationFrame(resetScroll); };
+      window.addEventListener("load", afterLoad, { once: true });
+      return () => {
+        window.removeEventListener("load", afterLoad);
+        cancelAnimationFrame(frame);
+      };
+    }
+    resetScroll();
   }, [screen, step, id, chapter]);
   useEffect(() => {
     document.documentElement.lang = appLanguage;
@@ -491,7 +505,7 @@ export default function Page() {
               )}
             </h1>
             {screen === "home" && (
-              <p>{t("We’ll use it to teach you a new language.")}</p>
+              <p>{t("Choose up to three languages you know.")}</p>
             )}
             {screen === "interface" &&
               parley.appOptions.map((language) => (
@@ -510,29 +524,28 @@ export default function Page() {
               ))}
             {screen === "home" && (
               <div className="language-grid">
-                {languageOrder.map((language) => (
-                  <button
-                    className="key choice"
-                    key={language}
-                    onClick={() =>
-                      navigate("forward", () => parley.chooseHome(language))
-                    }
-                  >
-                    <span>
-                      <strong lang={language}>{cities[language].label}</strong>
-                      <span>{cities[language].names[appLanguage]}</span>
-                    </span>
-                    <HugeiconsIcon
-                      icon={ArrowRight01Icon}
-                      size={20}
-                      strokeWidth={2.4}
-                    />
-                  </button>
-                ))}
+                {languageOrder.map((language) => {
+                  const selected = parley.knownLanguages.includes(language);
+                  return (
+                    <button
+                      className="key choice"
+                      key={language}
+                      aria-pressed={selected}
+                      disabled={!selected && parley.knownLanguages.length >= knownLanguageLimit}
+                      onClick={() => parley.toggleKnownLanguage(language)}
+                    >
+                      <span>
+                        <strong lang={language}>{cities[language].label}</strong>
+                        <span>{cities[language].names[appLanguage]}</span>
+                      </span>
+                      {selected && <HugeiconsIcon icon={Tick02Icon} size={20} strokeWidth={2.4} />}
+                    </button>
+                  );
+                })}
               </div>
             )}
             {screen === "city" &&
-              suggestions[lang].map((city) => (
+              [...parley.availableRoutes.keys()].map((city) => (
                 <button
                   className="key choice"
                   key={city}
@@ -550,6 +563,18 @@ export default function Page() {
               ))}
           </section>
         </>
+      )}
+
+      {screen === "home" && (
+        <div className="dock">
+          <button
+            className="key primary"
+            disabled={!parley.knownLanguages.length}
+            onClick={() => navigate("forward", parley.continueToRoutes)}
+          >
+            {t("Continue")}
+          </button>
+        </div>
       )}
 
       {screen === "sample" && (
