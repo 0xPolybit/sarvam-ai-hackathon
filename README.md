@@ -25,6 +25,8 @@ Parley is a mobile-first web app for the conversations you need in a new Indian 
 - **10 interface languages + English**, with translated buttons, lessons, meanings, and explanations. Onboarding starts in English, and you can change the interface language from the top bar after setup.
 - **First-run mini-lesson** in your target language, followed by a spoken greeting using your name.
 - **458 offline phrase recordings** voiced with Sarvam Bulbul, including “Good morning” in all ten target languages.
+- **Speech and listening skips** keep lessons moving when you can’t use the microphone or hear the audio.
+- **One-minute voice ride** for practicing destinations and fares with a Hindi-speaking driver.
 - **AI Coach** for practical translations, meanings, pronunciation, and usage, with compact answer cards, audio buttons, and recent chat history saved in the browser.
 - **Audio-only listening practice** at the end of each lesson. Hear a phrase, replay it as needed, and choose the matching answer.
 - **Spoken phrase checks** with Saaras and automatic silence detection. Prism gives specific retry hints, and typed answers get feedback for near misses.
@@ -92,6 +94,8 @@ A Bengali speaker and a Hindi speaker see different explanations of the same Kan
 
 The final step, **What did you hear?**, plays a prerecorded phrase and shows up to three choices in the target script with romanization. Tap **Listen** to replay the clip, even when automatic playback is muted. A wrong choice lets you try again. Pick the matching phrase to finish the lesson and earn its ticket.
 
+Use **I can't hear** to skip the listening round or **I can't speak** to skip a spoken prompt in a lesson, checkpoint, or solo ride. The skip stops any playback or recording for that step and gives no first-try credit.
+
 Typed answers that are close but misspelled get a spelling hint. Spoken answers are recorded in the browser and checked with Sarvam Saaras speech-to-text. Leaving an exercise cancels the pending check in the app. If a spoken answer misses in a lesson, checkpoint, or solo ride, Prism compares the recognized text with the intended meaning. A confident result adds a retry hint. The existing answer check still determines whether you advance. Phrases you miss come back in later lessons.
 
 ![The same Kannada phrase explained in Bengali and in Hindi, beside the ticket collection](docs/screenshots/bridge.png)
@@ -150,18 +154,19 @@ npm run review:course -- --out .taste-skill/getting-around.json
 
 Sign in to [Indus](https://indus.sarvam.ai/), open **Cowork**, and create a private agent named **Parley Course Reviewer** with these [agent instructions](docs/cowork-review-agent.md). Attach the exported JSON and ask for a review. You can also attach the packet and paste the instructions into an ordinary Cowork chat.
 
-For a repeatable run from the terminal, use the ID of an existing Cowork agent in the same workspace as the existing `SARVAM_API_KEY`.
+For repeat runs from the terminal, open the saved agent in Cowork’s editor and copy the ID after `/indus/agents/build/` in the address bar. The configured `SARVAM_API_KEY` needs access to that agent. The runner uses a Cowork chat session and saves the agent’s review as a Markdown file.
 
 ```sh
 npm run review:course -- --agent YOUR_COWORK_AGENT_ID --out .taste-skill/getting-around-review.md
 ```
 
-Use `--home`, `--target`, and `--chapter` for a different route or chapter. The export runs locally. Passing `--agent` sends only the public course packet and review instructions to Sarvam. It writes a separate Markdown report for an editor to verify. It never applies suggestions to the course.
+Use `--home`, `--target`, and `--chapter` for a different route or chapter. The export runs locally. Passing `--agent` sends only the public course packet and review instructions to Sarvam. An editor verifies the report before changing the course. A live review of Bengali-to-Hindi **Getting around** covered 17 entries, found no missing or invalid WAV files, and flagged five low-priority language suggestions for human review.
 
 ## Built with Sarvam
 
 | Product | What it does here | Where it runs |
 | --- | --- | --- |
+| [Cowork](https://indus.sarvam.ai/) | Reviews course wording and recording inventories and proposes edits for an editor to verify | Maintainer workflow through `review:course` |
 | [Content Studio Dubbing](https://docs.sarvam.ai/creative/api/dubbing/overview) | Dubs the same two-speaker auto conversation into Hindi and Kannada | Prerecorded clips and transcripts served locally |
 | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Voices 458 lesson, onboarding, and ride clips, the personalized onboarding greeting, and Coach audio buttons | Phrase clips play locally. Live speech uses `/api/say` and `/api/speak` |
 | [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b) | Writes translations, short dictionary definitions, and suggested replies, and checks that requests and answers stay within scope | Live via `/api/coach` |
@@ -282,18 +287,18 @@ npx playwright install chromium
 npx playwright test               # routes and lessons in a real browser
 ```
 
-The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 28 Node tests and 55 Playwright tests cover onboarding with up to three known languages, route and landmark selection, canceling route changes, entry verification and retry, course and recording coverage, listening playback and retries, spoken answers, the ticket quiz and roleplay, and Coach history, photo reading, and dictation. Provider calls are mocked in the tests.
+The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 28 Node tests and 55 Playwright tests cover onboarding with up to three known languages, route and landmark selection, canceling route changes, entry verification and retry, course and recording coverage, listening playback and skips, spoken answers, dubbed conversations, voice rides, Cowork packet export and report collection, and Coach replies, photo reading, and dictation. Provider calls are mocked in the tests.
 
 ## Hackathon status
 
 Built for **Learn a New Skill** (Resolution 04) at the Sarvam Year-End Hackathon. The leaderboard contributes 10% of final scoring, and the judges' submission review contributes 90%. See the [official points rules](https://www.sarvam.ai/year-end-hackathon#points) and [hackathon FAQ](https://www.sarvam.ai/year-end-hackathon/faq).
 
-The estimated leaderboard subtotal for **Dec 26, 2026** is **135 points**, pending organiser review. This includes the Building stage, nine integrated products, two days with commits, ten languages, and the demo plus README. Live-link, social, feedback, and judge points are excluded from the estimate.
+The estimated leaderboard subtotal for **Dec 26, 2026** is **140 points**, pending organiser review. This includes the Building stage, ten integrated products, two days with commits, ten languages, and the demo plus README. Live-link, social, feedback, and judge points are excluded from the estimate.
 
 | Points area | How it scores | Where Parley stands |
 | --- | --- | --- |
 | Project stage | Started **10** · Building **30** · Shipped **50** | **30 estimated** for Building. The demo shows the core experience. Shipped requires final submission. |
-| Sarvam products | **10** each for the first 3 products, then **5** each | **60 estimated** from 9 [integrated products](#built-with-sarvam). The calculation is 3 × 10 + 6 × 5. |
+| Sarvam products | **10** each for the first 3 products, then **5** each | **65 estimated** from 10 [integrated products](#built-with-sarvam). The calculation is 3 × 10 + 7 × 5. |
 | Build streak | **5** per commit day, plus **15** for all 5 days | **10 estimated** from public commits on Dec 25 and 26 (IST). Five days would earn 40. |
 | Indian languages | **2** per language that works, up to 10 languages | **10 languages (20 max)**: Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, Telugu, and Urdu all work as home and target languages. |
 | Live link | **10** once | [Parley is live](https://parley.swastikbiswas962.workers.dev/). Any points for the link are pending organiser review. |
@@ -305,7 +310,7 @@ The estimated leaderboard subtotal for **Dec 26, 2026** is **135 points**, pendi
 **Judge review focus**
 
 - **Does it work?** Onboarding, lessons, voice checks, rides, tickets, and Coach work end to end with saved progress.
-- **Sarvam depth:** Nine products support dubbed conversations, audio playback, spoken exercises, translation, tutoring, photo reading, dictation, and roleplay generation and scoring.
+- **Sarvam depth:** Ten products support course review, dubbed conversations, audio playback, spoken exercises, translation, tutoring, photo reading, dictation, and roleplay generation and scoring.
 - **Usefulness:** It teaches everyday phrases for a new Indian city using the learner's own language.
 - **Originality:** Route suggestions come from Census C-17 bilingualism, and explanations adapt to the learner's home language.
 - **Polish:** Mobile-first interface with a distinct landmark for each destination, 458 offline recordings, reduced-motion support, saved-progress recovery, setup steps, tests, and a demo video.
