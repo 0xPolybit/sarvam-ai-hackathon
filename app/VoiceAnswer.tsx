@@ -39,6 +39,7 @@ export function VoiceAnswer({
 }) {
   const [state, setState] = useState<VoiceState>("idle");
   const [hint, setHint] = useState("");
+  const speechRequest = useRef<AbortController | null>(null);
   const hintRequest = useRef<AbortController | null>(null);
   const [heard, setHeard] = useState("");
   const [message, setMessage] = useState("");
@@ -57,6 +58,7 @@ export function VoiceAnswer({
     alive.current = true;
     return () => {
       alive.current = false;
+      speechRequest.current?.abort();
       hintRequest.current?.abort();
       clearTimeout(timer.current);
       if (recorder.current && recorder.current.state !== "inactive") {
@@ -121,11 +123,10 @@ export function VoiceAnswer({
   }
 
   async function send(blob: Blob, type: string) {
+    if (!alive.current) return;
     if (!blob.size) {
-      if (alive.current) {
-        setState("idle");
-        setMessage(t("Couldn't hear that. Try again."));
-      }
+      setState("idle");
+      setMessage(t("Couldn't hear that. Try again."));
       return;
     }
     const extension = type.includes("mp4")
@@ -136,13 +137,20 @@ export function VoiceAnswer({
     const form = new FormData();
     form.set("file", new File([blob], `answer.${extension}`, { type }));
     form.set("language", language);
+    const controller = new AbortController();
+    speechRequest.current?.abort();
+    speechRequest.current = controller;
     try {
-      const response = await fetch("/api/stt", { method: "POST", body: form });
+      const response = await fetch("/api/stt", {
+        method: "POST",
+        body: form,
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30_000)]),
+      });
       if (!response.ok) throw new Error("Speech check unavailable");
       const data = (await response.json()) as { transcript?: unknown };
       const transcript =
         typeof data?.transcript === "string" ? data.transcript.trim() : "";
-      if (!alive.current) return;
+      if (!alive.current || controller.signal.aborted) return;
       if (!transcript) {
         setState("idle");
         setMessage(t("Couldn't hear that. Try again."));
@@ -154,10 +162,12 @@ export function VoiceAnswer({
       if (onResult(transcript) === false && retryGoal)
         void requestHint(transcript, retryGoal);
     } catch {
-      if (alive.current) {
+      if (alive.current && !controller.signal.aborted) {
         setState("idle");
         setMessage(t("Couldn't hear that. Try again."));
       }
+    } finally {
+      if (speechRequest.current === controller) speechRequest.current = null;
     }
   }
 
