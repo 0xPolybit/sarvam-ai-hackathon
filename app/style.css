@@ -588,23 +588,27 @@ nav {
   margin-top: auto;
   border-top: 1px solid var(--line);
   display: flex;
-  height: calc(72px + env(safe-area-inset-bottom));
+  min-height: calc(72px + env(safe-area-inset-bottom));
   padding: 0 var(--space-sm) env(safe-area-inset-bottom);
   background: var(--surface);
   box-shadow: 0 2px 0 var(--surface); /* covers the sub-pixel seam on fractional screens */
 }
 nav button {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-block: 9px 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 2px;
   font: var(--type-label);
   font-size: 13px;
   color: var(--muted);
 }
 nav button svg {
+  flex-shrink: 0;
   box-sizing: content-box;
   padding: 3px 18px;
   border-radius: var(--radius-full);

@@ -56,6 +56,11 @@ const greetings = {
   ml: "നമസ്കാരം!",
   en: "Hello!",
 } as const;
+const compactTabs = {
+  ta: { path: "பாதை", culture: "பாடங்கள்", book: "சீட்டுகள்", coach: "Coach" },
+  ml: { path: "വഴി", culture: "പാഠങ്ങൾ", book: "ടിക്കറ്റ്", coach: "Coach" },
+};
+
 const tabs = [
   { screen: "path", label: "Your route", icon: Route01Icon },
   { screen: "culture", label: "Chapters", icon: BubbleChatIcon },
@@ -1171,7 +1176,9 @@ export default function Page() {
               }}
             >
               <HugeiconsIcon icon={tab.icon} strokeWidth={2.2} />
-              {t(tab.label)}
+              {appLanguage === "ta" || appLanguage === "ml"
+                ? compactTabs[appLanguage][tab.screen]
+                : t(tab.label)}
             </button>
           ))}
         </nav>
