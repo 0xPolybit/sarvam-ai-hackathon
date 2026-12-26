@@ -187,7 +187,7 @@ export function Coach({
       const { reply } = await response.json();
       if (!controller.signal.aborted) {
         const answer: CoachMessage = validCoachReply(reply)
-          ? { role: "assistant", text: reply.text, reply }
+          ? { role: "assistant", text: "gloss" in reply ? reply.text + " — " + reply.gloss : reply.text, reply }
           : {
               role: "assistant",
               text:
@@ -224,9 +224,9 @@ export function Coach({
   }
 
   function renderReply(reply: CoachReply) {
-    if (reply.kind === "translation") {
+    if (reply.kind !== "answer") {
       return (
-        <div className="coach-translation">
+        <div className="coach-translation" data-kind={reply.kind}>
           <div className="coach-translation-head">
             <strong lang={reply.language} dir="auto">
               {reply.text}
@@ -237,6 +237,9 @@ export function Coach({
             <p className="coach-pronunciation" lang={language} dir="auto">
               {reply.pronunciation}
             </p>
+          )}
+          {"gloss" in reply && (
+            <p className="coach-gloss" lang={language} dir="auto">{reply.gloss}</p>
           )}
         </div>
       );

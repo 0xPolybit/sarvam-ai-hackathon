@@ -132,12 +132,12 @@ Progress is saved in your browser, separately for each route and chapter. Mute f
 | Product | What it does here | Where it runs |
 | --- | --- | --- |
 | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Voices 458 lesson, onboarding, and ride clips, the personalized onboarding greeting, and Coach audio buttons | Phrase clips play locally. Live speech uses `/api/say` and `/api/speak` |
-| [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b) | Explains phrases and checks whether Coach requests and replies stay within Parley's scope | Live via `/api/coach` |
-| [Mayura and Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Mayura handles direct translations, with Sarvam Translate used for Urdu. Transliteration writes Coach pronunciations in the app language script. Sarvam Translate also helped draft the committed course translations and Urdu pronunciation text | Live in Coach and offline during content preparation |
+| [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b) | Writes translations, short dictionary definitions, and suggested replies, and checks that requests and answers stay within scope | Live via `/api/coach` |
+| [Mayura and Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Mayura provides fallback translations, with Sarvam Translate used for Urdu. Transliteration writes Coach pronunciations in the app language script. Sarvam Translate also helped draft the committed course translations and Urdu pronunciation text | Live in Coach and offline during content preparation |
 | [Document AI](https://docs.sarvam.ai/doc-ai/parse/overview) | Reads text from photos of signs, menus, tickets, notices, and handwritten notes in Coach | Live via `/api/read-photo` |
 | [Dictate](https://docs.sarvam.ai/api-reference/dictate/clip) | Cleans up a short recording into an editable draft you can copy or add to Coach | Live via `/api/dictate` |
 | [Token Factory](https://docs.sarvam.ai/api/token-factory/models/gemma-4-31b) | Gemma 4 creates two-turn roleplays for ticket practice | Live via `/api/situation` |
-| [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) | Chooses retry hints for missed spoken answers and scores progress in the ticket Convince meter | Live via `/api/stt/retry` and `/api/situation` |
+| [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) | Routes Coach requests by intent, chooses retry hints for missed spoken answers, and scores the ticket Convince meter | Live via `/api/coach`, `/api/stt/retry`, and `/api/situation` |
 | [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes spoken replies in lessons, tests, the solo ride, ticket quizzes, and roleplays | Live via `/api/stt` and through [`sarvam:transcribe`](scripts/transcribe.mjs) |
 
 Provider requests use [`server/sarvam.ts`](server/sarvam.ts), which keeps the API key on the server.
@@ -208,11 +208,17 @@ Once both are set, a successful check sets an HttpOnly 12-hour entry cookie, and
 
 ## AI language coach
 
-Open **Coach** from the bottom navigation. Choose a suggested question or type your own. For example, ask it to translate "How much is the fare?" or explain when to use a greeting. A plain phrase shows only its translation, the pronunciation in your app language, and a listen button. Other answers stay to one or two short sentences, with route-language words shown inline with their pronunciation and a listen button. Server-side checks screen each request and proposed reply for relevance. Out-of-scope requests receive a reminder of what Coach can help with.
+Open **Coach** from the bottom navigation and type a phrase or question. Prism identifies which kind of help you want, and Sarvam 105B writes a short answer.
+
+- **Translation** for a phrase such as “How much is the fare?” shows the translated text, pronunciation, and a listen button.
+- **Meaning** for “What does namaskara mean?” shows a dictionary-style entry with the phrase and a short definition.
+- **Suggested reply** for “How should I answer that greeting?” gives one phrase you can say, with pronunciation, a listen button, and its meaning.
+
+Server-side checks keep replies focused on practical language learning.
 
 Up to 12 recent messages are saved in this browser for each route and interface language. **New chat** clears that conversation. Parley sends recent messages to Sarvam when you ask for a reply.
 
-Set `SARVAM_API_KEY` on the Next.js server to enable the coach. Sarvam 105B handles tutoring and topic checks. Direct translations use Mayura, or Sarvam Translate for Urdu. Coach pronunciations use Sarvam transliteration, and listen buttons use Bulbul through `/api/speak`. Chat needs an internet connection and uses live Sarvam credits. The endpoint limits requests per server instance. Use a deployment-level rate limit or provider budget for public hosting.
+Set `SARVAM_API_KEY` on the Next.js server to enable the coach. Sarvam 105B writes the replies and checks their scope. Mayura is available as a translation fallback, with Sarvam Translate used for Urdu. Coach pronunciations use Sarvam transliteration, and listen buttons use Bulbul through `/api/speak`. Chat needs an internet connection and uses live Sarvam credits. The endpoint limits requests per server instance. Use a deployment-level rate limit or provider budget for public hosting.
 
 ### Read a photo
 
@@ -244,7 +250,7 @@ npx playwright install chromium
 npx playwright test               # routes and lessons in a real browser
 ```
 
-The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 23 Node tests and 52 Playwright tests cover onboarding with up to three known languages, route and landmark selection, canceling route changes, entry verification and retry, course and recording coverage, listening playback and retries, spoken answers, the ticket quiz and roleplay, and Coach history, photo reading, and dictation. Provider calls are mocked in the tests.
+The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 25 Node tests and 53 Playwright tests cover onboarding with up to three known languages, route and landmark selection, canceling route changes, entry verification and retry, course and recording coverage, listening playback and retries, spoken answers, the ticket quiz and roleplay, and Coach history, photo reading, and dictation. Provider calls are mocked in the tests.
 
 ## Hackathon status
 

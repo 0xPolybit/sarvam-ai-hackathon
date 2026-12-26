@@ -62,7 +62,7 @@ test("Coach dictation can be edited, copied, and added to an unsent message", as
   expect(messages).toEqual([edited]);
 });
 
-test("coach shows compact translation and explanation cards and restores history", async ({
+test("Coach shows translation, dictionary, and suggested reply cards and restores history", async ({
   page,
 }) => {
   await page.addInitScript(() => localStorage.setItem("parley", "hi"));
@@ -72,10 +72,19 @@ test("coach shows compact translation and explanation cards and restores history
     pronunciation: "Baadige eshtu?",
     language: "kn",
   };
-  const explanation = {
-    kind: "answer",
-    text: "Use ನಮಸ್ಕಾರ to greet a driver politely.",
-    words: [{ text: "ನಮಸ್ಕಾರ", pronunciation: "namaskara" }],
+  const meaning = {
+    kind: "meaning",
+    text: "ನಮಸ್ಕಾರ",
+    language: "kn",
+    pronunciation: "namaskara",
+    gloss: "A polite greeting meaning hello.",
+  };
+  const suggestedReply = {
+    kind: "reply",
+    text: "ನಮಸ್ಕಾರ",
+    language: "kn",
+    pronunciation: "namaskara",
+    gloss: "Hello.",
   };
   const spoken: unknown[] = [];
   await page.route("**/api/speak", (route) => {
@@ -95,9 +104,11 @@ test("coach shows compact translation and explanation cards and restores history
         reply:
           history.length === 1
             ? translation
-            : last === "How do I greet a driver politely?"
-              ? explanation
-              : null,
+            : last === "What does ನಮಸ್ಕಾರ mean?"
+              ? meaning
+              : last === "How should I reply to a greeting?"
+                ? suggestedReply
+                : null,
       },
     });
   });
@@ -120,17 +131,23 @@ test("coach shows compact translation and explanation cards and restores history
   await expect(page.getByText("ಬಾಡಿಗೆ ಎಷ್ಟು?", { exact: true })).toBeVisible();
   await expect(page.getByText("Baadige eshtu?", { exact: true })).toBeVisible();
 
-  await input.fill("How do I greet a driver politely?");
+  await input.fill("What does ನಮಸ್ಕಾರ mean?");
   await send.click();
-  const word = log.locator(".coach-word");
-  await expect(word).toContainText("ನಮಸ್ಕಾರ");
-  await expect(word).toContainText("namaskara");
-  await expect(log.locator(".coach-explanation")).toContainText(
-    "to greet a driver politely.",
-  );
-  await log.getByRole("button", { name: "Listen: ನಮಸ್ಕಾರ" }).click();
+  const definition = log.locator('[data-kind="meaning"]');
+  await expect(definition.getByText("ನಮಸ್ಕಾರ", { exact: true })).toBeVisible();
+  await expect(definition.getByText("namaskara", { exact: true })).toBeVisible();
+  await expect(definition.getByText("A polite greeting meaning hello.")).toBeVisible();
+  await definition.getByRole("button", { name: "Listen: ನಮಸ್ಕಾರ" }).click();
   await expect.poll(() => spoken.length).toBe(2);
   expect(spoken[1]).toEqual({ text: "ನಮಸ್ಕಾರ", language: "kn" });
+
+  await input.fill("How should I reply to a greeting?");
+  await send.click();
+  const reply = log.locator('[data-kind="reply"]');
+  await expect(reply.getByText("ನಮಸ್ಕಾರ", { exact: true })).toBeVisible();
+  await expect(reply.getByText("namaskara", { exact: true })).toBeVisible();
+  await expect(reply.getByText("Hello.", { exact: true })).toBeVisible();
+  await expect(reply.getByRole("button", { name: "Listen: ನಮಸ್ಕಾರ" })).toBeVisible();
 
   await input.fill("Give me a stock tip");
   await send.click();

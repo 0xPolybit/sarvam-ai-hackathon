@@ -5,13 +5,11 @@ export const coachWordLimit = 4;
 
 export type CoachWord = { text: string; pronunciation: string };
 
+export type CoachPhrase = { text: string; pronunciation: string; language: string };
+
 export type CoachReply =
-  | {
-      kind: "translation";
-      text: string;
-      pronunciation: string;
-      language: string;
-    }
+  | (CoachPhrase & { kind: "translation" })
+  | (CoachPhrase & { kind: "meaning" | "reply"; gloss: string })
   | { kind: "answer"; text: string; words: CoachWord[] };
 
 export type CoachMessage = {
@@ -35,7 +33,7 @@ function validWord(value: unknown): value is CoachWord {
 export function validCoachReply(value: unknown): value is CoachReply {
   if (!value || typeof value !== "object") return false;
   const reply = value as Partial<CoachReply>;
-  if (reply.kind === "translation") {
+  if (reply.kind === "translation" || reply.kind === "meaning" || reply.kind === "reply") {
     return (
       typeof reply.text === "string" &&
       Boolean(reply.text.trim()) &&
@@ -44,7 +42,9 @@ export function validCoachReply(value: unknown): value is CoachReply {
       reply.pronunciation.length <= coachReplyLimit &&
       typeof reply.language === "string" &&
       Boolean(reply.language) &&
-      reply.language.length <= 8
+      reply.language.length <= 8 &&
+      (reply.kind === "translation" ||
+        (typeof reply.gloss === "string" && Boolean(reply.gloss.trim()) && reply.gloss.length <= 240))
     );
   }
   if (reply.kind === "answer") {

@@ -91,6 +91,16 @@ main.coach {
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+.coach-gloss {
+  margin: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.coach-translation[data-kind="meaning"] .coach-gloss {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
 .coach-explanation {
   font: var(--type-body);
   line-height: 1.45;
