@@ -1057,6 +1057,7 @@ input:focus-visible {
   .step {
     animation: next 0.24s var(--ease-out);
   }
+  .ticket-dialog[open]:not(.ticket-expanded),
   .swap,
   .dock [role="status"] {
     animation: enter 0.2s var(--ease-out);
@@ -1529,6 +1530,13 @@ input:focus-visible {
   align-items: center;
   justify-content: space-between;
   margin-bottom: var(--space-sm);
+}
+.ticket-dialog-head h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ticket-dialog-head .icon {
+  flex-shrink: 0;
 }
 .ticket-quiz {
   display: grid;
