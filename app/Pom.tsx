@@ -118,6 +118,24 @@ const bodies = {
   ),
 };
 
+const signatures = {
+  auto: null,
+  taxi: <path d="m36 40 15 3m18 0 15-3" />,
+  toto: (
+    <>
+      <path d="M38 38q6-6 12-2m21 3q5-3 10 0" fill="none" strokeWidth="3" />
+      <path d="M34 61h6m40 0h6" stroke="#ff9277" />
+    </>
+  ),
+  bus: (
+    <g fill="none" strokeWidth="3">
+      <circle cx="45" cy="51" r="12" />
+      <circle cx="75" cy="51" r="12" />
+      <path d="M57 51q3-3 6 0M33 49l-10-3m64 3 10-3" />
+    </g>
+  ),
+};
+
 export function Pom({
   mood = "happy",
   size = 96,
@@ -152,10 +170,15 @@ export function Pom({
         </g>
         <g className="pom-body">
           {bodies[vehicle]}
-          {mouth[mood]}
+          {vehicle === "taxi" && (mood === "happy" || mood === "think") ? (
+            <path d="M51 86q7-6 18-2" fill="none" />
+          ) : (
+            mouth[mood]
+          )}
           <g className="pom-eyes" fill={color.outline} stroke="none">
             {eyes[mood]}
           </g>
+          {(mood !== "oops" || vehicle === "bus") && signatures[vehicle]}
         </g>
       </g>
     </svg>

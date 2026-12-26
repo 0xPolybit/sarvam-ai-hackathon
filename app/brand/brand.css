@@ -58,6 +58,31 @@
   gap: 4px;
   text-align: center;
 }
+.tiles.companions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.companions .column {
+  justify-content: flex-start;
+}
+.companions h3 {
+  margin: 8px 0 0;
+  font: var(--type-title);
+}
+.companions p {
+  margin-top: 8px;
+  font: var(--type-label);
+}
+@media (max-width: 1000px) {
+  .tiles.companions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .tiles.companions {
+    grid-template-columns: 1fr;
+  }
+}
 .tiles .logo,
 .brand-top .logo {
   margin: 0;

@@ -162,6 +162,15 @@ npm run review:course -- --agent YOUR_COWORK_AGENT_ID --out .taste-skill/getting
 
 Use `--home`, `--target`, and `--chapter` for a different route or chapter. The export runs locally. Passing `--agent` sends only the public course packet and review instructions to Sarvam. An editor verifies the report before changing the course. A live review of Bengali-to-Hindi **Getting around** covered 17 entries, found no missing or invalid WAV files, and flagged five low-priority language suggestions for human review.
 
+### Meet the mascots
+
+- **Pom**, the cheerful auto named after a horn, welcomes you to Parley and leads speaking practice.
+- **Khitkhit**, the grumpy yellow Kolkata taxi, helps you connect languages and type phrases. A correct answer earns a rare grin.
+- **Tuki**, the curious toto, raises an eyebrow whenever there’s a new meaning or translation to figure out.
+- **Dada**, the patient bus in round glasses, gives you time to put words in order and listen for details.
+
+[See all four on the brand page](https://parley.swastikbiswas962.workers.dev/brand#mascots).
+
 ## Built with Sarvam
 
 | Product | What it does here | Where it runs |

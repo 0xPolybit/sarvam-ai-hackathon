@@ -33,6 +33,13 @@ const scripts = [
   ["kn", "ಮೀಟರ್ ಹಾಕಿ", "Kannada"],
 ] as const;
 const cities = { kn: "Bengaluru", hi: "Delhi", bn: "Kolkata" } as const;
+const companions = [
+  ["auto", "Pom", "The cheerful auto", "Pom greets you with a double honk and cheers every time you speak up."],
+  ["taxi", "Khitkhit", "The grumpy Kolkata taxi", "Khitkhit grumbles at traffic but cracks a smile when you get a phrase right."],
+  ["toto", "Tuki", "The curious toto", "Tuki always has one eyebrow up. What does that word mean? Where else can we use it?"],
+  ["bus", "Dada", "The patient bus", "Dada waits for every passenger and every word. Take your time putting the phrase together."],
+] as const;
+
 const moodUse = {
   happy: "Greets and waits",
   cheer: "You got it",
@@ -94,8 +101,27 @@ export default function Brand() {
         </p>
       </section>
 
+      <section id="mascots">
+        <h2>Pom and friends</h2>
+        <div className="tiles companions">
+          {companions.map(([vehicle, name, role, story]) => (
+            <div key={vehicle} className="column">
+              <Pom vehicle={vehicle} size={132} />
+              <h3>{name}</h3>
+              <strong>{role}</strong>
+              <p>{story}</p>
+            </div>
+          ))}
+        </div>
+        <p>
+          Pom takes the lead. Khitkhit helps you connect languages and type
+          phrases, Tuki asks about meanings and translations, and Dada guides
+          word order and listening.
+        </p>
+      </section>
+
       <section>
-        <h2>Pom, the mascot</h2>
+        <h2>How they react</h2>
         <div className="tiles">
           {moods.map((mood) => (
             <div key={mood} className="column">
@@ -106,8 +132,8 @@ export default function Brand() {
           ))}
         </div>
         <p>
-          Named after the horn. Pom reacts to what the learner does and never
-          scolds. One Pom on a screen.
+          Show one companion at a time. All four share Pom’s reactions and
+          never scold a learner for a mistake.
         </p>
       </section>
 
