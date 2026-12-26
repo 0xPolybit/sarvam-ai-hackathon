@@ -34,7 +34,9 @@ Parley is a mobile-first web app for the conversations you need in a new Indian 
 
 [![Preview of the Parley demo video](docs/video/preview.gif)](docs/video/parley-day-1.mp4)
 
-**[Watch the demo video](docs/video/parley-day-1.mp4)** (57 seconds, with sound). It shows what was built on day 1 of the hackathon.
+**[Try Parley live](https://parley.swastikbiswas962.workers.dev/)** · **[Watch the launch demo](https://x.com/0xSwastikBiswas/status/2136523328634655222)**
+
+The [day 1 walkthrough](docs/video/parley-day-1.mp4) is also available in this repo (57 seconds, with sound).
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [AI language coach](#ai-language-coach) · [Built with Sarvam](#built-with-sarvam) · [Tests](#tests) · [Hackathon status](#hackathon-status)
 
@@ -70,7 +72,7 @@ If you move from Kolkata to Bengaluru, you need to tell a driver where to go on 
 
 Choose up to three languages you already know. Route suggestions combine the lists for all your choices, leave out languages you already know, and keep the original Kannada routes for Bengali and Hindi speakers alongside them. The suggestions follow the languages each group most commonly reported knowing in Census C-17, limited to the ten languages Parley supports.
 
-Onboarding runs in English. After setup, the interface can be used in English, Hindi, or any of the ten home languages. The app language chooser offers Hindi, your current route's home language, and English (Hindi and English when that home language is Hindi), and you can change it at any time from the button in the top bar.
+Onboarding runs in English. After setup, the interface can be used in English, Hindi, or any of the ten home languages. The app language chooser offers Hindi, your current route's home language, and English (Hindi and English when that home language is Hindi), and you can change it from the top bar. Interface settings return you to the tab you were using. Use **Change route** to pick a different course, or back out to keep your saved language choices.
 
 ## How it works
 
@@ -84,7 +86,7 @@ The browser saves your language choices, name, and lesson progress. Reloading pa
 
 ### Learn from what you know
 
-A Bengali speaker and a Hindi speaker see different explanations of the same Kannada phrase. In each seven-step lesson, you hear the phrase, connect it to your language, match its meaning, build it from pieces, type it once, and then answer the remaining recall prompts by speaking. Each module keeps one typed phrase answer and uses voice for the other phrase steps. Typed answers that are close but misspelled get a spelling hint. Spoken answers are recorded in the browser and checked with Sarvam Saaras speech-to-text. If a spoken answer misses in a lesson, checkpoint, or solo ride, Prism compares the recognized text with the intended meaning. A confident result adds a retry hint. The existing answer check still determines whether you advance. Phrases you miss come back in later lessons.
+A Bengali speaker and a Hindi speaker see different explanations of the same Kannada phrase. In each seven-step lesson, you hear the phrase, connect it to your language, match its meaning, build it from pieces, type it once, and then answer the remaining recall prompts by speaking. Each module keeps one typed phrase answer and uses voice for the other phrase steps. Typed answers that are close but misspelled get a spelling hint. Spoken answers are recorded in the browser and checked with Sarvam Saaras speech-to-text. Leaving an exercise cancels the pending check in the app. If a spoken answer misses in a lesson, checkpoint, or solo ride, Prism compares the recognized text with the intended meaning. A confident result adds a retry hint. The existing answer check still determines whether you advance. Phrases you miss come back in later lessons.
 
 ![The same Kannada phrase explained in Bengali and in Hindi, beside the ticket collection](docs/screenshots/bridge.png)
 
@@ -118,7 +120,7 @@ Tap **Start practice** for a 50/50 chance of either mode:
 - **Quick quiz** revisits up to four randomly chosen earned phrases.
 - **One more situation** uses an earned phrase in a short scene, such as haggling with a seller. Reply once by typing and once by speaking, within two minutes. Gemma 4 on Token Factory generates the scene, and Prism moves the **Convince meter** based on how well each reply advances your goal. If the scene fails to load, the quiz opens instead.
 
-Progress is saved in your browser, separately for each route and chapter. The speaker button in the top bar mutes all sound. Animations respect your device's reduced-motion setting.
+Progress is saved in your browser, separately for each route and chapter. Mute from the speaker button in the top bar to stop playback and clear queued audio. Parley remembers your mute preference. Animations respect your device's reduced-motion setting.
 
 ## Built with Sarvam
 
@@ -190,7 +192,7 @@ Use `npm run preview` to test the built Worker locally in the Workers runtime.
 
 ### Entry check
 
-Parley can show a free Cloudflare Turnstile check below the logo on the launch screen before the app opens. Create a Turnstile widget in the Cloudflare dashboard for your deployment hostname, then set both server-side variables:
+The welcome screen waits for the server to confirm access before showing onboarding or a saved route. If that request fails, tap **Try again** to retry. When enabled, the free Cloudflare Turnstile check appears below the logo. Create a Turnstile widget in the Cloudflare dashboard for your deployment hostname, then set both server-side variables:
 
 ```dotenv
 TURNSTILE_SITE_KEY=your_site_key
@@ -237,7 +239,7 @@ npx playwright install chromium
 npx playwright test               # routes and lessons in a real browser
 ```
 
-The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 23 Node tests and 50 Playwright tests cover onboarding with up to three known languages, route and landmark selection, the entry check, course and recording coverage, spoken answers, the ticket quiz and roleplay, and Coach history, photo reading, and dictation. Provider calls are mocked in the tests.
+The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 23 Node tests and 52 Playwright tests cover onboarding with up to three known languages, route and landmark selection, canceling route changes, entry verification and retry, course and recording coverage, spoken answers, the ticket quiz and roleplay, and Coach history, photo reading, and dictation. Provider calls are mocked in the tests.
 
 ## Hackathon status
 
@@ -251,7 +253,7 @@ The estimated leaderboard subtotal for **Dec 26, 2026** is **130 points**, pendi
 | Sarvam products | **10** each for the first 3 products, then **5** each | **55 estimated** from 8 [integrated products](#built-with-sarvam). The calculation is 3 × 10 + 5 × 5. |
 | Build streak | **5** per commit day, plus **15** for all 5 days | **10 estimated** from public commits on Dec 25 and 26 (IST). Five days would earn 40. |
 | Indian languages | **2** per language that works, up to 10 languages | **10 languages (20 max)**: Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, Telugu, and Urdu all work as home and target languages. |
-| Live link | **10** once | Pending a public deployment. |
+| Live link | **10** once | [Parley is live](https://parley.swastikbiswas962.workers.dev/). Any points for the link are pending organiser review. |
 | Demo video + README | **10** for a demo video and **5** for setup instructions | **15 estimated** for the [day 1 walkthrough](docs/video/parley-day-1.mp4) and the [Quick start](#quick-start) and [API key](#api-key) steps. The walkthrough predates the new Coach tools and ticket roleplay. |
 | Project score | **0–50** from judges, up to 10 each on five questions | Evidence below; final score comes from review. |
 | Social posts | **4** each, up to **5** per day, resetting at midnight IST | Approved posts count after submission. [Add a tagged post](https://www.sarvam.ai/year-end-hackathon#update). |
@@ -267,7 +269,7 @@ The estimated leaderboard subtotal for **Dec 26, 2026** is **130 points**, pendi
 
 **Next**
 
-- Publish a live link and refresh the demo video for all ten languages.
+- Refresh the walkthrough to cover all ten languages and the newer Coach tools.
 - Get fluent-speaker review for new phrases, machine-drafted translations, and explanations.
 - Send the final submission once the submission form is shared.
 
