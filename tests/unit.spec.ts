@@ -884,6 +884,41 @@ for (const [route, locale, label, firstPhrase] of [
   });
 }
 
+test("Getting around offers a local dubbed conversation before the first test", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [route, target, station] of [
+    ["hi", "kn", "ರೈಲ್ವೇ ಸ್ಟೇಷನ್"],
+    ["bn-hi", "hi", "रेलवे स्टेशन"],
+  ]) {
+    await page.goto("/");
+    await page.evaluate((route) => {
+      localStorage.setItem("parley", route);
+      localStorage.setItem(`parley-${route}-Getting around`, JSON.stringify({ completed: [0, 1, 2] }));
+    }, route);
+    await page.reload();
+    await page.getByRole("button", { name: "Listen to a conversation", exact: true }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Listen to a conversation" });
+    const audio = dialog.locator("audio");
+    await expect(audio).toHaveAttribute("src", `/audio/conversations/auto-to-station/${target}.mp3`);
+    await expect.poll(() => audio.evaluate((element: HTMLAudioElement) => element.duration)).toBeGreaterThan(15);
+    await audio.evaluate((element: HTMLAudioElement) => element.play());
+    const playingClip = await audio.elementHandle();
+    await dialog.getByText("Read transcript", { exact: true }).click();
+    await expect(dialog.locator(".auto-transcript")).toContainText(station);
+
+    await dialog.getByRole("button", { name: "The market", exact: true }).click();
+    await expect(dialog.getByRole("status")).toHaveText("Try again");
+    await dialog.getByRole("button", { name: "The railway station", exact: true }).click();
+    await expect(dialog.getByRole("status")).toHaveText("Correct");
+    await dialog.getByRole("button", { name: "Start the test", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Test 1", exact: true })).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+    expect(await playingClip!.evaluate((element: HTMLAudioElement) => element.paused)).toBe(true);
+    await playingClip!.dispose();
+  }
+});
+
 test("audio and speech skips advance exercises without first-try credit", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");

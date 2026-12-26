@@ -1741,3 +1741,31 @@ input:focus-visible {
 .situation-line {
   max-width: 100%;
 }
+
+.auto-conversation-open {
+  gap: var(--space-sm);
+  justify-content: center;
+  width: 100%;
+}
+.hero > .auto-conversation-open {
+  margin-top: var(--space-sm);
+}
+.auto-conversation {
+  display: grid;
+  gap: var(--space-sm);
+}
+.auto-conversation audio {
+  width: 100%;
+}
+.auto-conversation :is(p, h3) {
+  margin: 0;
+}
+.auto-conversation summary {
+  min-height: 32px;
+  cursor: pointer;
+}
+.auto-transcript {
+  display: grid;
+  gap: var(--space-xs);
+  padding-block: var(--space-xs);
+}

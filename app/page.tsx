@@ -30,6 +30,7 @@ import { cities, knownLanguageLimit, listeningStep, useParley } from "../lib/use
 import { phraseAudio } from "../lib/audio";
 import { worldVariables } from "../brand/tokens";
 import Auto from "./Auto";
+import { AutoConversation, hasAutoConversation } from "./AutoConversation";
 import City from "./City";
 import { Fare } from "./Fare";
 import { easeInOut, navigate, reduced } from "./motion";
@@ -217,6 +218,17 @@ function ParleyApp() {
     (screen === "ride" && solo && step === 0);
   const { completed } = progress;
   const next = parley.next < 0 ? titles.length - 1 : parley.next;
+  const autoConversation = screen === "path" && chapter === "Getting around" && hasAutoConversation(target);
+  const beforeFirstTest = parley.next === 3 && completed.includes(0) &&
+    completed.includes(1) && completed.includes(2);
+  const conversationButton = autoConversation && (
+    <AutoConversation
+      target={target}
+      t={t}
+      stopAudio={sound.stop}
+      onTest={beforeFirstTest ? () => navigate("open", () => parley.start(3)) : undefined}
+    />
+  );
   const returnToMap = parley.next < 0 || parley.next <= moduleId;
   const mood = error
     ? "oops"
@@ -818,6 +830,7 @@ function ParleyApp() {
                 total: titles.length,
               })}
             </p>
+            {!beforeFirstTest && conversationButton}
           </div>
           <ChapterScene chapter={chapter} />
           <RoadMap
@@ -854,6 +867,7 @@ function ParleyApp() {
             }
           />
           <div className="dock floating">
+            {beforeFirstTest && conversationButton}
             <button
               className="key primary"
               onClick={() => navigate("open", () => parley.start(next))}
