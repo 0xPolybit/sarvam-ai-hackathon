@@ -33,6 +33,20 @@ test("transcription strips codec parameters from browser recording MIME types", 
   assert.equal(await client.transcribe(clip, "kn-IN"), "ನಮಸ್ಕಾರ");
 });
 
+test("Dictate submits a clip in code-mixed mode and returns the finished text", async () => {
+  const clip = new File(["fixture"], "draft.webm", { type: "audio/webm" });
+  const client = createSarvamClient("fixture-key", async (url, request) => {
+    assert.equal(url, "https://api.sarvam.ai/v2/dictate");
+    assert.equal(request.headers.get("api-subscription-key"), "fixture-key");
+    assert.equal(request.body.get("file"), clip);
+    assert.equal(request.body.get("language_code"), "or-IN");
+    assert.equal(request.body.get("mode"), "codemix");
+    assert.deepEqual(JSON.parse(request.body.get("style")), { preset: "clean" });
+    return Response.json({ transcript: "raw transcript", text: " Clean draft. " });
+  });
+  assert.equal(await client.dictate(clip, "or-IN"), "Clean draft.");
+});
+
 test("transliteration uses the requested language pair", async () => {
   const client = createSarvamClient("fixture-key", async (url, request) => {
     assert.equal(url, "https://api.sarvam.ai/transliterate");

@@ -26,6 +26,7 @@ export function createSarvamClient(
     endpoint: string,
     body: FormData | string,
     timeout = 20_000,
+    signal?: AbortSignal,
   ): Promise<unknown> {
     const headers = new Headers({ "api-subscription-key": key.trim() });
     if (typeof body === "string")
@@ -36,7 +37,9 @@ export function createSarvamClient(
       headers,
       body,
       redirect: "error",
-      signal: AbortSignal.timeout(timeout),
+      signal: signal
+        ? AbortSignal.any([signal, AbortSignal.timeout(timeout)])
+        : AbortSignal.timeout(timeout),
     });
     if (!response.ok)
       throw new Error(`Sarvam ${endpoint} returned HTTP ${response.status}.`);
@@ -154,6 +157,21 @@ export function createSarvamClient(
         throw new Error("Sarvam returned an invalid transcription.");
       }
       return data.transcript.trim();
+    },
+
+    async dictate(file: File, language: string, signal?: AbortSignal) {
+      const body = new FormData();
+      body.set("file", file);
+      body.set("language_code", language);
+      body.set("mode", "codemix");
+      body.set("style", JSON.stringify({ preset: "clean" }));
+      const data = (await post("v2/dictate", body, 20_000, signal)) as {
+        text?: unknown;
+      } | null;
+      if (typeof data?.text !== "string") {
+        throw new Error("Sarvam returned invalid dictation.");
+      }
+      return data.text.trim();
     },
 
     async synthesize(

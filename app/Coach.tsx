@@ -18,6 +18,7 @@ import {
   type CoachWord,
 } from "../lib/coach";
 import { CoachPhoto } from "./CoachPhoto";
+import { CoachDictation } from "./CoachDictation";
 import { Pom } from "./Pom";
 import "./coach.css";
 
@@ -88,7 +89,8 @@ export function Coach({
   language: AppLanguage;
   say: (src: string) => void;
 }) {
-  const t = (key: Parameters<typeof translate>[1]) => translate(language, key);
+  const t = (key: Parameters<typeof translate>[1], values?: Parameters<typeof translate>[2]) =>
+    translate(language, key, values);
   const key = `parley-coach-${home}-${target}-${language}`;
   const [history, setHistory] = useState<CoachMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -382,6 +384,18 @@ export function Coach({
             value={draft}
             disabled={Boolean(pending)}
             onChange={(event) => setDraft(event.target.value)}
+          />
+          <CoachDictation
+            t={t}
+            disabled={Boolean(pending)}
+            onUse={(text) => {
+              const next = [draft.trimEnd(), text].filter(Boolean).join("\n");
+              if (next.length > coachMessageLimit) return false;
+              setDraft(next);
+              setFailed(false);
+              requestAnimationFrame(() => composer.current?.focus());
+              return true;
+            }}
           />
           <button
             className="coach-send"

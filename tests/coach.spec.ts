@@ -5,6 +5,63 @@ const sampleWav = readFileSync(
   new URL("../public/sounds/correct.wav", import.meta.url),
 );
 
+test("Coach dictation can be edited, copied, and added to an unsent message", async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("parley", "hi"));
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  let recordings = 0;
+  const messages: string[] = [];
+  await page.route("**/api/dictate?*", (route) => {
+    recordings++;
+    expect(new URL(route.request().url()).searchParams.get("language")).toBe(
+      "hi",
+    );
+    expect(route.request().headers()["content-type"]).toMatch(/^audio\//);
+    expect(route.request().postDataBuffer()?.length).toBeGreaterThan(0);
+    return route.fulfill({
+      json: { text: "Please meet me by the main gate." },
+    });
+  });
+  await page.route("**/api/coach", (route) => {
+    messages.push(route.request().postDataJSON().history.at(-1).text);
+    return route.fulfill({ json: { reply: "Here’s a polite way to say it." } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Coach", exact: true }).click();
+  const composer = page.getByRole("textbox", { name: "Ask about a phrase" });
+  await composer.fill("Translate this to Kannada:");
+  const mic = page.getByRole("button", { name: "Say it, then edit it" });
+  await mic.click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Spoken language").selectOption("hi");
+  await dialog.getByRole("button", { name: "Tap to speak" }).click();
+  await expect(dialog.getByText("Recording…", { exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await mic.click();
+  await dialog.getByRole("button", { name: "Tap to speak" }).click();
+  await dialog.getByRole("button", { name: "Tap to stop" }).click();
+  const draft = dialog.getByRole("textbox", { name: "Your draft" });
+  await expect(draft).toHaveValue("Please meet me by the main gate.");
+  await draft.fill("Please meet me at the station.");
+  await dialog.getByRole("button", { name: "Copy draft" }).click();
+  await expect(dialog.getByRole("status")).toHaveText("Copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    "Please meet me at the station.",
+  );
+  await dialog.getByRole("button", { name: "Use in chat" }).click();
+  const edited = "Translate this to Kannada:\nPlease meet me at the station.";
+  await expect(composer).toHaveValue(edited);
+  expect(recordings).toBe(1);
+  expect(messages).toHaveLength(0);
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(page.getByRole("log")).toContainText(
+    "Here’s a polite way to say it.",
+  );
+  expect(messages).toEqual([edited]);
+});
+
 test("coach shows compact translation and explanation cards and restores history", async ({
   page,
 }) => {

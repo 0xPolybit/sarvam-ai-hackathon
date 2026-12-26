@@ -143,7 +143,7 @@ main.coach {
   border-radius: 20px;
   background: var(--soft);
 }
-.coach-composer textarea {
+.coach-composer > div > textarea {
   flex: 1;
   min-width: 0;
   resize: none;
@@ -159,13 +159,26 @@ main.coach {
   font: var(--type-label);
   color: var(--muted);
 }
-.coach-send {
+.coach-send,
+.coach-dictate-open {
   display: grid;
   place-items: center;
+  flex: 0 0 44px;
   width: 44px;
   height: 44px;
   border-radius: 14px;
+}
+.coach-send {
   background: var(--yellow);
+}
+.coach-dictate-open {
+  color: var(--ink);
+}
+.coach-dictate-open:hover:not(:disabled) {
+  background: var(--line);
+}
+.coach-dictate-open:disabled {
+  opacity: 0.5;
 }
 .coach-send:disabled {
   background: var(--line);
@@ -173,6 +186,63 @@ main.coach {
 }
 .coach nav {
   flex-shrink: 0;
+}
+
+.dictate-controls {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.dictate-controls label,
+.dictate-editor {
+  display: grid;
+  gap: 6px;
+  font: var(--type-label);
+}
+.dictate-controls select,
+.dictate-editor textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+.dictate-controls .key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.dictate-controls .key[data-recording="true"] {
+  background: var(--ink);
+  color: var(--surface);
+}
+.dictate-note,
+.dictate-status {
+  font: var(--type-label);
+  color: var(--muted);
+}
+.dictate-status:not(:empty),
+.dictate-editor,
+.dictate-actions {
+  margin-top: 12px;
+}
+.dictate-editor textarea {
+  resize: vertical;
+}
+.dictate-actions {
+  display: flex;
+  gap: 8px;
+}
+.dictate-actions > button {
+  flex: 1;
+  justify-content: center;
+  padding-inline: 8px;
+  text-align: center;
 }
 
 .coach-title-actions {
