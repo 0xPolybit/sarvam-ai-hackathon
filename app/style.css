@@ -86,6 +86,7 @@ header {
   flex: 0 0 64px;
   padding: 0 var(--space-lg);
 }
+header .app-language,
 main:is(.path, .book, .culture) .chip {
   margin-left: auto;
 }

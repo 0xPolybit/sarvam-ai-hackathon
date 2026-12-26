@@ -714,8 +714,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
   function chooseAppLanguage(language: AppLanguage) {
     setAppLanguage(language);
     localStorage.setItem("parley-app-language", language);
-    show(settingsReturn ?? "path");
-    setSettingsReturn(null);
+    closeSettings();
   }
   function chooseCity(city: Target) {
     const home = availableRoutes.get(city);
@@ -858,7 +857,6 @@ export function useParley(play: (effect: SoundEffect) => void) {
     show("home");
   }
   function changeAppLanguage() {
-    setSettingsReturn(screen);
     show("interface");
   }
   function goBack() {
@@ -883,14 +881,19 @@ export function useParley(play: (effect: SoundEffect) => void) {
     } else if (screen === "city") {
       if (freshOnboarding) writeOnboarding({ stage: "home" });
       show("home");
+    } else if (screen === "interface") {
+      show("home");
     } else {
-      if (screen === "home" && settingsReturn) {
-        const saved = readKnownLanguages();
-        setKnownLanguages(saved.length ? saved : [lang]);
-      }
-      show(settingsReturn ?? "path");
-      setSettingsReturn(null);
+      closeSettings();
     }
+  }
+  function closeSettings() {
+    if (settingsReturn) {
+      const saved = readKnownLanguages();
+      setKnownLanguages(saved.length ? saved : [lang]);
+    }
+    show(settingsReturn ?? "path");
+    setSettingsReturn(null);
   }
   function punch(n: number) {
     play("piece");

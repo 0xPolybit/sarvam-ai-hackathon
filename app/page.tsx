@@ -464,29 +464,29 @@ function ParleyApp() {
             ))}
           </span>
         )}
+        {screen === "home" && parley.settingsReturn && (
+          <button
+            className="icon app-language"
+            aria-label={t("Change app language")}
+            onClick={() => navigate("forward", parley.changeAppLanguage)}
+          >
+            <HugeiconsIcon icon={LanguageSquareIcon} strokeWidth={2.2} />
+          </button>
+        )}
         {tabbed && (
-          <>
-            <button
-              className="icon"
-              aria-label={t("Change app language")}
-              onClick={() => navigate("forward", parley.changeAppLanguage)}
-            >
-              <HugeiconsIcon icon={LanguageSquareIcon} strokeWidth={2.2} />
-            </button>
-            <button
-              className="chip"
-              aria-label={t("Change route")}
-              onClick={() => navigate("forward", parley.changeRoute)}
-            >
-              <span lang={lang}>{cities[lang].label}</span>
-              <HugeiconsIcon
-                icon={ArrowRight01Icon}
-                size={16}
-                strokeWidth={2.6}
-              />
-              <span lang={target}>{route.label}</span>
-            </button>
-          </>
+          <button
+            className="chip"
+            aria-label={t("Change route")}
+            onClick={() => navigate("forward", parley.changeRoute)}
+          >
+            <span lang={lang}>{cities[lang].label}</span>
+            <HugeiconsIcon
+              icon={ArrowRight01Icon}
+              size={16}
+              strokeWidth={2.6}
+            />
+            <span lang={target}>{route.label}</span>
+          </button>
         )}
         {(parley.active || screen === "reward") && (
           <button

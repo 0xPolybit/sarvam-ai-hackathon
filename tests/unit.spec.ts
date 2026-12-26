@@ -581,6 +581,8 @@ test("interface language is separate from course explanations and the saved rout
   await chooseOneKnownLanguage(page, "Bengali");
   await page.getByText("for Bengaluru").click();
   await finishOnboarding(page);
+  await expect(page.getByRole("button", { name: "Change app language" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Change route" }).click();
   await page.getByRole("button", { name: "Change app language" }).click();
   await page.getByRole("button", { name: "हिन्दी", exact: true }).click();
   await page.getByRole("button", { name: /शुरू करें/ }).click();
@@ -594,6 +596,7 @@ test("interface language is separate from course explanations and the saved rout
   );
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  await page.getByRole("button", { name: "रास्ता बदलें" }).click();
   await page.getByRole("button", { name: /ऐप की भाषा बदलें/ }).click();
   await page.getByRole("button", { name: "বাংলা", exact: true }).click();
   await expect(page.getByRole("heading", { name: "চলাফেরা" })).toBeVisible();
@@ -606,6 +609,8 @@ test("Hindi home shows Hindi once and offers English", async ({ page }) => {
   await chooseOneKnownLanguage(page, "Hindi");
   await page.getByText("for Bengaluru").click();
   await finishOnboarding(page);
+  await expect(page.getByRole("button", { name: "Change app language" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Change route" }).click();
   await page.getByRole("button", { name: "Change app language" }).click();
   await expect(page.locator("section button")).toHaveCount(2);
   await expect(

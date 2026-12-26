@@ -22,7 +22,7 @@ Parley is a mobile-first web app for the conversations you need in a new Indian 
 - **10 Indian languages** as home and target languages: Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, Telugu, and Urdu.
 - **Up to three languages you know**, with **42 route suggestions** combined across your choices, based on Census C-17 bilingualism and kept alongside the original Bengali and Hindi → Kannada routes. Languages you already know are left out of the suggestions.
 - **Distinct landmark illustrations** for every learning destination, from Delhi's India Gate and Mumbai's Gateway of India to Bengaluru's Vidhana Soudha and Fort Kochi's Chinese fishing nets.
-- **10 interface languages + English**, with translated buttons, lessons, meanings, and explanations. Onboarding starts in English, and you can change the interface language from the top bar after setup.
+- **10 interface languages + English**, with translated buttons, lessons, meanings, and explanations. Onboarding starts in English, and you can change the interface language under **Change route** after setup.
 - **First-run mini-lesson** in your target language, followed by a spoken greeting using your name.
 - **458 offline phrase recordings** voiced with Sarvam Bulbul, including “Good morning” in all ten target languages.
 - **Speech and listening skips** keep lessons moving when you can’t use the microphone or hear the audio.
@@ -76,7 +76,7 @@ If you move from Kolkata to Bengaluru, you need to tell a driver where to go on 
 
 Choose up to three languages you already know. Route suggestions combine the lists for all your choices, leave out languages you already know, and keep the original Kannada routes for Bengali and Hindi speakers alongside them. The suggestions follow the languages each group most commonly reported knowing in Census C-17, limited to the ten languages Parley supports.
 
-Onboarding runs in English. After setup, the interface can be used in English, Hindi, or any of the ten home languages. The app language chooser offers Hindi, your current route's home language, and English (Hindi and English when that home language is Hindi), and you can change it from the top bar. Interface settings return you to the tab you were using. Use **Change route** to pick a different course, or back out to keep your saved language choices.
+Onboarding runs in English. After setup, the interface can be used in English, Hindi, or any of the ten home languages. The app language chooser offers Hindi, your current route's home language, and English (Hindi and English when that home language is Hindi). Open **Change route** and tap the language icon at the top right. Interface settings return you to the tab you were using. Use **Change route** to pick a different course, or back out to keep your saved language choices.
 
 ## How it works
 
