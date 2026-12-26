@@ -166,6 +166,16 @@ SARVAM_API_KEY=your_key_here
 
 For a hosted deployment, add `SARVAM_API_KEY` as a server-side environment variable in your host (on Vercel: **Project Settings → Environment Variables**) and redeploy. No database or other build configuration is needed. Link previews use the deployment URL on Vercel automatically; on another host, set `NEXT_PUBLIC_SITE_URL` to the public URL.
 
+### Deploy to Cloudflare Workers
+
+Deploy Parley as a **Cloudflare Worker** (not a Pages static site), because the Coach, speech, photo, dictation, and roleplay features need the server API routes. The repo already includes the Workers build with vinext.
+
+1. Put your server values in `.env.local` (`SARVAM_API_KEY`, and the Turnstile keys if you use the entry check). Add `NEXT_PUBLIC_SITE_URL=https://your-worker.your-subdomain.workers.dev` if you want link previews to use the deployed URL.
+2. Sign in to Cloudflare once: `npx cf auth login`
+3. Deploy: `npm run deploy`
+
+`npm run deploy` builds the Worker and uploads the declared secrets from `.env.local`. To preview the built Worker locally, run `npm run build:vinext` and then `npm run start:vinext`.
+
 ### Entry check
 
 Parley can show a free Cloudflare Turnstile check below the logo on the launch screen before the app opens. Create a Turnstile widget in the Cloudflare dashboard for your deployment hostname, then set both server-side variables:

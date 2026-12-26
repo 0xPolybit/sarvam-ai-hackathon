@@ -17,7 +17,12 @@
     "start": "next start",
     "test": "node --test tests/*.mjs",
     "sarvam:transcribe": "node --env-file-if-exists=.env.local scripts/transcribe.mjs",
-    "sarvam:record": "node --env-file-if-exists=.env.local scripts/record-audio.mjs"
+    "sarvam:record": "node --env-file-if-exists=.env.local scripts/record-audio.mjs",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "deploy": "npm run build:vinext && cf deploy --prebuilt --secrets-file .env.local",
+    "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "^5.3.1",
@@ -31,16 +36,24 @@
     "@fontsource-variable/baloo-thambi-2": "^6.0.0",
     "@hugeicons/core-free-icons": "^4.5.1",
     "@hugeicons/react": "^1.1.11",
+    "@vinext/cloudflare": "^1.5.1",
     "next": "^16.5.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
+    "vinext": "^1.4.9"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^7.1.2"
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^1.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   },
   "type": "module"
 }

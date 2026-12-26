@@ -5,3 +5,7 @@ next-env.d.ts
 *.tsbuildinfo
 test-results/
 .taste-skill/
+/dist/
+.vinext/
+.cloudflare/
+.dev.vars*
