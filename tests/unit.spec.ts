@@ -1229,6 +1229,22 @@ test("a malformed chapter save leaves the route and other chapters available", a
   await expect(page.locator(".chapter-card").nth(1)).toContainText("8%");
 });
 
+test("Marathi learners get home-language cues and a named destination", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("parley", "mr-hi");
+    localStorage.setItem("parley-app-language", "hi");
+    localStorage.setItem("parley-mr-hi-Getting around", JSON.stringify({ completed: [0, 1, 2] }));
+  });
+  await page.goto("/");
+  await page.locator(".stop").nth(3).click();
+  await expect(page.locator(".step h2")).toHaveAttribute("lang", "mr");
+  await page.reload();
+  await page.locator(".stop").nth(1).click();
+  await page.locator(".primary").click();
+  await expect(page.locator(".bridge")).toContainText("Saket");
+  await expect(page.locator(".bridge")).not.toContainText("{place}");
+});
+
 test("Delhi recall uses Bengali cues when the interface is Hindi", async ({
   page,
 }) => {

@@ -277,10 +277,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
       : genericBridge(target, entry.roman, meaning);
     return { ...entry, meaning, bridge };
   });
-  const recallLanguage: AppLanguage =
-    appLanguage === target && (lang === "hi" || lang === "bn")
-      ? lang
-      : appLanguage;
+  const recallLanguage: AppLanguage = appLanguage === target ? lang : appLanguage;
   const rideLessons = entries.map((entry) => {
     const meaning = (language: AppLanguage) =>
       (entry.meaning[language] ?? entry.meaning.en).replace(
@@ -290,7 +287,10 @@ export function useParley(play: (effect: SoundEffect) => void) {
     return {
       ...entry,
       meaning: meaning(appLanguage),
-      bridge: entry.bridge[appLanguage] ?? entry.bridge.en,
+      bridge: (entry.bridge[appLanguage] ?? entry.bridge.en).replaceAll(
+        "{place}",
+        route.place,
+      ),
       recall: meaning(recallLanguage),
     };
   });
