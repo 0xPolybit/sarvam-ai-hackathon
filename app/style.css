@@ -1024,7 +1024,7 @@ input:focus-visible {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .launch {
+  .launch[data-pending="false"] {
     animation: launch-exit 1s ease-in both;
   }
   @keyframes launch-exit {

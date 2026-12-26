@@ -322,6 +322,20 @@ test("branding only appears during the one-second launch", async ({ page }) => {
   await expect(page.locator(".logo")).toHaveCount(0);
 });
 
+test("entry status failures stay on the welcome screen and can be retried", async ({ page }) => {
+  let calls = 0;
+  await page.route("**/api/entry", (route) =>
+    ++calls === 1
+      ? route.fulfill({ status: 503 })
+      : route.fulfill({ json: { required: false, passed: true, siteKey: null } }),
+  );
+  await page.goto("/");
+  await expect(page.getByRole("status")).toContainText("Couldn’t check access.");
+  await expect(page.locator(".language-grid")).toHaveCount(0);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator(".language-grid")).toBeVisible();
+});
+
 test("entry gate verifies a Turnstile check before opening the app", async ({ page }) => {
   await page.route("**/api/entry", (route) =>
     route.fulfill({

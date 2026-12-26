@@ -70,50 +70,76 @@ const tabs = [
   { screen: "coach", label: "Coach", icon: Message01Icon },
 ] as const;
 
-function LaunchScreen() {
+function LaunchScreen({ pending }: { pending: boolean }) {
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     const timer = setTimeout(() => setVisible(false), 1000);
     return () => clearTimeout(timer);
   }, []);
-  return visible ? (
-    <div className="launch" aria-hidden="true">
+  return visible || pending ? (
+    <div className="launch" data-pending={pending} aria-hidden="true">
       <Logo size={54} />
     </div>
   ) : null;
 }
 
 export default function Page() {
-  const [entry, setEntry] = useState<"checking" | "open" | "passed">("checking");
-  const [siteKey, setSiteKey] = useState<string | null>(null);
+  const [entry, setEntry] = useState<"checking" | "error" | "passed" | { siteKey: string }>("checking");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let cancelled = false;
-    fetch("/api/entry", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((status) => {
-        if (cancelled) return;
-        if (status?.required && !status.passed && typeof status.siteKey === "string") {
-          setSiteKey(status.siteKey);
-          setEntry("open");
-        } else {
+    const controller = new AbortController();
+    fetch("/api/entry", {
+      cache: "no-store",
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)]),
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Entry status unavailable");
+        const status = await response.json();
+        if (controller.signal.aborted) return;
+        if (status.passed === true) {
           setEntry("passed");
+        } else if (status.required === true && typeof status.siteKey === "string" && status.siteKey) {
+          setEntry({ siteKey: status.siteKey });
+        } else {
+          throw new Error("Invalid entry status");
         }
       })
       .catch(() => {
-        if (!cancelled) setEntry("passed");
+        if (!controller.signal.aborted) setEntry("error");
       });
-    return () => {
-      cancelled = true;
-    };
+    return () => controller.abort();
+  }, [attempt]);
+
+  const [showLaunch, setShowLaunch] = useState(true);
+  const passEntry = useCallback(() => {
+    setShowLaunch(false);
+    setEntry("passed");
   }, []);
 
-  const passEntry = useCallback(() => setEntry("passed"), []);
-
-  if (entry === "open" && siteKey) {
-    return <EntryGate siteKey={siteKey} onPassed={passEntry} />;
+  if (typeof entry === "object") return <EntryGate siteKey={entry.siteKey} onPassed={passEntry} />;
+  if (entry === "error") {
+    return (
+      <main className="entry-gate">
+        <div className="entry-card">
+          <Logo size={54} />
+          <p className="entry-status" role="status">Couldn’t check access. Please try again.</p>
+          <button className="key primary entry-retry" onClick={() => {
+            setEntry("checking");
+            setAttempt((value) => value + 1);
+          }}>
+            Try again
+          </button>
+        </div>
+      </main>
+    );
   }
-  return <ParleyApp />;
+  return (
+    <>
+      {entry === "passed" && <ParleyApp />}
+      {showLaunch && <LaunchScreen pending={entry === "checking"} />}
+    </>
+  );
 }
 
 function ParleyApp() {
@@ -394,7 +420,6 @@ function ParleyApp() {
       data-reaction={parley.active ? parley.reaction : undefined}
       style={worldVariables(screen === "home" ? "kn" : setup ? lang : target)}
     >
-      <LaunchScreen />
       <header>
         {(screen === "interface" ||
           screen === "city" ||
