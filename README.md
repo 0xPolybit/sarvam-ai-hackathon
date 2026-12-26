@@ -25,8 +25,10 @@ Parley is a mobile-first web app for the conversations you need in a new Indian 
 - **First-run mini-lesson** in your target language, followed by a spoken greeting using your name.
 - **458 offline phrase recordings** voiced with Sarvam Bulbul, including “Good morning” in all ten target languages.
 - **AI Coach** for practical translations, meanings, pronunciation, and usage, with compact answer cards, audio buttons, and recent chat history saved in the browser.
-- **Spoken pronunciation checks** with Sarvam Saaras, automatic silence detection, and close-answer spelling hints for typed answers.
-- **4 chapters per route**: lessons, recall tests after every three lessons, guided and solo practice rides, phrase tickets, and a quick revision quiz.
+- **Spoken phrase checks** with Saaras and automatic silence detection. Prism gives specific retry hints, and typed answers get feedback for near misses.
+- **4 illustrated chapters per route** with milestone maps, recall tests after every three lessons, and guided and solo rides.
+- **Ticket practice** randomly opens a quick review of up to four earned phrases or a two-minute [roleplay](#keep-your-tickets) with a Convince meter.
+- **Coach tools** read signs, menus, and tickets from [a photo](#read-a-photo), and turn short recordings into [editable drafts](#say-it-then-edit-it).
 - **Automatic phrase audio**, replay buttons, sound-effect toggle, saved per-route progress, and reduced-motion support.
 
 [![Preview of the Parley demo video](docs/video/preview.gif)](docs/video/parley-day-1.mp4)
@@ -37,7 +39,7 @@ Parley is a mobile-first web app for the conversations you need in a new Indian 
 
 ## Quick start
 
-You need [Node.js 24](https://nodejs.org/) and [Git](https://git-scm.com/). The course runs without an account or an API key. Set a [server-side API key](#api-key) to enable Coach replies and audio, spoken pronunciation checks, and Sarvam-powered name greetings.
+You need [Node.js 24](https://nodejs.org/) and [Git](https://git-scm.com/). Parley needs no learner account. You can browse routes and play prerecorded phrase audio without an API key. Set a [server-side API key](#api-key) to complete spoken exercises and use Coach, ticket roleplay, and Sarvam-powered name greetings.
 
 ```sh
 git clone https://github.com/0xPolybit/sarvam-ai-hackathon.git
@@ -108,7 +110,12 @@ Getting around ends in a practice auto or taxi. The driver answers what you say,
 
 ### Keep your tickets
 
-Every lesson earns a phrase ticket. Open one in **My tickets** to hear it again and see its meaning and the date you earned it. **Start practice** gives you a 50/50 chance of a word quiz or **One more situation**. The quiz reviews up to four earned tickets. The situation gives you two turns to play out a short scene inspired by an earned phrase, with one typed reply, one spoken reply, and a two-minute limit. Gemma 4 on Token Factory creates the scene and Prism scores progress toward the goal. If a scene cannot load, the word quiz opens instead.
+Every lesson earns a phrase ticket. In **My tickets**, the grid shows only the earned phrases. Open a ticket to hear it again and see its meaning and the date you earned it.
+
+Tap **Start practice** for a 50/50 chance of either mode:
+
+- **Quick quiz** revisits up to four randomly chosen earned phrases.
+- **One more situation** uses an earned phrase in a short scene, such as haggling with a seller. Reply once by typing and once by speaking, within two minutes. Gemma 4 on Token Factory generates the scene, and Prism moves the **Convince meter** based on how well each reply advances your goal. If the scene fails to load, the quiz opens instead.
 
 Progress is saved in your browser, separately for each route and chapter. The speaker button in the top bar mutes all sound. Animations respect your device's reduced-motion setting.
 
@@ -120,16 +127,16 @@ Progress is saved in your browser, separately for each route and chapter. The sp
 | [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b) | Explains phrases and checks whether Coach requests and replies stay within Parley's scope | Live via `/api/coach` |
 | [Mayura and Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Mayura handles direct translations, with Sarvam Translate used for Urdu. Transliteration writes Coach pronunciations in the app language script. Sarvam Translate also helped draft the committed course translations and Urdu pronunciation text | Live in Coach and offline during content preparation |
 | [Document AI](https://docs.sarvam.ai/doc-ai/parse/overview) | Reads text from photos of signs, menus, tickets, notices, and handwritten notes in Coach | Live via `/api/read-photo` |
-| [Dictate](https://docs.sarvam.ai/api-reference/dictate/clip) | Turns a short recording into editable text in Coach | Live via `/api/dictate` |
+| [Dictate](https://docs.sarvam.ai/api-reference/dictate/clip) | Cleans up a short recording into an editable draft you can copy or add to Coach | Live via `/api/dictate` |
 | [Token Factory](https://docs.sarvam.ai/api/token-factory/models/gemma-4-31b) | Gemma 4 creates two-turn roleplays for ticket practice | Live via `/api/situation` |
-| [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) | Compares a missed spoken answer with the expected meaning and chooses a retry hint when confident. Scores progress in ticket roleplays | Live via `/api/stt/retry` |
-| [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes spoken phrase answers to check pronunciation in lessons, tests, the solo ride, and the ticket quiz | Live via `/api/stt`; also available through [`sarvam:transcribe`](scripts/transcribe.mjs) |
+| [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) | Chooses retry hints for missed spoken answers and scores progress in the ticket Convince meter | Live via `/api/stt/retry` and `/api/situation` |
+| [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes spoken replies in lessons, tests, the solo ride, ticket quizzes, and roleplays | Live via `/api/stt` and through [`sarvam:transcribe`](scripts/transcribe.mjs) |
 
 Provider requests use [`server/sarvam.ts`](server/sarvam.ts), which keeps the API key on the server.
 
 ### Phrase recordings
 
-The 458 recordings cover lesson phrases, joke replies, ride destinations, and the ten onboarding greetings. Phrases play as they appear and again after a right answer, and the speaker button beside a phrase replays it. Storing them means that practice makes no API calls. The Urdu recordings are spoken by a Hindi Bulbul voice from Hindi pronunciation text, because Sarvam's text-to-speech API does not yet offer an Urdu voice.
+The 458 recordings cover lesson phrases, joke replies, ride destinations, and the ten onboarding greetings. Phrases play as they appear and again after a right answer, and the speaker button beside a phrase replays it. Playing these files uses no live text-to-speech calls. The Urdu recordings use a Hindi Bulbul voice and Hindi pronunciation text.
 
 Files are grouped by language in `public/audio/{bn,gu,hi,kn,ml,mr,or,ta,te,ur}/`, and [`content/audio.json`](content/audio.json) maps each phrase to its file. The app-language translations live in [`content/translations.ts`](content/translations.ts), route suggestions in [`content/languages.ts`](content/languages.ts), and the newer target-language courses in [`content/targets/`](content/targets/). After adding a phrase to the course, check what is missing and then record it:
 
@@ -150,7 +157,7 @@ Clips can be up to 30 seconds. Use `bn-IN`, `gu-IN`, `hi-IN`, `kn-IN`, `ml-IN`, 
 
 ### API key
 
-Coach replies and audio, Sarvam name greetings, pronunciation checks, and the `--live` recording and transcription commands use Sarvam credits. Set the key in `.env.local`, which Git ignores, or in your host's server environment. Restart the dev server after adding the key. The course and recorded audio still work without a key; microphone answers need the key and microphone permission.
+Coach replies and audio, photo reading, dictation, name greetings, spoken phrase checks, retry hints, ticket roleplays, and the `--live` recording and transcription commands use Sarvam credits. Set the key in `.env.local`, which Git ignores, or in your host's server environment. Restart the dev server after adding the key. Allow microphone access when you use a speaking exercise or dictate a draft.
 
 ```dotenv
 SARVAM_API_KEY=your_key_here
@@ -162,13 +169,15 @@ Open **Coach** from the bottom navigation. Choose a suggested question or type y
 
 Up to 12 recent messages are saved in this browser for each route and interface language. **New chat** clears that conversation. Parley sends recent messages to Sarvam when you ask for a reply.
 
-Use the microphone beside **Send** to open **Say it, then edit it**. Record up to 25 seconds in a language you select or let Dictate detect it. Edit and copy the result, or use it in the Coach composer and send it yourself. The recording goes to Sarvam for transcription. Parley only saves the text in chat history if you send it.
-
 Set `SARVAM_API_KEY` on the Next.js server to enable the coach. Sarvam 105B handles tutoring and topic checks. Direct translations use Mayura, or Sarvam Translate for Urdu. Coach pronunciations use Sarvam transliteration, and listen buttons use Bulbul through `/api/speak`. Chat needs an internet connection and uses live Sarvam credits. The endpoint limits requests per server instance. Use a deployment-level rate limit or provider budget for public hosting.
 
 ### Read a photo
 
 In **Coach**, choose **Read a photo** and select a JPG or PNG up to 4 MB. Tap **Read text** to send it to Sarvam Document AI. Use **Ask Coach** on any extracted line to draft a question about it. Review the draft before sending. The photo and scan results stay out of local chat history. A question you send is saved like any other Coach message.
+
+### Say it, then edit it
+
+Tap the microphone beside **Send** in Coach. Choose the spoken language or use automatic detection, then record up to 25 seconds. Sarvam Dictate turns the recording into editable text. Use **Copy draft** for a message you want to paste elsewhere, or **Use in chat** to add it to your current unsent message. Parley saves the text in chat history only after you send it.
 
 ## Project structure
 
@@ -192,28 +201,30 @@ npx playwright install chromium
 npx playwright test               # routes and lessons in a real browser
 ```
 
-The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The suite includes 19 Node tests and 44 Playwright browser tests. It covers first-run progress, Coach history, refusals and photo reading, audio coverage, speech transcript matching, and the learning routes. Provider calls are mocked in the tests.
+The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 20 Node tests and 46 Playwright tests cover onboarding, course and recording coverage, spoken answers, the ticket quiz and roleplay, and Coach history, photo reading, and dictation. Provider calls are mocked in the tests.
 
 ## Hackathon status
 
-Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon) in the **Learn a New Skill** track (Resolution 04). Scoring follows the [points breakdown](https://www.sarvam.ai/year-end-hackathon#points); there is no maximum score.
+Built for **Learn a New Skill** (Resolution 04) at the Sarvam Year-End Hackathon. The leaderboard contributes 10% of final scoring, and the judges' submission review contributes 90%. See the [official points rules](https://www.sarvam.ai/year-end-hackathon#points) and [hackathon FAQ](https://www.sarvam.ai/year-end-hackathon/faq).
+
+The estimated leaderboard subtotal for **Dec 26, 2026** is **130 points**, pending organiser review. This includes the Building stage, eight integrated products, two days with commits, ten languages, and the demo plus README. Live-link, social, feedback, and judge points are excluded from the estimate.
 
 | Points area | How it scores | Where Parley stands |
 | --- | --- | --- |
-| Project stage | Started **10** · Building **30** · Shipped **50** | **Building (30)**: public repo calls Sarvam APIs and the core experience works end to end; demo video and README setup steps are in place. Final submission is still to be sent for Shipped. |
-| Sarvam products | **10** each for the first 3 products a feature really uses, then **5** each | **6 integrated product families**: **Bulbul** (recordings, greeting, Coach audio), **Sarvam 105B** (Coach explanations and checks), **Mayura / Sarvam Translate** (translation and transliteration), **Saaras** (spoken phrase transcription), **Prism** (retry hints), **Document AI** (reading photos). |
-| Build streak | **5** per day you commit, **15** bonus for all 5 days | Commit daily through Dec 30; 5/5 days would earn 25 + 15 = 40. |
+| Project stage | Started **10** · Building **30** · Shipped **50** | **30 estimated** for Building. The demo shows the core experience. Shipped requires final submission. |
+| Sarvam products | **10** each for the first 3 products, then **5** each | **55 estimated** from 8 [integrated products](#built-with-sarvam). The calculation is 3 × 10 + 5 × 5. |
+| Build streak | **5** per commit day, plus **15** for all 5 days | **10 estimated** from public commits on Dec 25 and 26 (IST). Five days would earn 40. |
 | Indian languages | **2** per language that works, up to 10 languages | **10 languages (20 max)**: Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, Telugu, and Urdu all work as home and target languages. |
-| Live link | **10** once | Not available yet. |
-| Demo video + README | **10** for a demo video; **5** more for a README with clear setup steps | **15**: [Day 1 walkthrough](docs/video/parley-day-1.mp4) (57 seconds, with sound; shows the build before the ten-language expansion) plus the [Quick start](#quick-start) and [API key](#api-key) setup steps. Refresh the video for the final submission. |
+| Live link | **10** once | Pending a public deployment. |
+| Demo video + README | **10** for a demo video and **5** for setup instructions | **15 estimated** for the [day 1 walkthrough](docs/video/parley-day-1.mp4) and the [Quick start](#quick-start) and [API key](#api-key) steps. The walkthrough predates the new Coach tools and ticket roleplay. |
 | Project score | **0–50** from judges, up to 10 each on five questions | Evidence below; final score comes from review. |
-| Social posts | **4** each, up to **5** per day | Share progress on X, LinkedIn, or Instagram with `@SarvamAI`, `@SarvamForDevs`, and `#SarvamYearEndHackathon`, then add the link in the hackathon update form. |
+| Social posts | **4** each, up to **5** per day, resetting at midnight IST | Approved posts count after submission. [Add a tagged post](https://www.sarvam.ai/year-end-hackathon#update). |
 | Product feedback | **10** once | [Submit Sarvam product feedback](https://tally.so/r/EqK2bo) with the registered email when ready. |
 
 **Judge review focus**
 
 - **Does it work?** Onboarding, lessons, voice checks, rides, tickets, and Coach work end to end with saved progress.
-- **Sarvam depth:** Four Sarvam product families power audio, speech recognition, translation, transliteration, and tutoring rather than a single isolated call.
+- **Sarvam depth:** Eight products support audio playback, spoken exercises, translation, tutoring, photo reading, dictation, and roleplay generation and scoring.
 - **Usefulness:** It teaches everyday phrases for a new Indian city using the learner's own language.
 - **Originality:** Route suggestions come from Census C-17 bilingualism, and explanations adapt to the learner's home language.
 - **Polish:** Mobile-first interface, 458 offline recordings, reduced-motion support, setup steps, tests, and a demo video.
