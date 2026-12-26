@@ -7,18 +7,23 @@ export function useSound() {
   const [enabled, setEnabled] = useState(true);
   const clips = useRef(new Map<string, HTMLAudioElement>());
   const current = useRef<HTMLAudioElement | null>(null);
-  const queuedKey = useRef("");
-  const token = useRef(0);
+  const queued = useRef<{ src: string; controller: AbortController } | null>(null);
+  const clearQueue = useCallback(() => {
+    queued.current?.controller.abort();
+    queued.current = null;
+  }, []);
 
   useEffect(() => {
     setEnabled(localStorage.getItem(preference) !== "off");
-    return () => current.current?.pause();
-  }, []);
+    return () => {
+      clearQueue();
+      current.current?.pause();
+    };
+  }, [clearQueue]);
 
   const start = useCallback((src: string) => {
     if (typeof Audio === "undefined") return;
-    token.current++;
-    queuedKey.current = "";
+    clearQueue();
     let clip = clips.current.get(src);
     if (!clip) {
       clip = new Audio(src);
@@ -29,7 +34,7 @@ export function useSound() {
     clip.currentTime = 0;
     // A blocked or interrupted sound must never interrupt practice.
     void clip.play().catch(() => {});
-  }, []);
+  }, [clearQueue]);
 
   const play = useCallback(
     (effect: SoundEffect) => {
@@ -43,32 +48,30 @@ export function useSound() {
     (src: string, afterCurrent = false) => {
       if (!enabled || !src || typeof Audio === "undefined") return;
       const playing = current.current;
-      const active = Boolean(playing && !playing.paused && !playing.ended);
-      if (afterCurrent && active) {
-        if (queuedKey.current === src) return;
-        const wait = ++token.current;
-        queuedKey.current = src;
-        playing!.addEventListener(
-          "ended",
-          () => {
-            if (token.current !== wait) return;
-            queuedKey.current = "";
-            start(src);
-          },
-          { once: true },
-        );
+      if (afterCurrent && playing && !playing.paused && !playing.ended) {
+        if (queued.current?.src === src) return;
+        clearQueue();
+        const controller = new AbortController();
+        queued.current = { src, controller };
+        playing.addEventListener("ended", () => start(src), {
+          once: true,
+          signal: controller.signal,
+        });
         return;
       }
       start(src);
     },
-    [enabled, start],
+    [clearQueue, enabled, start],
   );
 
   const toggle = useCallback(() => {
-    if (enabled) current.current?.pause();
+    if (enabled) {
+      clearQueue();
+      current.current?.pause();
+    }
     localStorage.setItem(preference, enabled ? "off" : "on");
     setEnabled(!enabled);
-  }, [enabled]);
+  }, [clearQueue, enabled]);
 
   return { enabled, toggle, play, say };
 }
