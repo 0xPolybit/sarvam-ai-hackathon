@@ -72,17 +72,12 @@ const tabs = [
   { screen: "coach", label: "Coach", icon: Message01Icon },
 ] as const;
 
-function LaunchScreen({ pending }: { pending: boolean }) {
-  const [visible, setVisible] = useState(true);
-  useEffect(() => {
-    const timer = setTimeout(() => setVisible(false), 1000);
-    return () => clearTimeout(timer);
-  }, []);
-  return visible || pending ? (
-    <div className="launch" data-pending={pending} aria-hidden="true">
+function LaunchScreen() {
+  return (
+    <div className="launch" aria-hidden="true">
       <Logo size={54} />
     </div>
-  ) : null;
+  );
 }
 
 export default function Page() {
@@ -113,12 +108,9 @@ export default function Page() {
     return () => controller.abort();
   }, [attempt]);
 
-  const [showLaunch, setShowLaunch] = useState(true);
-  const passEntry = useCallback(() => {
-    setShowLaunch(false);
-    setEntry("passed");
-  }, []);
+  const passEntry = useCallback(() => setEntry("passed"), []);
 
+  if (entry === "checking") return <LaunchScreen />;
   if (typeof entry === "object") return <EntryGate siteKey={entry.siteKey} onPassed={passEntry} />;
   if (entry === "error") {
     return (
@@ -136,12 +128,7 @@ export default function Page() {
       </main>
     );
   }
-  return (
-    <>
-      {entry === "passed" && <ParleyApp />}
-      {showLaunch && <LaunchScreen pending={entry === "checking"} />}
-    </>
-  );
+  return <ParleyApp />;
 }
 
 function ParleyApp() {

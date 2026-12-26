@@ -313,15 +313,20 @@ test("first launch teaches Good morning, greets by name, and saves progress", as
   await expect(page.locator("h1")).toHaveText("Getting around");
 });
 
-test("branding only appears during the one-second launch", async ({ page }) => {
-  await page.clock.install();
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.clock.pauseAt(new Date(Date.now() + 2000));
+test("launch screen covers the entry check and leaves when it passes", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/entry", async (route) => {
+    await held;
+    await route.fulfill({ json: { required: false, passed: true, siteKey: null } });
+  });
   await page.goto("/");
   await expect(page.locator(".launch .logo")).toHaveText("parley");
-  await page.clock.runFor(999);
-  await expect(page.locator(".launch")).toBeVisible();
-  await page.clock.runFor(1);
+  await expect(page.locator(".language-grid")).toHaveCount(0);
+  release();
+  await expect(page.locator(".language-grid")).toBeVisible();
   await expect(page.locator(".logo")).toHaveCount(0);
   await chooseOneKnownLanguage(page, "Bengali");
   await expect(page.locator(".logo")).toHaveCount(0);

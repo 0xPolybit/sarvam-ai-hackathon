@@ -358,6 +358,10 @@ input[data-right="true"] {
 main:is(.home, .interface, .city) {
   background: var(--sky);
 }
+/* The welcome screen lists every script at once. System fonts keep it light until a route is chosen. */
+main:is(.home, .interface, .city, .sample, .name) [lang]:not([lang="en"]) {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
 .hello .journey {
   width: 100%;
   margin-bottom: -28px;
@@ -1048,13 +1052,6 @@ input:focus-visible {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .launch[data-pending="false"] {
-    animation: launch-exit 1s ease-in both;
-  }
-  @keyframes launch-exit {
-    0%, 85% { opacity: 1; }
-    100% { opacity: 0; visibility: hidden; }
-  }
   .chapter-scene .sign-right {
     --offset: 9px;
     animation: point 3s ease-in-out infinite;
@@ -1130,7 +1127,7 @@ input:focus-visible {
     transition: transform 0.35s var(--spring);
   }
   /* First paint only. After that, view transitions move the screens. */
-  html:not([data-nav]) :is(.content, .hero, .sheet) {
+  html:not([data-nav]) :is(.content, .hero) {
     animation: enter 0.24s var(--ease-out);
   }
   .step {
