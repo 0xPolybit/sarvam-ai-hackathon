@@ -1212,6 +1212,20 @@ test("ticket revision samples up to four unique earned phrases", async ({
   }
 });
 
+test("damaged ticket data preserves valid earned milestones", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("parley", "hi");
+    localStorage.setItem("parley-hi-Getting around", JSON.stringify({
+      completed: [0, 0, -1, 999], earnedAt: { 0: "invalid" }, pending: {}, punched: null,
+    }));
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "My tickets" }).click();
+  await expect(page.locator(".ticket-mini")).toHaveCount(1);
+  await page.locator(".ticket-mini").click();
+  await expect(page.getByText("Earned date unavailable")).toBeVisible();
+});
+
 test("a malformed chapter save leaves the route and other chapters available", async ({
   page,
 }) => {

@@ -180,9 +180,28 @@ const empty = {
 
 function readSavedProgress(
   key: string,
+  limit: number,
+  phraseCount: number,
 ): Partial<typeof empty> & { done?: number } {
   try {
-    return JSON.parse(localStorage.getItem(key) || "{}") ?? {};
+    const saved = JSON.parse(localStorage.getItem(key) || "{}");
+    const ids = (value: unknown, count = phraseCount) =>
+      Array.isArray(value)
+        ? [...new Set<number>(value.filter((n) => Number.isInteger(n) && n >= 0 && n < count))]
+        : [];
+    const earnedAt: Record<number, string> = {};
+    for (const [id, date] of Object.entries(saved.earnedAt ?? {})) {
+      if (typeof date === "string" && Number.isFinite(Date.parse(date)))
+        earnedAt[Number(id)] = date;
+    }
+    return {
+      completed: Array.isArray(saved.completed) ? ids(saved.completed, limit) : undefined,
+      done: Number.isInteger(saved.done) ? Math.min(limit, Math.max(0, saved.done)) : 0,
+      pending: ids(saved.pending),
+      punched: ids(saved.punched),
+      score: Number.isFinite(saved.score) ? saved.score : 0,
+      earnedAt,
+    };
   } catch {
     return {};
   }
@@ -191,12 +210,16 @@ function readSavedProgress(
 // Older saves counted a prefix of each road. The two roads can have different
 // amounts of progress, so retain individual milestones when combining them.
 function readProgress(base: string, chapter: Chapter): typeof empty {
-  const saved = readSavedProgress(base + "-" + chapter);
+  const saved = readSavedProgress(
+    base + "-" + chapter,
+    moduleCount(chapter),
+    chapters[chapter].length + (chapter === "Getting around" ? lessonTitles.length : 0),
+  );
   if (saved.completed) return { ...empty, ...saved };
-  const completed = Array.from({ length: saved.done ?? 0 }, (_, i) => i);
+  const completed = Array.from({ length: Math.min(saved.done ?? 0, chapters[chapter].length * 4 / 3) }, (_, i) => i);
   if (chapter !== "Getting around") return { ...empty, ...saved, completed };
 
-  const ride = readSavedProgress(base);
+  const ride = readSavedProgress(base, 7, lessonTitles.length);
   const oldRide = Array.from({ length: ride.done ?? 0 }, (_, i) =>
     i < 5 ? lessonModule(i) : rideStart + i - 5,
   );
