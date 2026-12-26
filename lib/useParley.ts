@@ -550,7 +550,8 @@ export function useParley(play: (effect: SoundEffect) => void) {
     const result = respond(step, choice, fare, solo ? 170 : 210);
     if (result.step === step) {
       pick(choice);
-      return wrong(close);
+      wrong(close);
+      return false;
     }
     if (choice === -1) {
       play("piece");
@@ -567,6 +568,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
       if (result.step === 6) show("reward");
       else setStep(result.step);
     }, result.step === 6);
+    return true;
   }
   function submit(value = answer, spoken = false) {
     const given = value.trim();
@@ -579,7 +581,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
         : isCloseAnswer(given, phrases[expected]));
     if (screen === "ride") {
       const found = phrases.findIndex((phrase) => matches(given, phrase));
-      turn(found < 0 ? 99 : found, close);
+      return turn(found < 0 ? 99 : found, close);
     } else if (matches(given, phrases[expected])) {
       if (test) {
         if (step === 2) record();
@@ -592,7 +594,11 @@ export function useParley(play: (effect: SoundEffect) => void) {
         if (step === 6) record();
         settle(advance, step === 6);
       }
-    } else wrong(close);
+      return true;
+    } else {
+      wrong(close);
+      return false;
+    }
   }
   function edit(value: string) {
     type(value);

@@ -81,7 +81,7 @@ The browser saves your language choices, name, and lesson progress. Reloading pa
 
 ### Learn from what you know
 
-A Bengali speaker and a Hindi speaker see different explanations of the same Kannada phrase. In each seven-step lesson, you hear the phrase, connect it to your language, match its meaning, build it from pieces, type it once, and then answer the remaining recall prompts by speaking. Each module keeps one typed phrase answer and uses voice for the other phrase steps. Typed answers that are close but misspelled get a spelling hint. Spoken answers are recorded in the browser and checked with Sarvam Saaras speech-to-text. Phrases you miss come back in later lessons.
+A Bengali speaker and a Hindi speaker see different explanations of the same Kannada phrase. In each seven-step lesson, you hear the phrase, connect it to your language, match its meaning, build it from pieces, type it once, and then answer the remaining recall prompts by speaking. Each module keeps one typed phrase answer and uses voice for the other phrase steps. Typed answers that are close but misspelled get a spelling hint. Spoken answers are recorded in the browser and checked with Sarvam Saaras speech-to-text. If a spoken answer misses in a lesson, checkpoint, or solo ride, Prism compares the recognized text with the intended meaning. A confident result adds a retry hint. The existing answer check still determines whether you advance. Phrases you miss come back in later lessons.
 
 ![The same Kannada phrase explained in Bengali and in Hindi, beside the ticket collection](docs/screenshots/bridge.png)
 
@@ -119,6 +119,7 @@ Progress is saved in your browser, separately for each route and chapter. The sp
 | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Voices 458 lesson, onboarding, and ride clips, the personalized onboarding greeting, and Coach audio buttons | Phrase clips play locally. Live speech uses `/api/say` and `/api/speak` |
 | [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b) | Explains phrases and checks whether Coach requests and replies stay within Parley's scope | Live via `/api/coach` |
 | [Mayura and Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Mayura handles direct translations, with Sarvam Translate used for Urdu. Transliteration writes Coach pronunciations in the app language script. Sarvam Translate also helped draft the committed course translations and Urdu pronunciation text | Live in Coach and offline during content preparation |
+| [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) | Compares a missed spoken answer with the expected meaning and chooses a retry hint when confident | Live via `/api/stt/retry` |
 | [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes spoken phrase answers to check pronunciation in lessons, tests, the solo ride, and the ticket quiz | Live via `/api/stt`; also available through [`sarvam:transcribe`](scripts/transcribe.mjs) |
 
 Provider requests use [`server/sarvam.ts`](server/sarvam.ts), which keeps the API key on the server.
@@ -182,7 +183,7 @@ npx playwright install chromium
 npx playwright test               # routes and lessons in a real browser
 ```
 
-The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The suite includes 16 Node tests and 42 Playwright browser tests. It covers first-run progress, Coach history and refusals, audio coverage, speech transcript matching, and the learning routes. Provider calls are mocked in the tests.
+The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The suite includes 17 Node tests and 43 Playwright browser tests. It covers first-run progress, Coach history and refusals, audio coverage, speech transcript matching, and the learning routes. Provider calls are mocked in the tests.
 
 ## Hackathon status
 
@@ -191,7 +192,7 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 | Points area | How it scores | Where Parley stands |
 | --- | --- | --- |
 | Project stage | Started **10** · Building **30** · Shipped **50** | **Building (30)**: public repo calls Sarvam APIs and the core experience works end to end; demo video and README setup steps are in place. Final submission is still to be sent for Shipped. |
-| Sarvam products | **10** each for the first 3 products a feature really uses, then **5** each | **4 product families (35)**: **Bulbul** (recordings, greeting, Coach audio), **Sarvam 105B** (Coach explanations and checks), **Mayura / Sarvam Translate** (translation and transliteration), **Saaras** (spoken pronunciation checks). |
+| Sarvam products | **10** each for the first 3 products a feature really uses, then **5** each | **5 product families (40)**: **Bulbul** (recordings, greeting, Coach audio), **Sarvam 105B** (Coach explanations and checks), **Mayura / Sarvam Translate** (translation and transliteration), **Saaras** (spoken phrase transcription), **Prism** (retry hints). |
 | Build streak | **5** per day you commit, **15** bonus for all 5 days | Commit daily through Dec 30; 5/5 days would earn 25 + 15 = 40. |
 | Indian languages | **2** per language that works, up to 10 languages | **10 languages (20 max)**: Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, Telugu, and Urdu all work as home and target languages. |
 | Live link | **10** once | Not available yet. |

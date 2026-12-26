@@ -269,15 +269,17 @@ export default function Page() {
       />
     </form>
   );
+  const spokenGoal = phrases[screen === "ride" ? Math.min(step, 5) : parley.expected];
   const voiceAnswer = (
     <VoiceAnswer
       key={`${screen}-${step}-${id}-${parley.expected}-${moduleId}-${test ? "t" : "l"}`}
       language={target}
       disabled={confirmed}
       t={t}
+      retryGoal={spokenGoal}
       onResult={(transcript) => {
         parley.edit(transcript);
-        parley.submit(transcript, true);
+        return parley.submit(transcript, true);
       }}
     />
   );

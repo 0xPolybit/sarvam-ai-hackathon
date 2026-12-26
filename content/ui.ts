@@ -149,6 +149,8 @@ export const messages = {
   "Back to lessons": ["पाठ पर लौटें", "পাঠে ফিরুন"],
   "Check answer": ["जाँचें", "মিলিয়ে নিন"],
   "Try again": ["फिर कोशिश करें", "আবার চেষ্টা করুন"],
+  "The meaning was close. Try the lesson phrase.": ["अर्थ क़रीब था। पाठ वाला वाक्य बोलकर देखें।", "অর্থটা কাছাকাছি ছিল। পাঠের বাক্যটি বলার চেষ্টা করুন।"],
+  "That means something different. Aim for “{meaning}”.": ["इसका अर्थ अलग है। “{meaning}” कहने की कोशिश करें।", "এর অর্থ আলাদা। “{meaning}” বলতে চেষ্টা করুন।"],
   "So close! Check your spelling.": [
     "बहुत करीब! अपनी वर्तनी जांचें।",
     "প্রায় হয়ে গিয়েছিল! বানানটা ভালো করে দেখো।",

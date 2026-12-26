@@ -114,3 +114,23 @@ test("invalid input, provider failures, and malformed replies are handled", asyn
   );
   await assert.rejects(malformed.synthesize("नमस्ते", "hi-IN"), /invalid WAV/);
 });
+
+test("Prism only returns supported, confident speech retry hints", async () => {
+  for (const [choice, probability, expectedHint] of [
+    ["same", 0.9, "same"],
+    ["different", 0.84, "different"],
+    ["same", 0.55, null],
+    ["unclear", 0.98, null],
+    ["invented", 0.99, null],
+  ]) {
+    const client = createSarvamClient("fixture-key", async (url, request) => {
+      assert.equal(url, "https://api.sarvam.ai/v2/systemone");
+      const body = JSON.parse(request.body);
+      assert.equal(body.model, "sarvam-prism");
+      assert.deepEqual(body.state, { transcript: "ಹಲೋ", expected: "ನಮಸ್ಕಾರ", meaning: "Hello" });
+      assert.equal(body.questions.intent.type, "choice");
+      return Response.json({ answers: { intent: { type: "choice", choice, probabilities: { [choice]: probability } } } });
+    });
+    assert.equal(await client.speechRetry("ಹಲೋ", "ನಮಸ್ಕಾರ", "Hello"), expectedHint);
+  }
+});

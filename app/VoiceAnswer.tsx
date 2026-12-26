@@ -25,17 +25,21 @@ export function VoiceAnswer({
   language,
   disabled = false,
   onResult,
+  retryGoal,
   t,
 }: {
   language: string;
   disabled?: boolean;
-  onResult: (transcript: string) => void;
+  onResult: (transcript: string) => boolean | void;
+  retryGoal?: { native: string; meaning: string };
   t: (
     message: Parameters<typeof translate>[1],
     values?: Parameters<typeof translate>[2],
   ) => string;
 }) {
   const [state, setState] = useState<VoiceState>("idle");
+  const [hint, setHint] = useState("");
+  const hintRequest = useRef<AbortController | null>(null);
   const [heard, setHeard] = useState("");
   const [message, setMessage] = useState("");
   const recorder = useRef<MediaRecorder | null>(null);
@@ -53,6 +57,7 @@ export function VoiceAnswer({
     alive.current = true;
     return () => {
       alive.current = false;
+      hintRequest.current?.abort();
       clearTimeout(timer.current);
       if (recorder.current && recorder.current.state !== "inactive") {
         recorder.current.onstop = null;
@@ -146,7 +151,8 @@ export function VoiceAnswer({
       setHeard(transcript);
       setMessage("");
       setState("idle");
-      onResult(transcript);
+      if (onResult(transcript) === false && retryGoal)
+        void requestHint(transcript, retryGoal);
     } catch {
       if (alive.current) {
         setState("idle");
@@ -155,7 +161,29 @@ export function VoiceAnswer({
     }
   }
 
+  async function requestHint(transcript: string, goal: { native: string; meaning: string }) {
+    const controller = new AbortController();
+    hintRequest.current = controller;
+    try {
+      const response = await fetch("/api/stt/retry", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ transcript, expected: goal.native, meaning: goal.meaning }),
+        signal: controller.signal,
+      });
+      if (!response.ok) return;
+      const result = await response.json();
+      if (!alive.current || controller.signal.aborted) return;
+      if (result.hint === "same") setHint(t("The meaning was close. Try the lesson phrase."));
+      if (result.hint === "different") setHint(t("That means something different. Aim for “{meaning}”.", { meaning: goal.meaning }));
+    } catch {
+      // The regular retry is already visible.
+    }
+  }
+
   async function start() {
+    hintRequest.current?.abort();
+    setHint("");
     setMessage("");
     if (
       !navigator.mediaDevices?.getUserMedia ||
@@ -259,6 +287,7 @@ export function VoiceAnswer({
           <span>{t("Heard")}:</span> <b>{heard}</b>
         </p>
       )}
+      {hint && <p className="voice-heard" aria-live="polite">{hint}</p>}
       {message && (
         <p className="voice-message" role="alert">
           {message}

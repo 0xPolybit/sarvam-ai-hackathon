@@ -11,6 +11,7 @@ const sampleWav = readFileSync(
 const nextTranscript = new WeakMap<Page, string>();
 
 test.beforeEach(async ({ page }) => {
+  await page.route("**/api/stt/retry", (route) => route.fulfill({ json: { hint: null } }));
   await page.route("**/api/say", (route) =>
     route.fulfill({
       status: 200,
@@ -1247,4 +1248,31 @@ test("Delhi recall uses Bengali cues when the interface is Hindi", async ({
     await typeAnswer(page, "wrong");
     await expect(page.getByRole("status")).toHaveText("फिर कोशिश करें");
   }
+});
+
+test("a confident Prism hint appears only after a spoken answer misses", async ({ page }) => {
+  let hintCalls = 0;
+  await page.route("**/api/stt/retry", (route) => {
+    hintCalls++;
+    expect(route.request().postDataJSON()).toMatchObject({ transcript: "Goodbye" });
+    return route.fulfill({ json: { hint: "different" } });
+  });
+  await page.addInitScript(() => {
+    localStorage.setItem("parley", "hi");
+    localStorage.setItem("parley-hi-Getting around", JSON.stringify({ completed: [0, 1, 2] }));
+  });
+  await page.goto("/");
+  await page.locator(".stop").nth(3).click();
+  const prompts = new Map(course.slice(0, 3).map(item => [
+    item.meaning.en.replace("{place}", "MG Road"), item.roman,
+  ]));
+  await expect(page.locator(".step h2")).toBeVisible();
+  await typeAnswer(page, prompts.get(await page.locator(".step h2").innerText())!);
+  await expect(page.locator(".voice-button")).toBeVisible();
+  await speak(page, "Goodbye");
+  await expect(page.getByText(/That means something different/)).toBeVisible();
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "2");
+  await speak(page, prompts.get(await page.locator(".step h2").innerText())!);
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "3");
+  expect(hintCalls).toBe(1);
 });
