@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   chapters,
   chapterStops,
@@ -111,6 +111,35 @@ function rideSource(home: Language, target: Target): RideSource[] {
     }));
   return entries.map((entry) => ({ ...entry, bridge: undefined }));
 }
+function localizedRide(lang: Language, target: Target) {
+  return rideSource(lang, target).map((entry) => {
+    const shared = sharedRideMeaning[entry.meaning.en];
+    const generated = rideMeanings[entry.meaning.en] ?? {};
+    const meaning = Object.fromEntries(
+      appLanguages.map((language) => [
+        language,
+        language === "en"
+          ? entry.meaning.en
+          : (entry.meaning[language] ??
+            (language === "hi" || language === "bn"
+              ? shared?.[language]
+              : undefined) ??
+            generated[language] ??
+            entry.meaning.en),
+      ]),
+    ) as Record<AppLanguage, string>;
+    const bridge: Record<AppLanguage, string> = entry.bridge
+      ? (Object.fromEntries(
+          appLanguages.map((language) => [
+            language,
+            entry.bridge?.[language] ?? entry.bridge?.en ?? meaning[language],
+          ]),
+        ) as Record<AppLanguage, string>)
+      : genericBridge(target, entry.roman, meaning);
+    return { ...entry, meaning, bridge };
+  });
+}
+
 export type Screen =
   | "home"
   | "interface"
@@ -274,32 +303,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
   const ridePhrase = travel && id < 5;
   const route = cities[target];
   const place = solo ? route.rematch : route.place;
-  const entries = rideSource(lang, target).map((entry) => {
-    const shared = sharedRideMeaning[entry.meaning.en];
-    const generated = rideMeanings[entry.meaning.en] ?? {};
-    const meaning = Object.fromEntries(
-      appLanguages.map((language) => [
-        language,
-        language === "en"
-          ? entry.meaning.en
-          : (entry.meaning[language] ??
-            (language === "hi" || language === "bn"
-              ? shared?.[language]
-              : undefined) ??
-            generated[language] ??
-            entry.meaning.en),
-      ]),
-    ) as Record<AppLanguage, string>;
-    const bridge: Record<AppLanguage, string> = entry.bridge
-      ? (Object.fromEntries(
-          appLanguages.map((language) => [
-            language,
-            entry.bridge?.[language] ?? entry.bridge?.en ?? meaning[language],
-          ]),
-        ) as Record<AppLanguage, string>)
-      : genericBridge(target, entry.roman, meaning);
-    return { ...entry, meaning, bridge };
-  });
+  const entries = useMemo(() => localizedRide(lang, target), [lang, target]);
   const recallLanguage: AppLanguage = appLanguage === target ? lang : appLanguage;
   const rideLessons = entries.map((entry) => {
     const meaning = (language: AppLanguage) =>
@@ -321,7 +325,10 @@ export function useParley(play: (effect: SoundEffect) => void) {
     message: Parameters<typeof translate>[1],
     values?: Parameters<typeof translate>[2],
   ) => translate(appLanguage, message, values);
-  const chapterEntries = chapterStops(target, chapter);
+  const chapterEntries = useMemo(
+    () => chapterStops(target, chapter),
+    [target, chapter],
+  );
   const topicLessons = chapterEntries.map((entry) => {
     const meanings = {
       Directions: "Where is the station?",
