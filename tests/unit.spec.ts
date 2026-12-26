@@ -101,12 +101,15 @@ for (const lang of ["bn", "hi"] as const)
         await finishOnboarding(page);
         await page.locator(".primary").click();
         for (const [i, p] of items.slice(0, 5).entries()) {
+          await expect(page.locator(".pom")).toHaveAttribute("data-vehicle", "auto");
           await page.locator(".primary").click();
           await expect(page.getByText(p.bridge)).toBeVisible();
+          await expect(page.locator(".pom")).toHaveAttribute("data-vehicle", "taxi");
           await expect(page.locator("h1")).toHaveCount(1);
           await page.locator(".primary").click();
           await click(items[(i + 1) % 5].meaning);
           await expect(page.getByRole("status")).toContainText("Try again");
+          await expect(page.locator(".pom")).toHaveAttribute("data-vehicle", "toto");
           await expect(page.locator('[data-wrong="true"]')).toHaveText(
             items[(i + 1) % 5].meaning,
           );
@@ -122,6 +125,7 @@ for (const lang of ["bn", "hi"] as const)
           await expect(
             page.getByRole("heading", { name: "Put it together" }),
           ).toBeVisible();
+          await expect(page.locator(".pom")).toHaveAttribute("data-vehicle", "bus");
           for (const part of other
             ? i === 0
               ? hindi

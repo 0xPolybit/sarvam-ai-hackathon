@@ -220,6 +220,9 @@ function ParleyApp() {
     />
   );
   const returnToMap = parley.next < 0 || parley.next <= moduleId;
+  const companions = test
+    ? (["auto", "taxi", "toto"] as const)
+    : (["auto", "taxi", "toto", "bus", "taxi", "auto", "toto", "bus"] as const);
   const mood = error
     ? "oops"
     : confirmed
@@ -945,7 +948,7 @@ function ParleyApp() {
       {screen === "lesson" && (
         <section className="content" key={id}>
           <div className="ask">
-            <Pom mood={mood} size={88} />
+            <Pom vehicle={companions[step]} mood={mood} size={88} />
             <div className="bubble">
               {!test && parley.reply && !error && (
                 <span className="praise" key={step}>
