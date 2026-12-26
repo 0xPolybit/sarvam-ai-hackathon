@@ -884,6 +884,55 @@ for (const [route, locale, label, firstPhrase] of [
   });
 }
 
+test("Hindi voice ride plays driver replies and completes a spoken ride", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    localStorage.setItem("parley", "bn-hi");
+    localStorage.setItem("parley-bn-hi-Getting around", JSON.stringify({ completed: [20] }));
+  });
+  const expected = [
+    { spoken: "रेलवे स्टेशन जाना है", line: "रेलवे स्टेशन तक डेढ़ सौ रुपये लगेंगे।", phase: 1 },
+    { spoken: "कुछ कम कर दीजिए", line: "ठीक है, एक सौ बीस रुपये। चलें?", phase: 2 },
+    { spoken: "हाँ चलिए", line: "ठीक है, स्टेशन के मुख्य दरवाज़े पर छोड़ दूँगा।", phase: 3 },
+  ];
+  const audio: string[] = [];
+  await page.route("**/api/speak", (route) => {
+    const { text, language } = route.request().postDataJSON();
+    expect(language).toBe("hi");
+    audio.push(text);
+    return route.fulfill({ contentType: "audio/wav", body: sampleWav });
+  });
+  let current = 0;
+  await page.route("**/api/voice-ride", (route) => {
+    const { phase, transcript } = route.request().postDataJSON();
+    expect(phase).toBe(current);
+    expect(transcript).toBe(expected[current].spoken);
+    const { line, phase: next } = expected[current++];
+    return route.fulfill({ json: { line, phase: next } });
+  });
+
+  await page.goto("/");
+  const open = page.getByRole("button", { name: "Practice a voice ride", exact: true });
+  await open.click();
+  const dialog = page.getByRole("dialog", { name: "Practice a voice ride" });
+  await expect(dialog.locator(".voice-button")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Start practice" }).click();
+  await expect(dialog.getByText("नमस्ते! आपको कहाँ जाना है?")).toBeVisible();
+  for (const turn of expected) {
+    await speak(page, turn.spoken);
+    await expect(dialog.getByText(turn.line, { exact: true })).toBeVisible();
+  }
+  await expect(dialog.getByRole("status")).toHaveText("Ride complete!");
+  await expect(dialog.locator(".voice-button")).toHaveCount(0);
+  await expect.poll(() => audio.length).toBe(4);
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(open).toBeFocused();
+  expect(await page.evaluate(() => JSON.parse(
+    localStorage.getItem("parley-bn-hi-Getting around")!,
+  ).completed)).toEqual([20]);
+});
+
 test("Getting around offers a local dubbed conversation before the first test", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [route, target, station] of [

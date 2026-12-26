@@ -45,6 +45,7 @@ import { TicketBook } from "./TicketBook";
 import { Ticket } from "./Ticket";
 import { Listen } from "./Listen";
 import { VoiceAnswer } from "./VoiceAnswer";
+import { VoiceRide } from "./VoiceRide";
 
 const greetings = {
   bn: "নমস্কার!",
@@ -831,6 +832,9 @@ function ParleyApp() {
               })}
             </p>
             {!beforeFirstTest && conversationButton}
+            {chapter === "Getting around" && target === "hi" && completed.includes(rideStart) && (
+              <VoiceRide t={t} enabled={sound.enabled} stopAudio={sound.stop} />
+            )}
           </div>
           <ChapterScene chapter={chapter} />
           <RoadMap

@@ -134,6 +134,12 @@ Open **Getting around** on a Hindi or Kannada route and choose **Listen to a con
 
 The two clips are local exports from one Sarvam Content Studio dubbing job. Playback makes no API calls. To regenerate them, install FFmpeg and run `node --env-file-if-exists=.env.local scripts/dub-conversation.mjs --live`. This starts a paid dubbing job. To download exports again, pass `--resume <job-id>` instead.
 
+### Voice agents
+
+After completing the guided ride in **Getting around** on a Hindi route, open **Practice a voice ride** for a one-minute conversation with an auto driver. Say your destination, ask about the fare, and agree on the ride. You can replay the driver's lines or read the text as you go.
+
+This practice uses the app's Saaras speech recognition, Sarvam 105B dialogue, and Bulbul playback. Set `SARVAM_API_KEY` and allow microphone access. Closing the practice ends playback and recording.
+
 ## Built with Sarvam
 
 | Product | What it does here | Where it runs |
@@ -258,7 +264,7 @@ npx playwright install chromium
 npx playwright test               # routes and lessons in a real browser
 ```
 
-The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 25 Node tests and 54 Playwright tests cover onboarding with up to three known languages, route and landmark selection, canceling route changes, entry verification and retry, course and recording coverage, listening playback and retries, spoken answers, the ticket quiz and roleplay, and Coach history, photo reading, and dictation. Provider calls are mocked in the tests.
+The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 25 Node tests and 55 Playwright tests cover onboarding with up to three known languages, route and landmark selection, canceling route changes, entry verification and retry, course and recording coverage, listening playback and retries, spoken answers, the ticket quiz and roleplay, and Coach history, photo reading, and dictation. Provider calls are mocked in the tests.
 
 ## Hackathon status
 

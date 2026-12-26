@@ -130,6 +130,9 @@ export const messages = {
 
   Sound: ["ध्वनि", "শব্দ"],
   Listen: ["सुनिए", "শুনুন"],
+  "Practice a voice ride": ["बोलकर ऑटो की सवारी का अभ्यास करें", "কথা বলে অটোযাত্রা অনুশীলন করুন"],
+  "Tell the driver where you’re going and ask about the fare in Hindi.": ["ड्राइवर को अपनी मंज़िल बताइए और हिंदी में किराया पूछिए।", "চালককে আপনার গন্তব্য বলুন এবং হিন্দিতে ভাড়া জিজ্ঞেস করুন।"],
+  "One minute. Your spoken replies are sent to Sarvam.": ["एक मिनट। आपके बोले गए जवाब Sarvam को भेजे जाते हैं।", "এক মিনিট। আপনার বলা উত্তর Sarvam-এ পাঠানো হয়।"],
   "Listen to a conversation": ["बातचीत सुनें", "কথোপকথন শুনুন"],
   "Read transcript": ["बातचीत पढ़ें", "কথোপকথন পড়ুন"],
   "Audio unavailable. You can read the transcript.": ["ऑडियो उपलब्ध नहीं है। आप बातचीत पढ़ सकते हैं।", "অডিও পাওয়া যাচ্ছে না। কথোপকথন পড়তে পারেন।"],
