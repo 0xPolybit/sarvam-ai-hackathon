@@ -36,11 +36,11 @@ Parley is a mobile-first web app for the conversations you need in a new Indian 
 - **Coach tools** read signs, menus, and tickets from [a photo](#read-a-photo), and turn short recordings into [editable drafts](#say-it-then-edit-it).
 - **Automatic phrase audio**, replay buttons, sound-effect toggle, saved per-route progress with recovery from damaged saves, and reduced-motion support.
 
-[![Preview of the Parley demo video](docs/video/preview.gif)](docs/video/parley-day-1.mp4)
+[![Preview of the Parley demo video](docs/video/preview.gif)](docs/video/parley-demo.mp4)
 
 **[Try Parley live](https://parley.swastikbiswas962.workers.dev/)** · **[Watch the launch demo](https://x.com/0xSwastikBiswas/status/2136523328634655222)**
 
-The [day 1 walkthrough](docs/video/parley-day-1.mp4) is also available in this repo (57 seconds, with sound).
+Watch the [demo video](docs/video/parley-demo.mp4) (50 seconds, with sound), or the earlier [day 1 walkthrough](docs/video/parley-day-1.mp4) (57 seconds).
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [AI language coach](#ai-language-coach) · [Built with Sarvam](#built-with-sarvam) · [Tests](#tests) · [Hackathon status](#hackathon-status)
 
@@ -302,7 +302,7 @@ The estimated leaderboard subtotal for **Dec 26, 2026** is **140 points**, pendi
 | Build streak | **5** per commit day, plus **15** for all 5 days | **10 estimated** from public commits on Dec 25 and 26 (IST). Five days would earn 40. |
 | Indian languages | **2** per language that works, up to 10 languages | **10 languages (20 max)**: Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, Telugu, and Urdu all work as home and target languages. |
 | Live link | **10** once | [Parley is live](https://parley.swastikbiswas962.workers.dev/). Any points for the link are pending organiser review. |
-| Demo video + README | **10** for a demo video and **5** for setup instructions | **15 estimated** for the [day 1 walkthrough](docs/video/parley-day-1.mp4) and the [Quick start](#quick-start) and [API key](#api-key) steps. The walkthrough predates the new Coach tools and ticket roleplay. |
+| Demo video + README | **10** for a demo video and **5** for setup instructions | **15 estimated** for the [demo video](docs/video/parley-demo.mp4) and the [Quick start](#quick-start) and [API key](#api-key) steps. The video covers all ten languages and reading a sign with Coach. It does not show ticket roleplay. |
 | Project score | **0–50** from judges, up to 10 each on five questions | Evidence below; final score comes from review. |
 | Social posts | **4** each, up to **5** per day, resetting at midnight IST | Approved posts count after submission. [Add a tagged post](https://www.sarvam.ai/year-end-hackathon#update). |
 | Product feedback | **10** once | [Submit Sarvam product feedback](https://tally.so/r/EqK2bo) with the registered email when ready. |
@@ -317,7 +317,6 @@ The estimated leaderboard subtotal for **Dec 26, 2026** is **140 points**, pendi
 
 **Next**
 
-- Refresh the walkthrough to cover all ten languages and the newer Coach tools.
 - Get fluent-speaker review for new phrases, machine-drafted translations, and explanations.
 - Send the final submission once the submission form is shared.
 
