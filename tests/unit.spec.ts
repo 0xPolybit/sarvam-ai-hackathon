@@ -1082,8 +1082,10 @@ test("phrase recordings play on tickets, lessons, rides, and review", async ({
   await listen("Namaskara", "kn");
   await page.keyboard.press("Escape");
 
-  // The phrase card and the roman prompt in a lesson play on their own too.
+  // Reopening the same ticket should replay its recording.
+  await page.evaluate(() => { document.title = ""; });
   await page.locator(".ticket-mini").first().click();
+  await expect(page).toHaveTitle(/\/audio\/kn\/[a-f0-9]{12}\.wav$/);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Your route" }).click();
   await page.evaluate(() => {

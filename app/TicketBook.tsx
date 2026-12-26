@@ -113,13 +113,6 @@ export function TicketBook({
     next.current?.focus();
   }
 
-  const detailPhrase = detail === null ? null : phrases[detail].native;
-  useEffect(() => {
-    if (!detailPhrase) return;
-    const src = phraseAudio(language, detailPhrase);
-    if (src) say(src);
-  }, [detailPhrase, language, say]);
-
   const resultPhrase =
     detail === null && result !== null ? question.native : null;
   useEffect(() => {
@@ -158,6 +151,8 @@ export function TicketBook({
             onClick={() => {
               flushSync(() => setDetail(n));
               dialog.current?.showModal();
+              const src = phraseAudio(language, phrases[n].native);
+              if (src) say(src);
             }}
           >
             {phrases[n].native}
@@ -169,7 +164,11 @@ export function TicketBook({
           detail === null ? "ticket-dialog" : "ticket-dialog ticket-expanded"
         }
         ref={dialog}
-        onClose={() => {
+        onClose={(event) => {
+          if (event.currentTarget.open) return;
+          setQuiz([]);
+          setIndex(0);
+          setResult(null);
           sceneRequest.current?.abort();
           sceneRequest.current = null;
           setSituation(null);
