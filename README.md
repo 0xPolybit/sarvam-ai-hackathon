@@ -170,7 +170,7 @@ For a hosted deployment, add `SARVAM_API_KEY` as a server-side environment varia
 
 Deploy Parley as a **Cloudflare Worker** (not a Pages static site), because the Coach, speech, photo, dictation, and roleplay features need the server API routes. The repo already includes the Workers build with vinext.
 
-1. Put your server values in `.env.local` (`SARVAM_API_KEY`, and the Turnstile keys if you use the entry check). Add `NEXT_PUBLIC_SITE_URL=https://your-worker.your-subdomain.workers.dev` if you want link previews to use the deployed URL.
+1. Put your server values in `.env.local` (`SARVAM_API_KEY`, and the Turnstile keys if you use the entry check). The Worker config sets `NEXT_PUBLIC_SITE_URL` to `https://parley.swastikbiswas962.workers.dev` for link previews.
 2. Sign in to Cloudflare once: `npx cf auth login`
 3. Deploy: `npm run deploy`
 

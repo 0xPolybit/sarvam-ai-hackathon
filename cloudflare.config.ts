@@ -13,6 +13,7 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      NEXT_PUBLIC_SITE_URL: bindings.text("https://parley.swastikbiswas962.workers.dev"),
       SARVAM_API_KEY: bindings.secret(),
       TURNSTILE_SITE_KEY: bindings.secret(),
       TURNSTILE_SECRET_KEY: bindings.secret(),
