@@ -14,6 +14,7 @@ const speechCodes: Record<LanguageCode, SpeechLanguage> = {
   ml: "ml-IN",
 };
 
+export const maxDuration = 30;
 let windowStart = 0;
 let calls = 0;
 

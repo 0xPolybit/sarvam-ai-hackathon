@@ -7,6 +7,7 @@ import {
 import { isSituation, shortText } from "../../../lib/situation";
 import { createSarvamClient } from "../../../server/sarvam";
 
+export const maxDuration = 30;
 let windowStart = 0;
 let calls = 0;
 

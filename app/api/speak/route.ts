@@ -18,6 +18,7 @@ const voices: Record<
   ml: { code: "ml-IN", speaker: "anagha_ml_companion" },
 };
 
+export const maxDuration = 30;
 let windowStart = 0;
 let calls = 0;
 

@@ -1,5 +1,6 @@
 import { createSarvamClient } from "../../../../server/sarvam";
 
+export const maxDuration = 15;
 let windowStart = 0;
 let calls = 0;
 

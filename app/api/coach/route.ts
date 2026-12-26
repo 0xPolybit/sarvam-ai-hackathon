@@ -8,6 +8,7 @@ import { coachHistoryLimit, validCoachMessage } from "../../../lib/coach";
 import { answerCoach } from "../../../server/coach";
 import { createSarvamClient } from "../../../server/sarvam";
 
+export const maxDuration = 60;
 let windowStart = 0;
 let calls = 0;
 

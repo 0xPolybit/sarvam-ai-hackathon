@@ -2,6 +2,7 @@ import { appLanguages } from "../../../content/ui";
 import { coachMessageLimit } from "../../../lib/coach";
 import { createSarvamClient, maxClipBytes } from "../../../server/sarvam";
 
+export const maxDuration = 30;
 const extensions: Record<string, string> = {
   "audio/webm": "webm",
   "audio/mp4": "m4a",

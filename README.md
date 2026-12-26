@@ -164,6 +164,8 @@ Coach replies and audio, photo reading, dictation, name greetings, spoken phrase
 SARVAM_API_KEY=your_key_here
 ```
 
+For a hosted deployment, add `SARVAM_API_KEY` as a server-side environment variable in your host (on Vercel: **Project Settings → Environment Variables**) and redeploy. No database or other build configuration is needed. Link previews use the deployment URL on Vercel automatically; on another host, set `NEXT_PUBLIC_SITE_URL` to the public URL.
+
 ## AI language coach
 
 Open **Coach** from the bottom navigation. Choose a suggested question or type your own. For example, ask it to translate "How much is the fare?" or explain when to use a greeting. A plain phrase shows only its translation, the pronunciation in your app language, and a listen button. Other answers stay to one or two short sentences, with route-language words shown inline with their pronunciation and a listen button. Server-side checks screen each request and proposed reply for relevance. Out-of-scope requests receive a reminder of what Coach can help with.

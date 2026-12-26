@@ -2,6 +2,10 @@ import { nameGreetingSpeech } from "../../../content/greetings";
 import { appLanguages, type AppLanguage } from "../../../content/ui";
 import { createSarvamClient, type SpeechLanguage } from "../../../server/sarvam";
 
+export const maxDuration = 30;
+let windowStart = 0;
+let calls = 0;
+
 const voices: Record<
   AppLanguage,
   { code: SpeechLanguage; speaker: string }
@@ -20,6 +24,10 @@ const voices: Record<
 };
 
 export async function POST(request: Request) {
+  if (request.headers.get("sec-fetch-site") === "cross-site")
+    return Response.json({ error: "Forbidden." }, { status: 403 });
+  if (!request.headers.get("content-type")?.startsWith("application/json"))
+    return Response.json({ error: "Unsupported media type." }, { status: 415 });
   let body: unknown;
   try {
     body = await request.json();
@@ -44,6 +52,13 @@ export async function POST(request: Request) {
   const key = process.env.SARVAM_API_KEY ?? "";
   if (!key.trim())
     return Response.json({ error: "Speech is not configured." }, { status: 503 });
+  if (Date.now() - windowStart >= 60_000) {
+    windowStart = Date.now();
+    calls = 0;
+  }
+  if (calls >= 20)
+    return Response.json({ error: "Too many requests." }, { status: 429 });
+  calls++;
 
   try {
     const voice = voices[language as AppLanguage];
