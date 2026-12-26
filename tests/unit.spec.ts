@@ -208,7 +208,7 @@ for (const lang of ["bn", "hi"] as const)
         }
         await expect(page.locator("article")).toContainText("₹170");
         await page.reload();
-        await click("My tickets");
+        await click("My phrases");
         for (const item of items.slice(0, 5)) {
           await click(item.native);
           await expect(page.getByRole("dialog")).toContainText(
@@ -218,14 +218,14 @@ for (const lang of ["bn", "hi"] as const)
           await click("Close");
         }
         await expect(page.getByText(items[1].native)).toBeVisible();
-        await click("Your route");
+        await click("Learn");
         await expect(page.getByText("Best 4/5")).toBeVisible();
         await expect(
           page.evaluate(() => document.body.scrollWidth),
         ).resolves.toBe(360);
         await click("Change route");
         await chooseOneKnownLanguage(page, hindi === other ? "Bengali" : "Hindi");
-        await page.getByText("Bengaluru").click();
+        await page.getByText("for Bengaluru").click();
         await expect(page.locator(".primary")).toContainText("Start");
       },
     );
@@ -245,7 +245,7 @@ test("first launch teaches Good morning, greets by name, and saves progress", as
   });
   await page.goto("/");
   await chooseOneKnownLanguage(page, "Telugu");
-  await page.getByText("Chennai", { exact: true }).click();
+  await page.getByText("for Chennai", { exact: true }).click();
 
   await expect(page.locator("h1")).toHaveText("Your first phrase");
   await expect(page.locator(".ticket h2")).toHaveText("காலை வணக்கம்");
@@ -309,7 +309,7 @@ test("first launch teaches Good morning, greets by name, and saves progress", as
   // Changing route after onboarding goes straight to the new road.
   await page.getByRole("button", { name: "Change route" }).click();
   await chooseOneKnownLanguage(page, "Hindi");
-  await page.getByText("Kolkata", { exact: true }).click();
+  await page.getByText("for Kolkata", { exact: true }).click();
   await expect(page.locator("h1")).toHaveText("Getting around");
 });
 
@@ -327,9 +327,10 @@ test("launch screen covers the entry check and leaves when it passes", async ({ 
   await expect(page.locator(".language-grid")).toHaveCount(0);
   release();
   await expect(page.locator(".language-grid")).toBeVisible();
-  await expect(page.locator(".logo")).toHaveCount(0);
+  await expect(page.locator(".launch")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Learn to talk like a local in your next Indian city");
   await chooseOneKnownLanguage(page, "Bengali");
-  await expect(page.locator(".logo")).toHaveCount(0);
+  await expect(page.locator(".launch")).toHaveCount(0);
 });
 
 test("entry status failures stay on the welcome screen and can be retried", async ({ page }) => {
@@ -574,7 +575,7 @@ test("interface language is separate from course explanations and the saved rout
 }) => {
   await page.goto("/");
   await chooseOneKnownLanguage(page, "Bengali");
-  await page.getByText("Bengaluru").click();
+  await page.getByText("for Bengaluru").click();
   await finishOnboarding(page);
   await page.getByRole("button", { name: "Change app language" }).click();
   await page.getByRole("button", { name: "हिन्दी", exact: true }).click();
@@ -599,7 +600,7 @@ test("interface language is separate from course explanations and the saved rout
 test("Hindi home shows Hindi once and offers English", async ({ page }) => {
   await page.goto("/");
   await chooseOneKnownLanguage(page, "Hindi");
-  await page.getByText("Bengaluru").click();
+  await page.getByText("for Bengaluru").click();
   await finishOnboarding(page);
   await page.getByRole("button", { name: "Change app language" }).click();
   await expect(page.locator("section button")).toHaveCount(2);
@@ -698,8 +699,8 @@ test("ten home languages suggest matching learning routes", async ({
     "Mumbai",
     "Bhubaneswar",
   ])
-    await expect(page.getByText(city, { exact: true })).toBeVisible();
-  await page.getByText("Chennai", { exact: true }).click();
+    await expect(page.getByText(`for ${city}`, { exact: true })).toBeVisible();
+  await page.getByText("for Chennai", { exact: true }).click();
   await finishOnboarding(page);
   await expect(page.locator("h1")).toHaveText("Getting around");
   await expect(page.locator(".stop")).toHaveCount(22);
@@ -713,8 +714,8 @@ test("ten home languages suggest matching learning routes", async ({
   await chooseOneKnownLanguage(page, "Hindi");
   await expect(page.locator("section.sheet .choice")).toHaveCount(4);
   for (const city of ["Lucknow", "Mumbai", "Kolkata", "Bengaluru"])
-    await expect(page.getByText(city, { exact: true })).toBeVisible();
-  await page.getByText("Mumbai", { exact: true }).click();
+    await expect(page.getByText(`for ${city}`, { exact: true })).toBeVisible();
+  await page.getByText("for Mumbai", { exact: true }).click();
   await expect(page.locator("h1")).toHaveText("Getting around");
   await page.locator(".stop").first().click();
   await expect(page.locator("main.lesson .ticket h2")).toHaveText("नमस्कार");
@@ -740,12 +741,12 @@ test("three known languages persist and combine their route suggestions", async 
 
   await next.click();
   await page.reload();
-  await expect(page.getByText("Bengaluru", { exact: true })).toHaveCount(1);
+  await expect(page.getByText("for Bengaluru", { exact: true })).toHaveCount(1);
   for (const city of ["Delhi", "Chennai", "Hyderabad"]) {
-    await expect(page.getByText(city, { exact: true })).toHaveCount(0);
+    await expect(page.getByText(`for ${city}`, { exact: true })).toHaveCount(0);
   }
 
-  await page.getByText("Lucknow", { exact: true }).click();
+  await page.getByText("for Lucknow", { exact: true }).click();
   await finishOnboarding(page);
   expect(await page.evaluate(() => localStorage.getItem("parley"))).toBe("hi-ur");
   await page.getByRole("button", { name: "Change route" }).click();
@@ -755,12 +756,12 @@ test("three known languages persist and combine their route suggestions", async 
 test("route selection can be canceled without changing saved languages", async ({ page }) => {
   await page.addInitScript(() => { localStorage.setItem("parley", "hi"); });
   await page.goto("/");
-  await page.getByRole("button", { name: "My tickets", exact: true }).click();
+  await page.getByRole("button", { name: "My phrases", exact: true }).click();
   await page.getByRole("button", { name: "Change route" }).click();
   const choices = page.locator(".language-grid");
   await choices.getByRole("button", { name: /Bengali/ }).click();
   await page.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "My tickets" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "My phrases" })).toBeVisible();
   await page.getByRole("button", { name: "Change route" }).click();
   await expect(choices.getByRole("button", { name: /Hindi/ })).toHaveAttribute("aria-pressed", "true");
   await expect(choices.getByRole("button", { name: /Bengali/ })).toHaveAttribute("aria-pressed", "false");
@@ -776,15 +777,15 @@ test("a saved app language step resumes at route selection in English", async ({
     }));
   });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Where do you want to go?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Which language do you want to learn?" })).toBeVisible();
   await expect(page.getByRole("img", { name: "2 of 4" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await page.getByText("Hyderabad", { exact: true }).click();
+  await page.getByText("for Hyderabad", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "Your first phrase" })).toBeVisible();
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await page.reload();
-  await expect(page.getByRole("heading", { name: "What do you speak?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Which languages do you already know?" })).toBeVisible();
 });
 
 for (const [route, lessons, locales] of [
@@ -1012,7 +1013,7 @@ test("audio and speech skips advance exercises without first-try credit", async 
     localStorage.getItem("parley-hi-Getting around")!,
   ).pending)).toEqual([0]);
 
-  await page.getByRole("button", { name: "Your route", exact: true }).click();
+  await page.getByRole("button", { name: "Learn", exact: true }).click();
   await page.locator(".stop").nth(3).click();
   await expect(skipSpeech).toHaveCount(0);
   const prompt = await page.locator(".step h2").innerText();
@@ -1024,7 +1025,7 @@ test("audio and speech skips advance exercises without first-try credit", async 
   await skipSpeech.click();
   await expect(page.locator(".reward")).toContainText("1/3 first tries");
 
-  await page.getByRole("button", { name: "Your route", exact: true }).click();
+  await page.getByRole("button", { name: "Learn", exact: true }).click();
   await page.locator(".stop").last().click();
   await expect(skipSpeech).toHaveCount(0);
   await typeAnswer(page, course[0].roman);
@@ -1099,7 +1100,7 @@ test("three complete lessons unlock a recall test and save chapter progress", as
     await answerListening(page, roman);
     await expect(page.locator(".reward")).toBeVisible();
     if (i === 0) {
-      await page.getByRole("button", { name: "Your route" }).click();
+      await page.getByRole("button", { name: "Learn" }).click();
       await expect(page.locator(".stop").first()).toHaveAttribute(
         "data-state",
         "done",
@@ -1129,7 +1130,7 @@ test("three complete lessons unlock a recall test and save chapter progress", as
   }
   expect(seen.size).toBe(3);
   await expect(page.locator(".reward")).toContainText("2/3 first tries");
-  await page.getByRole("button", { name: "Your route" }).click();
+  await page.getByRole("button", { name: "Learn" }).click();
   await expect(page.locator(".stop").nth(3)).toHaveAttribute(
     "data-state",
     "done",
@@ -1221,7 +1222,7 @@ test("Getting around merges both previous roads without skipping tests", async (
   await expect(page.locator(".stop[data-state=done]")).toHaveCount(11);
   await expect(page.locator(".stop[aria-current]")).toContainText("Test 1");
   await expect(page.locator(".stop").last()).toContainText("Best 4/5");
-  await page.getByRole("button", { name: "My tickets" }).click();
+  await page.getByRole("button", { name: "My phrases" }).click();
   await expect(page.locator(".ticket-mini")).toHaveCount(8);
   await page.locator(".ticket-mini").first().click();
   await expect(page.getByRole("dialog").locator(".stamp")).toBeVisible();
@@ -1328,7 +1329,7 @@ test("phrase recordings play on tickets, lessons, rides, and review", async ({
     );
   };
 
-  // The expanded ticket in My tickets plays the same recording.
+  // The expanded ticket in My phrases plays the same recording.
   await page.evaluate(() => {
     localStorage.setItem("parley", "hi");
     localStorage.setItem(
@@ -1337,7 +1338,7 @@ test("phrase recordings play on tickets, lessons, rides, and review", async ({
     );
   });
   await page.reload();
-  await page.getByRole("button", { name: "My tickets" }).click();
+  await page.getByRole("button", { name: "My phrases" }).click();
   await page.locator(".ticket-mini").first().click();
   await expect(page).toHaveTitle(/\/audio\/kn\/[a-f0-9]{12}\.wav$/);
   await listen("Namaskara", "kn");
@@ -1348,7 +1349,7 @@ test("phrase recordings play on tickets, lessons, rides, and review", async ({
   await page.locator(".ticket-mini").first().click();
   await expect(page).toHaveTitle(/\/audio\/kn\/[a-f0-9]{12}\.wav$/);
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Your route" }).click();
+  await page.getByRole("button", { name: "Learn" }).click();
   await page.evaluate(() => {
     document.title = "";
   });
@@ -1396,7 +1397,7 @@ test("phrase recordings play on tickets, lessons, rides, and review", async ({
       { route },
     );
     await page.reload();
-    await page.getByRole("button", { name: "My tickets" }).click();
+    await page.getByRole("button", { name: "My phrases" }).click();
     await page.locator(".ticket-mini").first().click();
     await listen(roman, language);
     await page.keyboard.press("Escape");
@@ -1430,7 +1431,7 @@ test("ticket revision samples up to four unique earned phrases", async ({
       localStorage.setItem("parley-hi", JSON.stringify({ done: count }));
     }, count);
     await page.reload();
-    await page.getByRole("button", { name: "My tickets" }).click();
+    await page.getByRole("button", { name: "My phrases" }).click();
     const tiles = page.locator(".ticket-mini");
     await expect(tiles).toHaveCount(count);
     await expect(tiles.first()).toHaveText(course[0].native);
@@ -1481,7 +1482,7 @@ test("damaged ticket data preserves valid earned milestones", async ({ page }) =
     }));
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "My tickets" }).click();
+  await page.getByRole("button", { name: "My phrases" }).click();
   await expect(page.locator(".ticket-mini")).toHaveCount(1);
   await page.locator(".ticket-mini").click();
   await expect(page.getByText("Earned date unavailable")).toBeVisible();
@@ -1591,7 +1592,7 @@ test("ticket roleplay uses earned phrases and grades one typed and one spoken re
     return route.fulfill({ json: { grade: "met" } });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "My tickets" }).click();
+  await page.getByRole("button", { name: "My phrases" }).click();
   await page.evaluate(() => { Math.random = () => 0.75; });
   await page.getByRole("button", { name: "Start practice" }).click();
   const dialog = page.getByRole("dialog");

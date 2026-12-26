@@ -40,9 +40,9 @@ Animate only position, scale, opacity and clipping. Keep anything that repeats u
 
 | Screen | Structure |
 | --- | --- |
-| Onboarding | City sky with Pom, choices on a bottom sheet |
-| Your route, Chapters | Illustrated chapter picker, active milestone road, a test after each three lessons and bottom tabs |
-| My tickets | List of tickets, bottom tabs |
+| Onboarding | Logo and a one-line promise on the first screen, city sky with Pom, choices on a bottom sheet |
+| Learn, Chapters | Illustrated chapter picker, active milestone road, a test after each three lessons and bottom tabs |
+| My phrases | List of phrase tickets, bottom tabs |
 | Lesson | Pom asks in a bubble, answer below, action and feedback docked at the bottom |
 | Ride | Moving scene, driver's bubble, fare meter, replies |
 | Reward | Pom, confetti, ticket or final fare |

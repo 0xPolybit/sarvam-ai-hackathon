@@ -61,14 +61,14 @@ const greetings = {
   en: "Hello!",
 } as const;
 const compactTabs = {
-  ta: { path: "பாதை", culture: "பாடங்கள்", book: "சீட்டுகள்", coach: "Coach" },
-  ml: { path: "വഴി", culture: "പാഠങ്ങൾ", book: "ടിക്കറ്റ്", coach: "Coach" },
+  ta: { path: "கற்க", culture: "பாடங்கள்", book: "வாக்கியம்", coach: "Coach" },
+  ml: { path: "പഠിക്കൂ", culture: "പാഠങ്ങൾ", book: "വാക്യം", coach: "Coach" },
 };
 
 const tabs = [
-  { screen: "path", label: "Your route", icon: Route01Icon },
+  { screen: "path", label: "Learn", icon: Route01Icon },
   { screen: "culture", label: "Chapters", icon: BubbleChatIcon },
-  { screen: "book", label: "My tickets", icon: Ticket01Icon },
+  { screen: "book", label: "My phrases", icon: Ticket01Icon },
   { screen: "coach", label: "Coach", icon: Message01Icon },
 ] as const;
 
@@ -188,6 +188,8 @@ function ParleyApp() {
 
   const setup =
     screen === "home" || screen === "interface" || screen === "city";
+  const welcome = screen === "home" && !parley.settingsReturn;
+  const SetupHeading = welcome ? "h2" : "h1";
   const onboardingSteps = [
     "home",
     "city",
@@ -444,6 +446,7 @@ function ParleyApp() {
             <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2.4} />
           </button>
         )}
+        {welcome && <Logo size={22} />}
         {onboarding && parley.freshOnboarding && (
           <span
             className="dots"
@@ -486,7 +489,7 @@ function ParleyApp() {
           <button
             className="icon"
             aria-label={t(
-              screen === "reward" ? "Your route" : "Back to lessons",
+              screen === "reward" ? "Learn" : "Back to lessons",
             )}
             onClick={() => navigate("close", parley.goBack)}
           >
@@ -529,6 +532,9 @@ function ParleyApp() {
 
       {setup && (
         <>
+          {welcome && (
+            <h1 className="pitch">{t("Learn to talk like a local in your next Indian city")}</h1>
+          )}
           <div className="hello" key={screen}>
             {screen === "city" ? (
               scene
@@ -555,17 +561,17 @@ function ParleyApp() {
             )}
           </div>
           <section className="sheet" key={screen + "-sheet"}>
-            <h1>
+            <SetupHeading>
               {t(
                 screen === "home"
-                  ? "What do you speak?"
+                  ? "Which languages do you already know?"
                   : screen === "interface"
                     ? "Which language should the app use?"
-                    : "Where do you want to go?",
+                    : "Which language do you want to learn?",
               )}
-            </h1>
+            </SetupHeading>
             {screen === "home" && (
-              <p>{t("Choose up to three languages you know.")}</p>
+              <p>{t("Pick up to three.")}</p>
             )}
             {screen === "interface" &&
               parley.appOptions.map((language) => (
@@ -615,8 +621,8 @@ function ParleyApp() {
                 >
                   <City code={city} />
                   <span>
-                    <strong>{cities[city].city}</strong>
-                    <span>{cities[city].names[appLanguage]}</span>
+                    <strong>{cities[city].names[appLanguage]}</strong>
+                    <span>{t("for {city}", { city: cities[city].city })}</span>
                   </span>
                   <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2.4} />
                 </button>
@@ -813,6 +819,14 @@ function ParleyApp() {
           <div className="hero">
             <h1>{t(chapter)}</h1>
             <p>
+              {t(
+                chapter === "Getting around"
+                  ? "Learn {language} to take an auto in {city}"
+                  : "Learn {language} for {city}",
+                { language: route.names[appLanguage], city: route.city },
+              )}
+            </p>
+            <p>
               {t("{done} of {total} complete", {
                 done: completed.length,
                 total: titles.length,
@@ -899,11 +913,11 @@ function ParleyApp() {
 
       {screen === "book" && (
         <section className="content">
-          <h1>{t("My tickets")}</h1>
+          <h1>{t("My phrases")}</h1>
           {earned.length === 0 && (
             <div className="empty">
               <Pom size={132} mood="think" />
-              <p>{t("Finish your first lesson to earn a ticket.")}</p>
+              <p>{t("Finish your first lesson to save a phrase.")}</p>
               <button
                 className="key primary"
                 onClick={() => navigate("open", () => parley.start(0))}

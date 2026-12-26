@@ -48,6 +48,7 @@ h1 {
 }
 h2 {
   font: var(--type-heading);
+  text-wrap: balance;
 }
 ol {
   list-style: none;
@@ -90,9 +91,6 @@ main:is(.path, .book, .culture) .chip {
 }
 header .sound-toggle {
   margin-left: 0;
-}
-.home .dots {
-  margin-right: auto;
 }
 .launch {
   position: fixed;
@@ -383,6 +381,17 @@ main:is(.home, .interface, .city, .sample, .name) [lang]:not([lang="en"]) {
   padding: 8px 16px;
   font: var(--type-heading);
 }
+/* The welcome headline takes the height the full-size Pom would use. */
+.pitch {
+  padding: 0 20px var(--space-sm);
+}
+.pitch + .hello {
+  min-height: 176px;
+}
+.pitch + .hello .pom {
+  width: 128px;
+  height: 128px;
+}
 .hello [data-at="hi"] {
   bottom: 134px;
   left: 6%;
@@ -396,6 +405,12 @@ main:is(.home, .interface, .city, .sample, .name) [lang]:not([lang="en"]) {
   bottom: 142px;
   right: 4%;
   border-bottom-left-radius: 4px;
+}
+.pitch + .hello :is([data-at="hi"], [data-at="kn"]) {
+  bottom: 96px;
+}
+.pitch + .hello [data-at="bn"] {
+  bottom: 136px;
 }
 .sheet {
   position: relative;

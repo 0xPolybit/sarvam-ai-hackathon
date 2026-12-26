@@ -82,9 +82,9 @@ Onboarding runs in English. After setup, the interface can be used in English, H
 
 ### Start with your first phrase
 
-1. Choose up to three languages you know. The next step shows suggested routes from all your choices, each with its own landmark illustration; pick a language to learn. Onboarding uses English.
+1. Choose up to three languages you already know. The next step asks which language you want to learn and suggests one for each city, with its own landmark illustration. Onboarding uses English.
 2. Hear “Good morning” in the language you're learning, match it to its meaning, and type it from memory.
-3. Enter your name and tap **Say it back** to hear your greeting. Tap **Continue** to open **Your route**.
+3. Enter your name and tap **Say it back** to hear your greeting. Tap **Continue** to open **Learn**.
 
 The browser saves your language choices, name, and lesson progress. Reloading partway through onboarding resumes at the saved step. When Sarvam is configured, the greeting sends your name and interface language to the server for speech synthesis. If the request fails or no key is configured, Parley uses browser speech synthesis where available.
 
@@ -123,7 +123,7 @@ Getting around ends in a practice auto or taxi. The driver answers what you say,
 
 ### Keep your tickets
 
-Every lesson earns a phrase ticket. In **My tickets**, the grid shows only the earned phrases. Open a ticket to hear it again and see its meaning and the date you earned it.
+Every lesson earns a phrase ticket. In **My phrases**, the grid shows only the earned phrases. Open a ticket to hear it again and see its meaning and the date you earned it.
 
 Tap **Start practice** for a 50/50 chance of either mode:
 

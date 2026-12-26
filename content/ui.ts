@@ -149,6 +149,11 @@ export const messages = {
   "Test passed!": ["परीक्षा पास!", "পরীক্ষায় পাশ!"],
   "Translate from memory": ["याद से अनुवाद करें", "মনে করে অনুবাদ করুন"],
   "{score}/3 first tries": ["पहली कोशिश में {score}/3", "প্রথম চেষ্টায় {score}/3"],
+  "Learn {language} to take an auto in {city}": [
+    "{city} में ऑटो लेने के लिए {language} सीखें",
+    "{city}-এ অটোতে চড়তে {language} শিখুন",
+  ],
+  "Learn {language} for {city}": ["{city} के लिए {language} सीखें", "{city}-এর জন্য {language} শিখুন"],
   "{done} of {total} complete": ["{total} में से {done} पूरे", "{total}টির মধ্যে {done}টি শেষ"],
   "Three lessons, then a test": ["तीन पाठ, फिर परीक्षा", "তিনটি পাঠ, তারপর পরীক্ষা"],
 
@@ -212,16 +217,21 @@ export const messages = {
   "I used this today": ["आज मैंने यह कहा", "আজ এটি বলেছি"],
   "Used in {city}": ["{city} में इस्तेमाल किया", "{city}-এ ব্যবহার করেছেন"],
   "Practice progress": ["अभ्यास की प्रगति", "অনুশীলনের অগ্রগতি"],
-  "Choose up to three languages you know.": [
-    "अपनी जानकारी की अधिकतम तीन भाषाएँ चुनें।",
-    "আপনি জানেন এমন সর্বোচ্চ তিনটি ভাষা বেছে নিন।",
+  "for {city}": ["{city} के लिए", "{city}-এর জন্য"],
+  "Pick up to three.": ["ज़्यादा से ज़्यादा तीन चुनें।", "সর্বোচ্চ তিনটি বেছে নিন।"],
+  "Learn to talk like a local in your next Indian city": [
+    "अपने अगले भारतीय शहर में स्थानीय लोगों की तरह बोलना सीखें",
+    "ভারতের নতুন শহরে স্থানীয়দের মতো কথা বলতে শিখুন",
   ],
-  "What do you speak?": ["आप कौन-सी भाषा बोलते हैं?", "আপনি কোন ভাষায় কথা বলেন?"],
+  "Which languages do you already know?": [
+    "आपको कौन-सी भाषाएँ पहले से आती हैं?",
+    "আপনি কোন কোন ভাষা আগে থেকেই জানেন?",
+  ],
   "Which language should the app use?": [
     "ऐप किस भाषा में चाहिए?",
     "অ্যাপটি কোন ভাষায় দেখতে চান?",
   ],
-  "Where do you want to go?": ["कहाँ जाना चाहते हैं?", "কোথায় যেতে চান?"],
+  "Which language do you want to learn?": ["आप कौन-सी भाषा सीखना चाहते हैं?", "আপনি কোন ভাষা শিখতে চান?"],
   "We’ll use it to teach you a new language.": [
     "हम इसी भाषा की मदद से आपको नई भाषा सिखाएँगे।",
     "এই ভাষার সাহায্যেই নতুন ভাষা শেখাব।",
@@ -233,8 +243,8 @@ export const messages = {
   "Best {score}/5": ["सबसे अच्छा स्कोर {score}/5", "সেরা স্কোর {score}/5"],
   Replay: ["फिर खेलें", "আবার খেলুন"],
   Start: ["शुरू करें", "শুরু করুন"],
-  "My tickets": ["मेरे टिकट", "আমার টিকিট"],
-  "Your route": ["आपका रास्ता", "আপনার পথ"],
+  "My phrases": ["मेरे वाक्यांश", "বাক্যাংশ"],
+  Learn: ["सीखें", "শিখুন"],
   Completed: ["पूरा", "সম্পন্ন"],
   Locked: ["बंद", "বন্ধ"],
   "{step} of {total}": ["{total} में से {step}", "{total}টির মধ্যে {step}"],
@@ -279,9 +289,9 @@ export const messages = {
   "Ride complete!": ["सफ़र पूरा!", "যাত্রা শেষ!"],
   "Walked away": ["सफ़र छोड़ दिया", "চলে গেছেন"],
   "{score}/5 first tries": ["पहली कोशिश में {score}/5", "প্রথম চেষ্টায় {score}/5"],
-  "Finish your first lesson to earn a ticket.": [
-    "टिकट पाने के लिए पहला पाठ पूरा करें।",
-    "টিকিট পেতে প্রথম পাঠটি শেষ করুন।",
+  "Finish your first lesson to save a phrase.": [
+    "वाक्यांश सहेजने के लिए पहला पाठ पूरा करें।",
+    "বাক্যাংশ জমা করতে প্রথম পাঠটি শেষ করুন।",
   ],
   "Hello!": ["नमस्ते!", "নমস্কার!"],
   "Hop in!": ["बैठिए!", "উঠে বসুন!"],
