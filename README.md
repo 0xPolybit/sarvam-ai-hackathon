@@ -26,6 +26,7 @@ Parley is a mobile-first web app for the conversations you need in a new Indian 
 - **First-run mini-lesson** in your target language, followed by a spoken greeting using your name.
 - **458 offline phrase recordings** voiced with Sarvam Bulbul, including “Good morning” in all ten target languages.
 - **AI Coach** for practical translations, meanings, pronunciation, and usage, with compact answer cards, audio buttons, and recent chat history saved in the browser.
+- **Audio-only listening practice** at the end of each lesson. Hear a phrase, replay it as needed, and choose the matching answer.
 - **Spoken phrase checks** with Saaras and automatic silence detection. Prism gives specific retry hints, and typed answers get feedback for near misses.
 - **4 illustrated chapters per route** with milestone maps, recall tests after every three lessons, and guided and solo rides.
 - **Ticket practice** randomly opens a quick review of up to four earned phrases or a two-minute [roleplay](#keep-your-tickets) with a Convince meter.
@@ -86,7 +87,11 @@ The browser saves your language choices, name, and lesson progress. Reloading pa
 
 ### Learn from what you know
 
-A Bengali speaker and a Hindi speaker see different explanations of the same Kannada phrase. In each eight-step lesson, you hear the phrase, connect it to your language, match its meaning, build it from pieces, type it once, and answer recall prompts by speaking, and finish by matching a recording to one of the displayed phrases. Each module keeps one typed phrase answer and uses voice for the other phrase steps. Typed answers that are close but misspelled get a spelling hint. Spoken answers are recorded in the browser and checked with Sarvam Saaras speech-to-text. Leaving an exercise cancels the pending check in the app. If a spoken answer misses in a lesson, checkpoint, or solo ride, Prism compares the recognized text with the intended meaning. A confident result adds a retry hint. The existing answer check still determines whether you advance. Phrases you miss come back in later lessons.
+A Bengali speaker and a Hindi speaker see different explanations of the same Kannada phrase. Each eight-step lesson introduces the phrase, connects it to a language you know, and asks you to match its meaning, assemble it from pieces, type it once, and recall it aloud.
+
+The final step, **What did you hear?**, plays a prerecorded phrase and shows up to three choices in the target script with romanization. Tap **Listen** to replay the clip, even when automatic playback is muted. A wrong choice lets you try again. Pick the matching phrase to finish the lesson and earn its ticket.
+
+Typed answers that are close but misspelled get a spelling hint. Spoken answers are recorded in the browser and checked with Sarvam Saaras speech-to-text. Leaving an exercise cancels the pending check in the app. If a spoken answer misses in a lesson, checkpoint, or solo ride, Prism compares the recognized text with the intended meaning. A confident result adds a retry hint. The existing answer check still determines whether you advance. Phrases you miss come back in later lessons.
 
 ![The same Kannada phrase explained in Bengali and in Hindi, beside the ticket collection](docs/screenshots/bridge.png)
 
@@ -239,7 +244,7 @@ npx playwright install chromium
 npx playwright test               # routes and lessons in a real browser
 ```
 
-The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 23 Node tests and 52 Playwright tests cover onboarding with up to three known languages, route and landmark selection, canceling route changes, entry verification and retry, course and recording coverage, spoken answers, the ticket quiz and roleplay, and Coach history, photo reading, and dictation. Provider calls are mocked in the tests.
+The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 23 Node tests and 52 Playwright tests cover onboarding with up to three known languages, route and landmark selection, canceling route changes, entry verification and retry, course and recording coverage, listening playback and retries, spoken answers, the ticket quiz and roleplay, and Coach history, photo reading, and dictation. Provider calls are mocked in the tests.
 
 ## Hackathon status
 
