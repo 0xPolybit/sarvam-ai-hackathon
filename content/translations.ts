@@ -640,16 +640,6 @@ export const uiTranslations: Record<string, Record<string, string>> = {
     "or": "Coach ଏବେ unavailable ଅଛନ୍ତି। ଟିକେ ପରେ ପୁଣି try କରନ୍ତୁ।",
     "te": "Coach ఇప్పుడు unavailable. కొంచెం సేపట్లో try చేయండి."
   },
-  "Your recent chat stays in this browser. Messages are sent to Sarvam for replies.": {
-    "ur": "آپ کی حالیہ گفتگو اس براؤزر میں محفوظ رہتی ہے۔ جوابات کے لیے سروم کو پیغامات بھیجے جاتے ہیں۔",
-    "gu": "તમારો recent chat આ browser-માં store થાય છે. Sarvam પર replies માટે messages send કરવામાં આવે છે.",
-    "mr": "तुमचा recent chat या browser-मध्ये राहतो. Replies-साठी Sarvam-ला messages पाठवले जातात.",
-    "ta": "உங்க recent chat இந்த browser-ல தான் இருக்கு. Messages Sarvam-க்கு அனுப்பப்படும், replies-க்காக.",
-    "kn": "ನಿಮ್ಮ recent chat ಈ browser-ನಲ್ಲಿ store ಆಗಿರುತ್ತೆ. Messages-ನ Sarvam-ಗೆ replies-ಗೋಸ್ಕರ send ಮಾಡ್ತಾರೆ.",
-    "ml": "താങ്കളുടെ recent chat ഈ browser-ൽ തന്നെയാണ്. Replies-ന് വേണ്ടി Sarvam-ലേക്ക് messages send ചെയ്യുന്നു.",
-    "or": "ଆପଣଙ୍କର recent chat ଏହି browser-ରେ store ହୋଇଛି। Replies ପାଇଁ Sarvam-କୁ messages send କରାଯାଏ।",
-    "te": "మీ recent chat ఈ browser-లోనే store అవుతుంది. Replies కోసం Sarvam-కి messages పంపిస్తారు."
-  },
   "Good morning": {
     "mr": "सुप्रभात",
     "te": "శుభోదయం",

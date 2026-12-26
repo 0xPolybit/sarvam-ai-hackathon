@@ -406,11 +406,6 @@ export function Coach({
             <HugeiconsIcon icon={ArrowUp01Icon} strokeWidth={2.4} />
           </button>
         </div>
-        <p>
-          {t(
-            "Your recent chat stays in this browser. Messages are sent to Sarvam for replies.",
-          )}
-        </p>
       </form>
     </section>
   );

@@ -154,11 +154,6 @@ main.coach {
   font: inherit;
   color: inherit;
 }
-.coach-composer > p {
-  margin-top: 4px;
-  font: var(--type-label);
-  color: var(--muted);
-}
 .coach-send,
 .coach-dictate-open {
   display: grid;
