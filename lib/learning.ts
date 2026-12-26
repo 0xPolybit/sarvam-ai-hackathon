@@ -45,6 +45,20 @@ function distance(a: string, b: string) {
   return previous[b.length];
 }
 
+/** Whether a typed answer looks like a small typo of an accepted phrase form. */
+export function isCloseAnswer(answer: string, phrase: Phrase) {
+  const given = normalize(answer.trim());
+  if (!given || matchesAnswer(answer, phrase)) return false;
+  return [phrase.native, phrase.roman, ...(phrase.alternatives ?? [])]
+    .map(normalize)
+    .filter((form) => form && form !== given)
+    .some((form) => {
+      const changes = distance(form, given);
+      const longest = Math.max(form.length, given.length);
+      return changes <= 2 && 1 - changes / longest >= 0.75;
+    });
+}
+
 /** Match a speech-to-text transcript against a phrase's script or roman forms. */
 export function matchesSpeech(transcript: string, phrase: Phrase) {
   const heard = speechNormalize(transcript);

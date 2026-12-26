@@ -80,7 +80,7 @@ The browser saves your language choices, name, and lesson progress. Reloading pa
 
 ### Learn from what you know
 
-A Bengali speaker and a Hindi speaker see different explanations of the same Kannada phrase. In each seven-step lesson, you hear the phrase, connect it to your language, match its meaning, build it from pieces, type it once, and then answer the remaining recall prompts by speaking. Each module keeps one typed phrase answer and uses voice for the other phrase steps. Spoken answers are recorded in the browser and checked with Sarvam Saaras speech-to-text. Phrases you miss come back in later lessons.
+A Bengali speaker and a Hindi speaker see different explanations of the same Kannada phrase. In each seven-step lesson, you hear the phrase, connect it to your language, match its meaning, build it from pieces, type it once, and then answer the remaining recall prompts by speaking. Each module keeps one typed phrase answer and uses voice for the other phrase steps. Typed answers that are close but misspelled get a spelling hint. Spoken answers are recorded in the browser and checked with Sarvam Saaras speech-to-text. Phrases you miss come back in later lessons.
 
 ![The same Kannada phrase explained in Bengali and in Hindi, beside the ticket collection](docs/screenshots/bridge.png)
 
@@ -181,7 +181,7 @@ npx playwright install chromium
 npx playwright test               # routes and lessons in a real browser
 ```
 
-The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The suite includes 13 Node tests and 41 Playwright browser tests. It covers first-run progress, Coach history and refusals, audio coverage, speech transcript matching, and the learning routes. Provider calls are mocked in the tests.
+The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The suite includes 14 Node tests and 42 Playwright browser tests. It covers first-run progress, Coach history and refusals, audio coverage, speech transcript matching, and the learning routes. Provider calls are mocked in the tests.
 
 ## Hackathon status
 

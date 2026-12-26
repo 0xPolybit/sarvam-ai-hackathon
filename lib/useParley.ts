@@ -25,7 +25,7 @@ import delhi from "../content/delhi.json";
 import kolkata from "../content/kolkata.json";
 import { motion } from "../brand/tokens";
 import { respond, firstTries } from "./ride";
-import { matchesAnswer, matchesSpeech, recordReview, reviewPhrase } from "./learning";
+import { isCloseAnswer, matchesAnswer, matchesSpeech, recordReview, reviewPhrase } from "./learning";
 import { appLanguages, translate, type AppLanguage } from "../content/ui";
 
 export { cities };
@@ -527,28 +527,30 @@ export function useParley(play: (effect: SoundEffect) => void) {
       });
     }
   }
-  function wrong() {
+  function wrong(close = false) {
     const retry = t("Try again") + ". ";
-    if (test) feedback(t("Try again"));
+    const closeHint = close ? t("So close! Check your spelling.") + " " : "";
+    if (test) feedback(closeHint + t("Try again"));
     else if (screen === "ride")
-      feedback(retry + (solo ? "" : phrases[Math.min(step, 5)].meaning));
+      feedback(closeHint + retry + (solo ? "" : phrases[Math.min(step, 5)].meaning));
     else if (!test && step === 3)
       feedback(retry + t("Next piece") + ": " + chunks[built.length]);
     else {
       const word = phrases[expected].roman;
       feedback(
-        retry +
+        closeHint +
+          retry +
           (hint ? word : t("Starts with") + " “" + word.slice(0, 2) + "…”"),
       );
       setHint(1);
     }
     rememberMistake();
   }
-  function turn(choice: number) {
+  function turn(choice: number, close = false) {
     const result = respond(step, choice, fare, solo ? 170 : 210);
     if (result.step === step) {
       pick(choice);
-      return wrong();
+      return wrong(close);
     }
     if (choice === -1) {
       play("piece");
@@ -570,9 +572,14 @@ export function useParley(play: (effect: SoundEffect) => void) {
     const given = value.trim();
     if (confirmed || !given) return;
     const matches = spoken ? matchesSpeech : matchesAnswer;
+    const close =
+      !spoken &&
+      (screen === "ride"
+        ? phrases.some((phrase) => isCloseAnswer(given, phrase))
+        : isCloseAnswer(given, phrases[expected]));
     if (screen === "ride") {
       const found = phrases.findIndex((phrase) => matches(given, phrase));
-      turn(found < 0 ? 99 : found);
+      turn(found < 0 ? 99 : found, close);
     } else if (matches(given, phrases[expected])) {
       if (test) {
         if (step === 2) record();
@@ -585,7 +592,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
         if (step === 6) record();
         settle(advance, step === 6);
       }
-    } else wrong();
+    } else wrong(close);
   }
   function edit(value: string) {
     type(value);
@@ -690,7 +697,11 @@ export function useParley(play: (effect: SoundEffect) => void) {
     if (confirmed) return;
     if (!matchesAnswer(answer, samplePhrase)) {
       play("retry");
-      feedback(t("Try again"));
+      feedback(
+        (isCloseAnswer(answer, samplePhrase)
+          ? t("So close! Check your spelling.") + " "
+          : "") + t("Try again"),
+      );
       return;
     }
     play("reward");

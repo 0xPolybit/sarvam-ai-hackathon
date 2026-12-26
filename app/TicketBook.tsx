@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import type { translate } from "../content/ui";
-import { matchesAnswer, matchesSpeech } from "../lib/learning";
+import { isCloseAnswer, matchesAnswer, matchesSpeech } from "../lib/learning";
 import type { SoundEffect } from "../lib/useParley";
 import { phraseAudio } from "../lib/audio";
 import { Listen } from "./Listen";
@@ -42,6 +42,7 @@ export function TicketBook({
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<boolean | null>(null);
+  const [nearMiss, setNearMiss] = useState(false);
   const [score, setScore] = useState(0);
   const count = Math.min(4, earned.length);
   const question = phrases[quiz[index]];
@@ -59,16 +60,18 @@ export function TicketBook({
       setIndex(0);
       setAnswer("");
       setResult(null);
+      setNearMiss(false);
       setScore(0);
     });
     dialog.current?.showModal();
     input.current?.focus();
   }
 
-  function check(correct: boolean) {
+  function check(correct: boolean, near = false) {
     play(correct ? "correct" : "retry");
     flushSync(() => {
       setResult(correct);
+      setNearMiss(near);
       if (correct) setScore(score + 1);
     });
     next.current?.focus();
@@ -163,8 +166,12 @@ export function TicketBook({
             className="ticket-quiz"
             onSubmit={(event) => {
               event.preventDefault();
-              if (result === null && index === 0 && answer.trim())
-                check(matchesAnswer(answer, question));
+              if (result !== null || index !== 0 || !answer.trim()) return;
+              const correct = matchesAnswer(answer, question);
+              check(
+                correct,
+                !correct && isCloseAnswer(answer, question),
+              );
             }}
           >
             <p>
@@ -217,6 +224,9 @@ export function TicketBook({
                   data-right={result}
                 >
                   <span>{t(result ? "Correct" : "Correct answer")}</span>
+                  {!result && nearMiss && (
+                    <span>{t("So close! Check your spelling.")}</span>
+                  )}
                   <div className="quiz-phrase">
                     <strong lang={language}>{question.native}</strong>
                     <Listen
@@ -237,6 +247,7 @@ export function TicketBook({
                       setIndex(index + 1);
                       setAnswer("");
                       setResult(null);
+                      setNearMiss(false);
                     });
                     (
                       dialog.current?.querySelector<HTMLButtonElement>(

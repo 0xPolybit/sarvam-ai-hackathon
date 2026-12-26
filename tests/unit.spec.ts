@@ -476,6 +476,28 @@ test("reviews an older missed phrase and accepts its alternate spelling", async 
     ),
   ).toEqual([2]);
 });
+test("a small typo in a typed module answer gets a close-answer hint", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("parley", "bn"));
+  await page.reload();
+  await page.getByRole("button", { name: "Chapters" }).click();
+  await page.locator(".chapter-card").nth(2).click();
+  await page.locator(".stop").first().click();
+  await page.locator(".primary").click();
+  await page.locator(".primary").click();
+  await page.getByRole("button", { name: "Mum and Dad", exact: true }).click();
+  for (const word of ["Amma", "mattu", "appa"])
+    await page.getByRole("button", { name: word, exact: true }).click();
+  await typeAnswer(page, "Amma matu appa");
+  await expect(page.getByRole("status")).toContainText(
+    "So close! Check your spelling.",
+  );
+  await typeAnswer(page, "Amma mattu appa");
+  await expect(page.locator(".voice-button:visible")).toBeVisible();
+});
 test("interface language is separate from course explanations and the saved route", async ({
   page,
 }) => {
