@@ -25,6 +25,7 @@ import course from "../content/course.json";
 import delhi from "../content/delhi.json";
 import kolkata from "../content/kolkata.json";
 import { motion } from "../brand/tokens";
+import { normalizePhrase } from "./audio";
 import { respond, firstTries } from "./ride";
 import { isCloseAnswer, matchesAnswer, matchesSpeech, recordReview, reviewPhrase } from "./learning";
 import { appLanguages, translate, type AppLanguage } from "../content/ui";
@@ -172,6 +173,7 @@ const onboardingKey = "parley-onboarding";
 const knownLanguagesKey = "parley-known-languages";
 const nameKey = "parley-name";
 export const knownLanguageLimit = 3;
+export const listeningStep = 7;
 
 function readKnownLanguages(): Language[] {
   try {
@@ -559,8 +561,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
       });
     }
     reset();
-    if (step === 6) show("reward");
-    else setStep(step + 1);
+    setStep(step + 1);
   }
   function rememberMistake() {
     play("retry");
@@ -637,8 +638,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
           else setStep(step + 1);
         }, step === 2);
       } else {
-        if (step === 6) record();
-        settle(advance, step === 6);
+        settle(advance);
       }
       return true;
     } else {
@@ -657,6 +657,20 @@ export function useParley(play: (effect: SoundEffect) => void) {
     feedback(
       t("Try again") + ". " + phrases[i].roman + " = " + phrases[i].meaning,
     );
+  }
+  function chooseListening(i: number) {
+    if (confirmed) return;
+    pick(i);
+    if (i !== id) {
+      rememberMistake();
+      feedback(t("Try again"));
+      return;
+    }
+    record();
+    settle(() => {
+      reset();
+      show("reward");
+    }, true);
   }
   function choosePiece(i: number) {
     if (pieces[i] !== chunks[built.length]) {
@@ -891,6 +905,18 @@ export function useParley(play: (effect: SoundEffect) => void) {
   const pieces = extra ? [...chunks, extra] : chunks;
   const pool = ridePhrase ? 5 : lessons.length;
   const choices = [id, (id + 1) % pool, (id + 3) % pool];
+  const listening = screen === "lesson" && !test && step === listeningStep;
+  const listeningChoices = [id];
+  if (listening) {
+    const seen = new Set([normalizePhrase(p.native)]);
+    for (const index of [...choices.slice(1), ...lessons.keys()]) {
+      const text = normalizePhrase(lessons[index].native);
+      if (seen.has(text)) continue;
+      seen.add(text);
+      listeningChoices.push(index);
+      if (listeningChoices.length === 3) break;
+    }
+  }
   function order(list: number[]) {
     const offset =
       screen === "lesson" && step === 3
@@ -943,7 +969,10 @@ export function useParley(play: (effect: SoundEffect) => void) {
     continueToRoutes,
     knownLanguages,
     toggleKnownLanguage,
+    chooseListening,
     chooseMeaning,
+    listening,
+    listeningChoices,
     choosePiece,
     choices,
     chunks,

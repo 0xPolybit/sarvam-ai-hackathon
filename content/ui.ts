@@ -229,6 +229,7 @@ export const messages = {
   "{step} of {total}": ["{total} में से {step}", "{total}টির মধ্যে {step}"],
   "Meet the phrase": ["वाक्यांश से परिचय", "বাক্যাংশটি চিনুন"],
   "Make the connection": ["समानता पहचानें", "মিল খুঁজে নিন"],
+  "What did you hear?": ["आपने क्या सुना?", "আপনি কী শুনলেন?"],
   "What does it mean?": ["इसका क्या मतलब है?", "এর অর্থ কী?"],
   "Put it together": ["वाक्यांश बनाएँ", "বাক্যাংশটি সাজান"],
   "Type the phrase": ["वाक्यांश टाइप करें", "বাক্যাংশটি টাইপ করুন"],

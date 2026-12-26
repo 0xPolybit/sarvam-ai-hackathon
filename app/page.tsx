@@ -26,7 +26,7 @@ import {
 import { appLanguageNames } from "../content/ui";
 import { nameGreeting } from "../content/greetings";
 import { languageOrder } from "../content/languages";
-import { cities, knownLanguageLimit, useParley } from "../lib/useParley";
+import { cities, knownLanguageLimit, listeningStep, useParley } from "../lib/useParley";
 import { phraseAudio } from "../lib/audio";
 import { worldVariables } from "../brand/tokens";
 import Auto from "./Auto";
@@ -207,10 +207,10 @@ function ParleyApp() {
   ] as const;
   const onboarding = onboardingSteps.some((name) => name === screen);
   const tabbed = tabs.some((tab) => tab.screen === screen);
-  const steps = test ? 3 : screen === "lesson" ? 7 : 6;
+  const steps = test ? 3 : screen === "lesson" ? listeningStep + 1 : 6;
   const phrase = phrases[id];
   const typing =
-    (screen === "lesson" && (test || step >= 4)) || (screen === "ride" && solo);
+    (screen === "lesson" && (test || (step >= 4 && !parley.listening))) || (screen === "ride" && solo);
   const textAnswer =
     screen === "sample" ||
     (screen === "lesson" && (test ? step === 0 : step === 4)) ||
@@ -231,7 +231,7 @@ function ParleyApp() {
   useEffect(() => {
     if (screen !== "lesson" || test) return;
     const text =
-      step === 0 || step === 2 || step === 4
+      step === 0 || step === 2 || step === 4 || step === listeningStep
         ? phrase?.native
         : step === 1
           ? replyPhrase
@@ -945,6 +945,7 @@ function ParleyApp() {
                           : id === 4
                             ? t("Ask for a lower fare.")
                             : parley.prompts[id],
+                        t("What did you hear?"),
                       ][step]}
                 </span>
               </h1>
@@ -1060,6 +1061,33 @@ function ParleyApp() {
                       ))}
                     </div>
                   </>
+                )}
+                {parley.listening && (
+                  <div className="listening-exercise">
+                    <button
+                      className="key primary listening-play"
+                      onClick={() => {
+                        const src = phraseAudio(target, phrase.native);
+                        if (src) sound.replay(src);
+                      }}
+                    >
+                      <HugeiconsIcon icon={VolumeUpIcon} size={24} aria-hidden="true" />
+                      {t("Listen")}
+                    </button>
+                    {parley.order(parley.listeningChoices).map((i) => (
+                      <button
+                        className="key"
+                        key={i}
+                        data-wrong={!!error && parley.picked === i}
+                        data-right={confirmed && parley.picked === i}
+                        disabled={confirmed}
+                        onClick={() => parley.chooseListening(i)}
+                      >
+                        <span lang={target}>{phrases[i].native}</span>
+                        <span>{phrases[i].roman}</span>
+                      </button>
+                    ))}
+                  </div>
                 )}
                 {step === 5 && (
                   <h2 lang={parley.recallLanguage}>

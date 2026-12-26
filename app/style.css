@@ -688,6 +688,23 @@ nav [aria-current] svg {
   flex-direction: column;
   gap: var(--space-md);
 }
+.listening-exercise {
+  display: grid;
+  gap: var(--space-sm);
+}
+.listening-exercise .listening-play {
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+}
+.listening-exercise .key:not(.listening-play) {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 2px;
+}
+.listening-exercise .key:not(.listening-play) span:last-child {
+  color: var(--muted);
+  font: var(--type-label);
+}
 .step:empty {
   display: none;
 }

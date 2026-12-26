@@ -73,5 +73,5 @@ export function useSound() {
     setEnabled(!enabled);
   }, [clearQueue, enabled]);
 
-  return { enabled, toggle, play, say };
+  return { enabled, toggle, play, say, replay: start };
 }

@@ -42,6 +42,10 @@ async function typeAnswer(page: Page, text: string) {
   await input.press("Enter");
 }
 
+async function answerListening(page: Page, roman: string) {
+  await page.locator(".listening-exercise button").getByText(roman, { exact: true }).click();
+}
+
 async function finishOnboarding(page: Page, name = "Aarav") {
   const roman = await page.locator(".ticket strong").innerText();
   await page.locator(".dock .primary").click();
@@ -145,6 +149,7 @@ for (const lang of ["bn", "hi"] as const)
             await expect(page.getByRole("status")).toContainText(p.roman);
           }
           await submit(p.roman);
+          await answerListening(page, p.roman);
           await click("I used this today");
           await page.locator(".primary").click();
           if (i === 2) {
@@ -527,6 +532,8 @@ test("reviews an older missed phrase and accepts its alternate spelling", async 
   ).toBeVisible();
   await speak(page, "Namaskaara");
   await speak(page, "Meter haaki");
+  await answerListening(page, "Meter haaki");
+  await expect(page.locator(".reward")).toBeVisible();
   await page.reload();
   expect(
     await page.evaluate(
@@ -868,7 +875,7 @@ for (const [route, locale, label, firstPhrase] of [
     );
     await expect(page.getByRole("progressbar")).toHaveAttribute(
       "aria-valuemax",
-      "7",
+      "8",
     );
     await page.locator("header button:not(.sound-toggle)").click();
     await tabs.nth(1).click();
@@ -882,6 +889,15 @@ test("three complete lessons unlock a recall test and save chapter progress", as
 }) => {
   test.setTimeout(60000);
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (document.querySelector(".listening-exercise") && this.src.includes("/audio/")) {
+        document.body.dataset.listeningAudio = this.src;
+      }
+      return play.call(this);
+    };
+  });
   await page.goto("/");
   await page.evaluate(() => localStorage.setItem("parley", "bn"));
   await page.reload();
@@ -908,6 +924,23 @@ test("three complete lessons unlock a recall test and save chapter progress", as
     await typeAnswer(page, roman);
     await submit(expected[Math.max(i - 1, 0)][1]);
     await submit(roman);
+    if (i === 0) {
+      await expect(page.getByRole("heading", { name: "What did you hear?" })).toBeVisible();
+      await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuemax", "8");
+      await expect(page.locator(".step h2, .step .ticket, .voice-button")).toHaveCount(0);
+      await expect(page.locator("body")).toHaveAttribute("data-listening-audio", /\/audio\/kn\/.+\.wav$/);
+      const audio = await page.locator("body").getAttribute("data-listening-audio");
+      await page.getByRole("button", { name: "Sound", exact: true }).click();
+      await page.evaluate(() => { delete document.body.dataset.listeningAudio; });
+      await page.getByRole("button", { name: "Listen", exact: true }).click();
+      await expect(page.locator("body")).toHaveAttribute("data-listening-audio", audio!);
+      const options = page.locator(".listening-exercise .key:not(.listening-play)");
+      await expect(options).toHaveCount(3);
+      await options.filter({ hasNotText: roman }).first().click();
+      await expect(page.locator(".dock [role=status]")).toHaveText("Try again");
+      await page.getByRole("button", { name: "Sound", exact: true }).click();
+    }
+    await answerListening(page, roman);
     await expect(page.locator(".reward")).toBeVisible();
     if (i === 0) {
       await page.getByRole("button", { name: "Your route" }).click();
