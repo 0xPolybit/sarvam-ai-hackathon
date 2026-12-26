@@ -811,13 +811,13 @@ export const uiTranslations: Record<string, Record<string, string>> = {
     "ml": "ക്വിസ് പൂർത്തിയായി"
   },
   "{score} of {total} correct": {
-    "mr": "{score} चे {total} बरोबर",
+    "mr": "{total} पैकी {score} बरोबर",
     "te": "{total} యొక్క {score} సరియైనది",
-    "ta": "{score} இன் {total} சரியானது",
-    "gu": "{score} નું {total} સાચું",
-    "ur": "{score} کا {total} درست",
+    "ta": "{total} இல் {score} சரி",
+    "gu": "{total} માંથી {score} સાચા",
+    "ur": "\u2067{total} میں سے {score} درست\u2069",
     "kn": "{total} ನ {score} ಸರಿ",
-    "or": "{score} ର {total} ସଠିକ୍",
+    "or": "{total}ରୁ {score}ଟି ସଠିକ୍",
     "ml": "{total}- ന്റെ {score} ശരിയാണ്"
   },
   "In {language}, say “{roman}” to mean “{meaning}”.": {
@@ -1061,13 +1061,13 @@ export const uiTranslations: Record<string, Record<string, string>> = {
     "ml": "{city} നഗരത്തിനായി {language} പഠിക്കൂ"
   },
   "{done} of {total} complete": {
-    "mr": "{done} चे {total} पूर्ण",
+    "mr": "{total} पैकी {done} पूर्ण",
     "te": "{total} యొక్క {done} పూర్తయింది",
-    "ta": "{done} இன் {total} முடிந்தது",
-    "gu": "{done} નું {total} પૂર્ણ",
-    "ur": "{done} کا {total} مکمل",
+    "ta": "{total} இல் {done} முடிந்தது",
+    "gu": "{total} માંથી {done} પૂર્ણ",
+    "ur": "\u2067{total} میں سے {done} مکمل\u2069",
     "kn": "{total} ನ {done} ಪೂರ್ಣಗೊಂಡಿದೆ",
-    "or": "{done} ର {total} ସମାପ୍ତ",
+    "or": "{total}ରୁ {done}ଟି ସମାପ୍ତ",
     "ml": "{total}- ന്റെ {done} പൂർത്തിയായി"
   },
   "Three lessons, then a test": {
@@ -1831,11 +1831,11 @@ export const uiTranslations: Record<string, Record<string, string>> = {
     "ml": "ലോക്ക് ചെയ്തു"
   },
   "{step} of {total}": {
-    "mr": "{step} चे {total}",
-    "te": "{step} యొక్క {total}",
-    "ta": "{step} இன் {total}",
-    "gu": "{step} નું {total}",
-    "ur": "{step} آف {total}",
+    "mr": "{total} पैकी {step}",
+    "te": "{total}లో {step}",
+    "ta": "{total} இல் {step}",
+    "gu": "{total} માંથી {step}",
+    "ur": "\u2067{total} میں سے {step}\u2069",
     "kn": "{total} ನ {step}",
     "or": "{total} ର {step}",
     "ml": "{total}-ൻ്റെ {step}"

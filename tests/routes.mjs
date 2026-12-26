@@ -12,6 +12,7 @@ import {
   appLanguageNames,
   appLanguages,
   messages,
+  translate,
 } from "../content/ui.ts";
 import {
   rideMeanings,
@@ -77,4 +78,13 @@ test("all ten languages suggest routes with complete chapter content", () => {
   for (const category of Object.keys(vocabulary))
     for (const language of addedAppLanguages)
       assert.ok(vocabNotes[category][language]?.trim());
+});
+
+test("translated counts put the total before the part", () => {
+  for (const message of ["{done} of {total} complete", "{score} of {total} correct", "{step} of {total}"]) {
+    for (const language of appLanguages.filter((code) => code !== "en")) {
+      const numbers = translate(language, message, { total: 22, done: 3, score: 3, step: 3 }).match(/\d+/g);
+      assert.deepEqual(numbers, ["22", "3"], `${message} in ${language}`);
+    }
+  }
 });
