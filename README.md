@@ -166,7 +166,7 @@ Use `--home`, `--target`, and `--chapter` for a different route or chapter. The 
 
 - **Pom**, the cheerful auto named after a horn, welcomes you to Parley and leads speaking practice.
 - **Khitkhit**, the grumpy yellow Kolkata taxi, helps you connect languages and type phrases. A correct answer earns a rare grin.
-- **Tuki**, the curious toto, raises an eyebrow whenever there’s a new meaning or translation to figure out.
+- **Tuki**, the curious toto, raises an eyebrow at new words and occasionally sneaks in a wink when you get one right.
 - **Dada**, the patient bus in round glasses, gives you time to put words in order and listen for details.
 
 [See all four on the brand page](https://parley.swastikbiswas962.workers.dev/brand#mascots).

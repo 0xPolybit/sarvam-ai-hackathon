@@ -948,7 +948,12 @@ function ParleyApp() {
       {screen === "lesson" && (
         <section className="content" key={id}>
           <div className="ask">
-            <Pom vehicle={companions[step]} mood={mood} size={88} />
+            <Pom
+              vehicle={companions[step]}
+              mood={mood}
+              size={88}
+              wink={!test && step === 2 && id === 4}
+            />
             <div className="bubble">
               {!test && parley.reply && !error && (
                 <span className="praise" key={step}>

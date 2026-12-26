@@ -36,7 +36,7 @@ const cities = { kn: "Bengaluru", hi: "Delhi", bn: "Kolkata" } as const;
 const companions = [
   ["auto", "Pom", "The cheerful auto", "Pom greets you with a double honk and cheers every time you speak up."],
   ["taxi", "Khitkhit", "The grumpy Kolkata taxi", "Khitkhit grumbles at traffic but cracks a smile when you get a phrase right."],
-  ["toto", "Tuki", "The curious toto", "Tuki always has one eyebrow up. What does that word mean? Where else can we use it?"],
+  ["toto", "Tuki", "The curious toto", "Tuki raises an eyebrow at new words. Every so often, a right answer earns a cheeky wink."],
   ["bus", "Dada", "The patient bus", "Dada waits for every passenger and every word. Take your time putting the phrase together."],
 ] as const;
 

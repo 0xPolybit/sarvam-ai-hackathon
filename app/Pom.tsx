@@ -140,11 +140,14 @@ export function Pom({
   mood = "happy",
   size = 96,
   vehicle = "auto",
+  wink = false,
 }: {
   mood?: Mood;
   size?: number;
   vehicle?: keyof typeof bodies;
+  wink?: boolean;
 }) {
+  const winking = wink && vehicle === "toto" && mood === "cheer";
   return (
     <svg
       className="pom"
@@ -170,13 +173,23 @@ export function Pom({
         </g>
         <g className="pom-body">
           {bodies[vehicle]}
-          {vehicle === "taxi" && (mood === "happy" || mood === "think") ? (
+          {winking ? (
+            <path d="M56 76c11-2 12 6 4 7 8 1 7 9-4 7" fill="none" />
+          ) : vehicle === "taxi" && (mood === "happy" || mood === "think") ? (
             <path d="M51 86q7-6 18-2" fill="none" />
           ) : (
             mouth[mood]
           )}
           <g className="pom-eyes" fill={color.outline} stroke="none">
-            {eyes[mood]}
+            {winking ? (
+              <>
+                <ellipse cx="45" cy="52" rx="6.5" ry="8" />
+                <circle cx="47.5" cy="49" r="2.4" fill="#fff" />
+                <path d="M68 55q7-10 15-3" fill="none" stroke={color.outline} strokeWidth="5" />
+              </>
+            ) : (
+              eyes[mood]
+            )}
           </g>
           {(mood !== "oops" || vehicle === "bus") && signatures[vehicle]}
         </g>
