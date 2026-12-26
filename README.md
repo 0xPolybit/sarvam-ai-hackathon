@@ -168,13 +168,25 @@ For a hosted deployment, add `SARVAM_API_KEY` as a server-side environment varia
 
 ### Deploy to Cloudflare Workers
 
-Deploy Parley as a **Cloudflare Worker** (not a Pages static site), because the Coach, speech, photo, dictation, and roleplay features need the server API routes. The repo already includes the Workers build with vinext.
+Deploy Parley as a **Cloudflare Worker** (not a Pages static site), because the Coach, speech, photo, dictation, and roleplay features need the server API routes. The repo includes the OpenNext and Wrangler configuration (`wrangler.jsonc` and `open-next.config.ts`).
 
-1. Put your server values in `.env.local` (`SARVAM_API_KEY`, and the Turnstile keys if you use the entry check). The Worker config sets `NEXT_PUBLIC_SITE_URL` to `https://parley.swastikbiswas962.workers.dev` for link previews.
-2. Sign in to Cloudflare once: `npx cf auth login`
-3. Deploy: `npm run deploy`
+For **Cloudflare Workers Builds** connected to GitHub, keep these commands:
 
-`npm run deploy` builds the Worker and uploads the declared secrets from `.env.local`. To preview the built Worker locally, run `npm run build:vinext` and then `npm run start:vinext`.
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+
+Add `SARVAM_API_KEY` under the Worker’s **Settings → Variables and Secrets** (and `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` if you use the entry check). `wrangler.jsonc` sets `NEXT_PUBLIC_SITE_URL` to `https://parley.swastikbiswas962.workers.dev` for link previews.
+
+To deploy from your machine instead:
+
+```sh
+npx wrangler login
+npx wrangler secret put SARVAM_API_KEY
+npm run build
+npx wrangler deploy
+```
+
+Use `npm run preview` to test the built Worker locally in the Workers runtime.
 
 ### Entry check
 

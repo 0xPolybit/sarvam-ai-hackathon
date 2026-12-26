@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { cssVariables } from "../brand/tokens";
 import "./style.css";
 
+export const dynamic = "force-dynamic";
+
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
