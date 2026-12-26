@@ -824,6 +824,7 @@ export default function Page() {
               phrases={phrases}
               language={target}
               recallLanguage={parley.recallLanguage}
+              appLanguage={appLanguage}
               t={t}
               ticket={ticket}
               play={sound.play}

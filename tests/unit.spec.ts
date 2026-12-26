@@ -1137,7 +1137,8 @@ test("phrase recordings play on tickets, lessons, rides, and review", async ({
     await page.locator(".ticket-mini").first().click();
     await listen(roman, language);
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Start quick quiz" }).click();
+    await page.evaluate(() => { Math.random = () => 0.25; });
+    await page.getByRole("button", { name: "Start practice" }).click();
     await page.getByRole("button", { name: "Show answer" }).click();
     await expect(page).toHaveTitle(
       new RegExp(`/audio/${language}/[a-f0-9]{12}\\.wav$`),
@@ -1176,7 +1177,8 @@ test("ticket revision samples up to four unique earned phrases", async ({
     await page.keyboard.press("Escape");
     await expect(tiles.first()).toBeFocused();
 
-    await page.getByRole("button", { name: "Start quick quiz" }).click();
+    await page.evaluate(() => { Math.random = () => 0.25; });
+    await page.getByRole("button", { name: "Start practice" }).click();
     const prompts = new Set<string>();
     const total = Math.min(4, count);
     for (let i = 0; i < total; i++) {
@@ -1275,4 +1277,55 @@ test("a confident Prism hint appears only after a spoken answer misses", async (
   await speak(page, prompts.get(await page.locator(".step h2").innerText())!);
   await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "3");
   expect(hintCalls).toBe(1);
+});
+
+test("ticket roleplay uses earned phrases and grades one typed and one spoken reply", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("parley", "hi");
+    localStorage.setItem("parley-hi-Getting around", JSON.stringify({ completed: [0] }));
+  });
+  const requests: unknown[] = [];
+  await page.route("**/api/situation", async route => {
+    const body = route.request().postDataJSON();
+    requests.push(body);
+    if (body.action === "start") {
+      expect(body.phrase).toBe(course[0].native);
+      return route.fulfill({ json: { situation: {
+        title: "At the market", setup: "Greet a seller before asking for help.", goal: "Get the seller’s attention politely.",
+        turns: [{ line: "ಹೇಳಿ?", meaning: "Yes?" }, { line: "ಏನು ಬೇಕು?", meaning: "What do you need?" }],
+      } } });
+    }
+    return route.fulfill({ json: { grade: "met" } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "My tickets" }).click();
+  await page.evaluate(() => { Math.random = () => 0.75; });
+  await page.getByRole("button", { name: "Start practice" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("At the market");
+  await dialog.getByRole("textbox", { name: "Answer" }).fill("Namaskara");
+  await dialog.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(dialog).toContainText("Convince meter · 50%");
+  await dialog.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(dialog.getByRole("textbox")).toHaveCount(0);
+  await speak(page, "ದಯವಿಟ್ಟು ಸಹಾಯ ಮಾಡಿ");
+  await expect(dialog).toContainText("Convince meter · 100%");
+  await dialog.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(dialog).toContainText("Situation complete");
+  expect(requests).toHaveLength(3);
+
+  await dialog.getByRole("button", { name: "Close", exact: true }).last().click();
+  await page.clock.install();
+  await page.getByRole("button", { name: "Start practice" }).click();
+  await expect(dialog).toContainText("At the market");
+  await page.clock.fastForward(120_500);
+  await expect(dialog).toContainText("Time’s up");
+  await expect(dialog.getByRole("textbox")).toHaveCount(0);
+  expect(requests).toHaveLength(4);
+
+  await dialog.getByRole("button", { name: "Close", exact: true }).last().click();
+  await page.route("**/api/situation", route => route.fulfill({ status: 503 }));
+  await page.getByRole("button", { name: "Start practice" }).click();
+  await expect(dialog.getByRole("heading", { name: "Quick quiz" })).toBeVisible();
+  await expect(dialog).toContainText("Situation unavailable. Let’s review words.");
 });

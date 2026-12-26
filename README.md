@@ -108,7 +108,7 @@ Getting around ends in a practice auto or taxi. The driver answers what you say,
 
 ### Keep your tickets
 
-Every lesson earns a phrase ticket. Open one in **My tickets** to hear it again and see its meaning and the date you earned it. **Revise** starts a quick quiz on up to four random tickets from the current chapter.
+Every lesson earns a phrase ticket. Open one in **My tickets** to hear it again and see its meaning and the date you earned it. **Start practice** gives you a 50/50 chance of a word quiz or **One more situation**. The quiz reviews up to four earned tickets. The situation gives you two turns to play out a short scene inspired by an earned phrase, with one typed reply, one spoken reply, and a two-minute limit. Gemma 4 on Token Factory creates the scene and Prism scores progress toward the goal. If a scene cannot load, the word quiz opens instead.
 
 Progress is saved in your browser, separately for each route and chapter. The speaker button in the top bar mutes all sound. Animations respect your device's reduced-motion setting.
 
@@ -120,7 +120,8 @@ Progress is saved in your browser, separately for each route and chapter. The sp
 | [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b) | Explains phrases and checks whether Coach requests and replies stay within Parley's scope | Live via `/api/coach` |
 | [Mayura and Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Mayura handles direct translations, with Sarvam Translate used for Urdu. Transliteration writes Coach pronunciations in the app language script. Sarvam Translate also helped draft the committed course translations and Urdu pronunciation text | Live in Coach and offline during content preparation |
 | [Document AI](https://docs.sarvam.ai/doc-ai/parse/overview) | Reads text from photos of signs, menus, tickets, notices, and handwritten notes in Coach | Live via `/api/read-photo` |
-| [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) | Compares a missed spoken answer with the expected meaning and chooses a retry hint when confident | Live via `/api/stt/retry` |
+| [Token Factory](https://docs.sarvam.ai/api/token-factory/models/gemma-4-31b) | Gemma 4 creates two-turn roleplays for ticket practice | Live via `/api/situation` |
+| [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) | Compares a missed spoken answer with the expected meaning and chooses a retry hint when confident. Scores progress in ticket roleplays | Live via `/api/stt/retry` |
 | [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes spoken phrase answers to check pronunciation in lessons, tests, the solo ride, and the ticket quiz | Live via `/api/stt`; also available through [`sarvam:transcribe`](scripts/transcribe.mjs) |
 
 Provider requests use [`server/sarvam.ts`](server/sarvam.ts), which keeps the API key on the server.

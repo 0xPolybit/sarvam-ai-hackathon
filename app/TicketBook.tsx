@@ -2,11 +2,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
-import type { translate } from "../content/ui";
+import type { AppLanguage, translate } from "../content/ui";
 import { isCloseAnswer, matchesAnswer, matchesSpeech } from "../lib/learning";
 import type { SoundEffect } from "../lib/useParley";
 import { phraseAudio } from "../lib/audio";
 import { Listen } from "./Listen";
+import { isSituation, practiceMode, type Situation } from "../lib/situation";
+import { SituationPractice } from "./SituationPractice";
 import { VoiceAnswer } from "./VoiceAnswer";
 
 type Phrase = Parameters<typeof matchesSpeech>[1] & { recall: string };
@@ -16,6 +18,7 @@ export function TicketBook({
   phrases,
   language,
   recallLanguage,
+  appLanguage,
   t,
   ticket,
   play,
@@ -25,6 +28,7 @@ export function TicketBook({
   phrases: Phrase[];
   language: string;
   recallLanguage: string;
+  appLanguage: AppLanguage;
   t: (
     message: Parameters<typeof translate>[1],
     values?: Parameters<typeof translate>[2],
@@ -38,6 +42,10 @@ export function TicketBook({
   const next = useRef<HTMLButtonElement>(null);
   const summary = useRef<HTMLHeadingElement>(null);
   const [detail, setDetail] = useState<number | null>(null);
+  const [situation, setSituation] = useState<Situation | "loading" | null>(null);
+  const [sceneFailed, setSceneFailed] = useState(false);
+  const sceneRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => sceneRequest.current?.abort(), []);
   const [quiz, setQuiz] = useState<number[]>([]);
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
@@ -48,14 +56,17 @@ export function TicketBook({
   const question = phrases[quiz[index]];
   const finished = index === quiz.length;
 
-  function start() {
+  async function start() {
     const pool = [...earned];
     const sample = Array.from(
       { length: count },
       () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0],
     );
+    const mode = practiceMode(Math.random());
     flushSync(() => {
       setDetail(null);
+      setSceneFailed(false);
+      setSituation(mode === "situation" ? "loading" : null);
       setQuiz(sample);
       setIndex(0);
       setAnswer("");
@@ -64,7 +75,32 @@ export function TicketBook({
       setScore(0);
     });
     dialog.current?.showModal();
-    input.current?.focus();
+    if (mode === "words") {
+      input.current?.focus();
+      return;
+    }
+    const controller = new AbortController();
+    sceneRequest.current = controller;
+    try {
+      const phrase = phrases[sample[0]];
+      const response = await fetch("/api/situation", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "start", target: language, language: appLanguage, phrase: phrase.native, meaning: phrase.recall }),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]),
+      });
+      if (!response.ok) throw new Error("Situation unavailable");
+      const { situation: next } = await response.json();
+      if (!isSituation(next)) throw new Error("Invalid situation");
+      if (!controller.signal.aborted) setSituation(next);
+    } catch {
+      if (!controller.signal.aborted) {
+        setSituation(null);
+        setSceneFailed(true);
+      }
+    } finally {
+      if (sceneRequest.current === controller) sceneRequest.current = null;
+    }
   }
 
   function check(correct: boolean, near = false) {
@@ -107,14 +143,10 @@ export function TicketBook({
       <section className="ticket-revise" aria-labelledby="revise-heading">
         <div>
           <h2 id="revise-heading">{t("Revise")}</h2>
-          <p>
-            {count === 1
-              ? t("1 random ticket")
-              : t("{count} random tickets", { count })}
-          </p>
+          <p>{t("Review phrases or try a short roleplay.")}</p>
         </div>
         <button className="key primary" onClick={start}>
-          {t("Start quick quiz")}
+          {t("Start practice")}
         </button>
       </section>
       <div className="ticket-grid">
@@ -137,6 +169,11 @@ export function TicketBook({
           detail === null ? "ticket-dialog" : "ticket-dialog ticket-expanded"
         }
         ref={dialog}
+        onClose={() => {
+          sceneRequest.current?.abort();
+          sceneRequest.current = null;
+          setSituation(null);
+        }}
         aria-labelledby={detail === null ? "ticket-dialog-title" : undefined}
         aria-label={detail === null ? undefined : phrases[detail].native}
         onClick={(event) => {
@@ -146,12 +183,18 @@ export function TicketBook({
       >
         {detail === null && (
           <div className="ticket-dialog-head">
-            <h2 id="ticket-dialog-title">{t("Quick quiz")}</h2>
+            <h2 id="ticket-dialog-title">{t(situation ? "One more situation" : "Quick quiz")}</h2>
             {close}
           </div>
         )}
+        {sceneFailed && detail === null && <p role="status">{t("Situation unavailable. Let’s review words.")}</p>}
         {detail !== null ? (
           ticket(detail, close)
+        ) : situation === "loading" ? (
+          <p role="status">{t("Setting the scene…")}</p>
+        ) : situation ? (
+          <SituationPractice situation={situation} language={language} t={t}
+            onFinish={() => dialog.current?.close()} />
         ) : finished ? (
           <div className="ticket-quiz">
             <h3 ref={summary} tabIndex={-1}>

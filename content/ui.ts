@@ -42,6 +42,20 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Start practice": ["अभ्यास शुरू करें", "অনুশীলন শুরু করুন"],
+  "Review phrases or try a short roleplay.": ["वाक्यांश दोहराएँ या एक छोटा संवाद आज़माएँ।", "বাক্যাংশ ঝালিয়ে নিন অথবা ছোট্ট ভূমিকাভিনয় করুন।"],
+  "One more situation": ["एक और स्थिति", "আরেকটি পরিস্থিতি"],
+  "Setting the scene…": ["स्थिति तैयार हो रही है…", "পরিস্থিতি তৈরি হচ্ছে…"],
+  "Situation unavailable. Let’s review words.": ["स्थिति उपलब्ध नहीं है। चलिए शब्द दोहराएँ।", "পরিস্থিতি পাওয়া যায়নি। চলুন শব্দ ঝালিয়ে নিই।"],
+  "Your goal": ["आपका लक्ष्य", "আপনার লক্ষ্য"],
+  "Convince meter": ["मनाने की प्रगति", "রাজি করানোর অগ্রগতি"],
+  "{seconds}s left": ["{seconds} सेकंड बाकी", "{seconds} সেকেন্ড বাকি"],
+  "That moved you closer to the goal.": ["आप लक्ष्य के और क़रीब पहुँचे।", "আপনি লক্ষ্যের আরও কাছে পৌঁছেছেন।"],
+  "Good start. Try to be more specific.": ["अच्छी शुरुआत। थोड़ी और जानकारी दें।", "ভালো শুরু। আরও নির্দিষ্ট করে বলুন।"],
+  "That reply didn’t move the situation forward.": ["इस जवाब से बात आगे नहीं बढ़ी।", "এই উত্তরে কথাবার্তা এগোয়নি।"],
+  "Couldn’t judge that reply.": ["इस जवाब को जाँच नहीं पाए।", "উত্তরটি যাচাই করা যায়নি।"],
+  "Situation complete": ["संवाद पूरा हुआ", "কথোপকথন শেষ"],
+  "Time’s up": ["समय पूरा हुआ", "সময় শেষ"],
   "Read a photo": ["फ़ोटो पढ़ें", "ছবি পড়ুন"],
   "Try a sign, menu, ticket, notice, or handwritten note.": ["साइनबोर्ड, मेनू, टिकट, सूचना या हाथ से लिखी पर्ची आज़माएँ।", "সাইনবোর্ড, মেনু, টিকিট, নোটিশ বা হাতে লেখা নোট দিয়ে দেখুন।"],
   "Choose a photo": ["फ़ोटो चुनें", "ছবি বেছে নিন"],
