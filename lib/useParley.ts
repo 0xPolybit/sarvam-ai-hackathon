@@ -162,7 +162,6 @@ export type OnboardingStage =
 type OnboardingState = {
   stage: OnboardingStage;
   home?: Language;
-  appLanguage?: AppLanguage;
   target?: Target;
   sampleStep?: number;
   name?: string;
@@ -269,7 +268,6 @@ export function useParley(play: (effect: SoundEffect) => void) {
   const [screen, show] = useState<Screen>("home");
   const [lang, setLang] = useState<Language>("bn");
   const [appLanguage, setAppLanguage] = useState<AppLanguage>("en");
-  const [editingLanguage, setEditingLanguage] = useState(false);
   const [target, setTarget] = useState<Target>("kn");
   const [progress, setProgress] = useState(empty);
   const [chapter, setChapter] = useState<Chapter>("Getting around");
@@ -426,8 +424,11 @@ export function useParley(play: (effect: SoundEffect) => void) {
       savedPreference && appLanguages.includes(savedPreference as AppLanguage)
         ? (savedPreference as AppLanguage)
         : null;
-    if (preference) setAppLanguage(preference);
     const onboarding = readOnboarding();
+    if (onboarding?.stage === "home") {
+      setFreshOnboarding(true);
+      return;
+    }
     if (onboarding) {
       const home =
         onboarding.home && Object.hasOwn(cities, onboarding.home)
@@ -435,22 +436,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
           : null;
       if (home) {
         setLang(home);
-        const chosenApp =
-          onboarding.appLanguage && appLanguages.includes(onboarding.appLanguage)
-            ? onboarding.appLanguage
-            : preference ?? "en";
-        setAppLanguage(chosenApp);
-        if (onboarding.stage === "home") {
-          setFreshOnboarding(true);
-          show("home");
-          return;
-        }
-        if (onboarding.stage === "interface") {
-          setFreshOnboarding(true);
-          show("interface");
-          return;
-        }
-        if (onboarding.stage === "city") {
+        if (onboarding.stage === "interface" || onboarding.stage === "city") {
           setFreshOnboarding(true);
           show("city");
           return;
@@ -472,6 +458,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
     }
     const saved = parseRoute(localStorage.getItem("parley"));
     if (saved) {
+      if (preference) setAppLanguage(preference);
       setFreshOnboarding(false);
       load(saved.home, saved.target);
       show("path");
@@ -655,23 +642,13 @@ export function useParley(play: (effect: SoundEffect) => void) {
   }
   function chooseHome(language: Language) {
     setLang(language);
-    setEditingLanguage(false);
-    if (freshOnboarding)
-      writeOnboarding({ stage: "interface", home: language });
-    show("interface");
+    if (freshOnboarding) writeOnboarding({ stage: "city", home: language });
+    show("city");
   }
   function chooseAppLanguage(language: AppLanguage) {
     setAppLanguage(language);
     localStorage.setItem("parley-app-language", language);
-    if (editingLanguage) {
-      setEditingLanguage(false);
-      show("path");
-      return;
-    }
-    if (freshOnboarding)
-      writeOnboarding({ stage: "city", home: lang, appLanguage: language });
-    show("city");
-    setEditingLanguage(false);
+    show("path");
   }
   function chooseCity(city: Target) {
     load(lang, city);
@@ -684,7 +661,6 @@ export function useParley(play: (effect: SoundEffect) => void) {
       writeOnboarding({
         stage: "sample",
         home: lang,
-        appLanguage,
         target: city,
         sampleStep: 0,
       });
@@ -701,7 +677,6 @@ export function useParley(play: (effect: SoundEffect) => void) {
     writeOnboarding({
       stage: "sample",
       home: lang,
-      appLanguage,
       target,
       sampleStep: 1,
     });
@@ -723,7 +698,6 @@ export function useParley(play: (effect: SoundEffect) => void) {
       writeOnboarding({
         stage: "sample",
         home: lang,
-        appLanguage,
         target,
         sampleStep: 2,
       });
@@ -745,7 +719,6 @@ export function useParley(play: (effect: SoundEffect) => void) {
     writeOnboarding({
       stage: "name",
       home: lang,
-      appLanguage,
       target,
       sampleStep: 2,
       name: "",
@@ -765,7 +738,6 @@ export function useParley(play: (effect: SoundEffect) => void) {
     writeOnboarding({
       stage: "name",
       home: lang,
-      appLanguage,
       target,
       sampleStep: 2,
       name: value,
@@ -785,7 +757,6 @@ export function useParley(play: (effect: SoundEffect) => void) {
     writeOnboarding({
       stage: "name",
       home: lang,
-      appLanguage,
       target,
       sampleStep: 2,
       name: clean,
@@ -804,6 +775,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
         sampleCompletedAt: new Date().toISOString(),
       }),
     );
+    localStorage.setItem("parley-app-language", appLanguage);
     writeOnboarding(null);
     localStorage.setItem("parley-onboarded", "1");
     setFreshOnboarding(false);
@@ -811,7 +783,6 @@ export function useParley(play: (effect: SoundEffect) => void) {
     show("path");
   }
   function changeAppLanguage() {
-    setEditingLanguage(true);
     show("interface");
   }
   function goBack() {
@@ -824,7 +795,6 @@ export function useParley(play: (effect: SoundEffect) => void) {
       writeOnboarding({
         stage: "sample",
         home: lang,
-        appLanguage,
         target,
         sampleStep: 2,
       });
@@ -832,17 +802,12 @@ export function useParley(play: (effect: SoundEffect) => void) {
     } else if (screen === "sample") {
       reset();
       setSampleStep(0);
-      writeOnboarding({ stage: "city", home: lang, appLanguage });
+      writeOnboarding({ stage: "city", home: lang });
       show("city");
     } else if (screen === "city") {
-      if (freshOnboarding)
-        writeOnboarding({ stage: "interface", home: lang, appLanguage });
-      show("interface");
-    } else if (screen === "interface" && !editingLanguage) {
       if (freshOnboarding) writeOnboarding({ stage: "home" });
       show("home");
     } else {
-      setEditingLanguage(false);
       show("path");
     }
   }
@@ -927,7 +892,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
     confirmed,
     edit,
     editName,
-    editingLanguage,
+    freshOnboarding,
     error,
     expected,
     finishOnboarding,

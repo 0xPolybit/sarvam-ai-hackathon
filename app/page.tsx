@@ -127,7 +127,6 @@ export default function Page() {
     screen === "home" || screen === "interface" || screen === "city";
   const onboardingSteps = [
     "home",
-    "interface",
     "city",
     "sample",
     "name",
@@ -371,7 +370,7 @@ export default function Page() {
             <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2.4} />
           </button>
         )}
-        {onboarding && !parley.editingLanguage && (
+        {onboarding && parley.freshOnboarding && (
           <span
             className="dots"
             role="img"
@@ -500,7 +499,7 @@ export default function Page() {
                   className="key choice"
                   key={language}
                   onClick={() =>
-                    navigate(parley.editingLanguage ? "back" : "forward", () =>
+                    navigate("back", () =>
                       parley.chooseAppLanguage(language),
                     )
                   }
