@@ -174,3 +174,72 @@ main.coach {
 .coach nav {
   flex-shrink: 0;
 }
+
+.coach-title-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.coach-title-actions .icon {
+  margin: 0;
+  flex: 0 0 44px;
+}
+.coach-photo-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  min-height: 44px;
+  padding: 6px 10px;
+  font: var(--type-label);
+}
+.coach-photo > p, .coach-photo h3 {
+  margin: 8px 0;
+}
+.coach-photo .coach-photo-note {
+  font: var(--type-label);
+  color: var(--muted);
+}
+.coach-file {
+  display: grid;
+  place-items: center;
+  position: relative;
+  cursor: pointer;
+}
+.coach-file input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.coach-file:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.coach-photo-preview {
+  display: block;
+  width: 100%;
+  height: clamp(100px, 19dvh, 148px);
+  object-fit: contain;
+  margin-top: 12px;
+  border-radius: var(--radius-md);
+  background: var(--soft);
+}
+.coach-photo-lines {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+}
+.coach-photo-lines li {
+  display: grid;
+  padding: 10px 12px 2px;
+  background: var(--soft);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+.coach-photo-lines .link {
+  justify-self: start;
+  color: var(--ink);
+}

@@ -17,6 +17,7 @@ import {
   type CoachReply,
   type CoachWord,
 } from "../lib/coach";
+import { CoachPhoto } from "./CoachPhoto";
 import { Pom } from "./Pom";
 import "./coach.css";
 
@@ -37,7 +38,9 @@ function segmentsFor(text: string, words: CoachWord[]): Segment[] {
   return text
     .split(pattern)
     .filter(Boolean)
-    .map((part) => (byText.has(part) ? { word: byText.get(part) } : { text: part }));
+    .map((part) =>
+      byText.has(part) ? { word: byText.get(part) } : { text: part },
+    );
 }
 
 function SpeakButton({
@@ -92,6 +95,7 @@ export function Coach({
   const [pending, setPending] = useState("");
   const [failed, setFailed] = useState(false);
   const [loadingAudio, setLoadingAudio] = useState("");
+  const composer = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const request = useRef<AbortController | null>(null);
   const audioUrls = useRef(new Map<string, string>());
@@ -118,7 +122,9 @@ export function Coach({
   }, []);
 
   useEffect(() => {
-    if (log.current) log.current.scrollTop = history.length || pending ? log.current.scrollHeight : 0;
+    if (log.current)
+      log.current.scrollTop =
+        history.length || pending ? log.current.scrollHeight : 0;
   }, [history, pending, failed]);
 
   function save(messages: CoachMessage[]) {
@@ -264,22 +270,33 @@ export function Coach({
     <section className="coach-page" aria-labelledby="coach-title">
       <div className="coach-title">
         <h1 id="coach-title">{t("Coach")}</h1>
-        {history.length > 0 && (
-          <button
-            className="icon"
-            aria-label={t("New chat")}
-            title={t("New chat")}
+        <div className="coach-title-actions">
+          <CoachPhoto
+            t={t}
             disabled={Boolean(pending)}
-            onClick={() => {
-              if (!confirm(t("Clear this chat?"))) return;
-              save([]);
-              setDraft("");
+            onAsk={(text) => {
+              setDraft(text);
               setFailed(false);
+              composer.current?.focus();
             }}
-          >
-            <HugeiconsIcon icon={Add01Icon} strokeWidth={2.4} />
-          </button>
-        )}
+          />
+          {history.length > 0 && (
+            <button
+              className="icon"
+              aria-label={t("New chat")}
+              title={t("New chat")}
+              disabled={Boolean(pending)}
+              onClick={() => {
+                if (!confirm(t("Clear this chat?"))) return;
+                save([]);
+                setDraft("");
+                setFailed(false);
+              }}
+            >
+              <HugeiconsIcon icon={Add01Icon} strokeWidth={2.4} />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="coach-log" ref={log} role="log" aria-label={t("Coach")}>
@@ -356,6 +373,7 @@ export function Coach({
       >
         <div>
           <textarea
+            ref={composer}
             aria-label={t("Ask about a phrase")}
             placeholder={t("Ask about a phrase")}
             dir="auto"

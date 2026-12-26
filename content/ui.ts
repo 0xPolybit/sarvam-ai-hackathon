@@ -42,6 +42,20 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Read a photo": ["फ़ोटो पढ़ें", "ছবি পড়ুন"],
+  "Try a sign, menu, ticket, notice, or handwritten note.": ["साइनबोर्ड, मेनू, टिकट, सूचना या हाथ से लिखी पर्ची आज़माएँ।", "সাইনবোর্ড, মেনু, টিকিট, নোটিশ বা হাতে লেখা নোট দিয়ে দেখুন।"],
+  "Choose a photo": ["फ़ोटो चुनें", "ছবি বেছে নিন"],
+  "Use a JPG or PNG up to 4 MB.": ["4 MB तक की JPG या PNG फ़ाइल चुनें।", "৪ এমবি পর্যন্ত JPG বা PNG বেছে নিন।"],
+  "Selected photo": ["चुनी हुई फ़ोटो", "বেছে নেওয়া ছবি"],
+  "Your photo is sent to Sarvam to read the text.": ["लिखा हुआ पढ़ने के लिए फ़ोटो Sarvam को भेजी जाती है।", "লেখা পড়তে ছবিটি Sarvam-এ পাঠানো হয়।"],
+  "Reading the photo\u2026": ["फ़ोटो पढ़ रहे हैं…", "ছবি পড়া হচ্ছে…"],
+  "Read text": ["लिखा हुआ पढ़ें", "লেখা পড়ুন"],
+  "Could not read the photo. Try again.": ["फ़ोटो पढ़ नहीं पाए। फिर कोशिश करें।", "ছবিটি পড়া যায়নি। আবার চেষ্টা করুন।"],
+  "No readable text found.": ["पढ़ने योग्य पाठ नहीं मिला।", "পড়ার মতো লেখা পাওয়া যায়নি।"],
+  "Some text could not be read.": ["कुछ लिखा हुआ पढ़ा नहीं जा सका।", "কিছু লেখা পড়া যায়নি।"],
+  "Text from your photo": ["आपकी फ़ोटो से मिला पाठ", "ছবির লেখা"],
+  "Ask Coach": ["भाषा साथी से पूछें", "ভাষা সঙ্গীকে জিজ্ঞেস করুন"],
+  "What does this text mean?": ["इस लिखे हुए का क्या मतलब है?", "এই লেখাটির অর্থ কী?"],
   Coach: ["भाषा साथी", "ভাষা সঙ্গী"],
   "Ask about a phrase": ["किसी वाक्यांश के बारे में पूछें", "কোনো বাক্যাংশ নিয়ে জিজ্ঞেস করুন"],
   "Practise everyday phrases, ask what a word means, or translate something for your route.": [
