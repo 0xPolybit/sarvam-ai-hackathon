@@ -1,6 +1,6 @@
 import type { AppLanguage } from "./ui.ts";
 
-export const nameGreetings: Record<AppLanguage, string> = {
+const nameGreetings: Record<AppLanguage, string> = {
   en: "Nice to meet you, {name}!",
   hi: "आपसे मिलकर अच्छा लगा, {name}!",
   bn: "আপনার সঙ্গে পরিচিত হয়ে ভালো লাগল, {name}!",
@@ -14,13 +14,12 @@ export const nameGreetings: Record<AppLanguage, string> = {
   ml: "നിങ്ങളെ കണ്ടതിൽ സന്തോഷം, {name}!",
 };
 
-// Spoken text for the name greeting. Urdu uses the Hindi voice with Devanagari text
-// because Sarvam text-to-speech does not offer an Urdu voice yet.
-export const nameGreetingSpeech: Record<AppLanguage, string> = {
-  ...nameGreetings,
-  ur: "आपसे मिलकर खुशी हुई, {name}!",
-};
-
 export function nameGreeting(language: AppLanguage, name: string) {
   return nameGreetings[language].replace("{name}", name);
+}
+
+export function spokenNameGreeting(language: AppLanguage, name: string) {
+  // Urdu speech uses Devanagari with the configured Hindi voice.
+  if (language === "ur") return "आपसे मिलकर खुशी हुई, {name}!".replace("{name}", name);
+  return nameGreeting(language, name);
 }

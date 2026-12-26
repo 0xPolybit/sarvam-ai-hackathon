@@ -1,4 +1,4 @@
-import { nameGreetingSpeech } from "../../../content/greetings";
+import { spokenNameGreeting } from "../../../content/greetings";
 import { appLanguages, type AppLanguage } from "../../../content/ui";
 import { apiPassed } from "../../../lib/entry";
 import { createSarvamClient, type SpeechLanguage } from "../../../server/sarvam";
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
   try {
     const voice = voices[language as AppLanguage];
     const audio = await createSarvamClient(key).synthesize(
-      nameGreetingSpeech[language as AppLanguage].replace("{name}", clean),
+      spokenNameGreeting(language as AppLanguage, clean),
       voice.code,
       voice.speaker,
     );
