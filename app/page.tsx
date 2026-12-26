@@ -39,6 +39,7 @@ import { ChapterGrid, ChapterScene } from "./ChapterGrid";
 import { lessonIndex, isTest, isRide, rideStart } from "../content/chapters";
 import { useSound } from "./useSound";
 import { Coach } from "./Coach";
+import { EntryGate } from "./EntryGate";
 import { TicketBook } from "./TicketBook";
 import { Ticket } from "./Ticket";
 import { Listen } from "./Listen";
@@ -83,6 +84,39 @@ function LaunchScreen() {
 }
 
 export default function Page() {
+  const [entry, setEntry] = useState<"checking" | "open" | "passed">("checking");
+  const [siteKey, setSiteKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/entry", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((status) => {
+        if (cancelled) return;
+        if (status?.required && !status.passed && typeof status.siteKey === "string") {
+          setSiteKey(status.siteKey);
+          setEntry("open");
+        } else {
+          setEntry("passed");
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setEntry("passed");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const passEntry = useCallback(() => setEntry("passed"), []);
+
+  if (entry === "open" && siteKey) {
+    return <EntryGate siteKey={siteKey} onPassed={passEntry} />;
+  }
+  return <ParleyApp />;
+}
+
+function ParleyApp() {
   const sound = useSound();
   const parley = useParley(sound.play);
   const { screen, step, id, t, target, lang, appLanguage, route, error } =

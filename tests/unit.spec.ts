@@ -322,6 +322,49 @@ test("branding only appears during the one-second launch", async ({ page }) => {
   await expect(page.locator(".logo")).toHaveCount(0);
 });
 
+test("entry gate verifies a Turnstile check before opening the app", async ({ page }) => {
+  await page.route("**/api/entry", (route) =>
+    route.fulfill({
+      json: { required: true, passed: false, siteKey: "test-site-key" },
+    }),
+  );
+  let posted: unknown;
+  await page.route("**/api/entry/verify", (route) => {
+    posted = route.request().postDataJSON();
+    return route.fulfill({ json: { ok: true } });
+  });
+  await page.route(
+    /https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js.*/,
+    (route) =>
+      route.fulfill({
+        contentType: "application/javascript",
+        body: `window.turnstile={
+          render(el,o){
+            el.dataset.rendered="true";
+            window.__entry={action:o.action,sitekey:o.sitekey};
+            window.__pass=function(){o.callback("test-token")};
+            return "w1";
+          },
+          reset:function(){},
+          remove:function(){}
+        };`,
+      }),
+  );
+
+  await page.goto("/");
+  await expect(page.locator(".entry-gate .logo")).toHaveText("parley");
+  await expect(page.locator(".entry-check")).toHaveAttribute("data-rendered", "true");
+  await expect(page.locator(".language-grid")).toHaveCount(0);
+  await page.evaluate(() => (window as any).__pass());
+  await expect(page.locator(".language-grid")).toBeVisible();
+  await expect(page.locator(".entry-gate")).toHaveCount(0);
+  expect(posted).toEqual({ token: "test-token" });
+  expect(await page.evaluate(() => (window as any).__entry)).toEqual({
+    action: "parley_entry",
+    sitekey: "test-site-key",
+  });
+});
+
 test("each chapter has its own animated route scene", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.setItem("parley", "hi"));

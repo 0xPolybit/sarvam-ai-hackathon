@@ -1,3 +1,4 @@
+import { apiPassed } from "../../../lib/entry";
 import { maxPhotoBytes, photoTypes } from "../../../lib/readPhoto";
 import { readSarvamPhoto } from "../../../server/document";
 
@@ -7,6 +8,7 @@ let jobs = 0;
 
 export async function POST(request: Request) {
   const error = (status: number) => Response.json({ error: true }, { status });
+  if (!(await apiPassed(request))) return error(403);
   if (request.headers.get("sec-fetch-site") === "cross-site") return error(403);
   const type = request.headers.get("content-type");
   if (type !== photoTypes[0] && type !== photoTypes[1]) return error(415);

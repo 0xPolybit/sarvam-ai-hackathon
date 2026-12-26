@@ -106,6 +106,54 @@ header .sound-toggle {
   margin: 0;
   gap: 12px;
 }
+.entry-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  max-width: none;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--greenSoft);
+}
+.entry-card {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(100%, 360px);
+  padding: 30px 24px 24px;
+  border: 3px solid var(--outline);
+  border-bottom-width: 6px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+}
+.entry-card .logo {
+  margin: 0;
+  gap: 10px;
+}
+.entry-tagline {
+  margin: 0;
+  color: var(--muted);
+  font: var(--type-body);
+  font-weight: 600;
+}
+.entry-check {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 65px;
+}
+.entry-status {
+  min-height: 22px;
+  margin: 0;
+  color: var(--muted);
+  font: var(--type-label);
+}
+.entry-retry {
+  width: 100%;
+}
 .logo {
   display: flex;
   align-items: center;

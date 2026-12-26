@@ -166,6 +166,17 @@ SARVAM_API_KEY=your_key_here
 
 For a hosted deployment, add `SARVAM_API_KEY` as a server-side environment variable in your host (on Vercel: **Project Settings → Environment Variables**) and redeploy. No database or other build configuration is needed. Link previews use the deployment URL on Vercel automatically; on another host, set `NEXT_PUBLIC_SITE_URL` to the public URL.
 
+### Entry check
+
+Parley can show a free Cloudflare Turnstile check below the logo on the launch screen before the app opens. Create a Turnstile widget in the Cloudflare dashboard for your deployment hostname, then set both server-side variables:
+
+```dotenv
+TURNSTILE_SITE_KEY=your_site_key
+TURNSTILE_SECRET_KEY=your_secret_key
+```
+
+Once both are set, a successful check sets an HttpOnly 12-hour entry cookie, and the Sarvam-backed API routes require it. When either variable is unset, the check is skipped for local development and tests.
+
 ## AI language coach
 
 Open **Coach** from the bottom navigation. Choose a suggested question or type your own. For example, ask it to translate "How much is the fare?" or explain when to use a greeting. A plain phrase shows only its translation, the pronunciation in your app language, and a listen button. Other answers stay to one or two short sentences, with route-language words shown inline with their pronunciation and a listen button. Server-side checks screen each request and proposed reply for relevance. Out-of-scope requests receive a reminder of what Coach can help with.
@@ -204,7 +215,7 @@ npx playwright install chromium
 npx playwright test               # routes and lessons in a real browser
 ```
 
-The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 20 Node tests and 49 Playwright tests cover onboarding with up to three known languages, route and landmark selection, course and recording coverage, spoken answers, the ticket quiz and roleplay, and Coach history, photo reading, and dictation. Provider calls are mocked in the tests.
+The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 23 Node tests and 50 Playwright tests cover onboarding with up to three known languages, route and landmark selection, the entry check, course and recording coverage, spoken answers, the ticket quiz and roleplay, and Coach history, photo reading, and dictation. Provider calls are mocked in the tests.
 
 ## Hackathon status
 

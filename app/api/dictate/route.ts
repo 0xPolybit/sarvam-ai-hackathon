@@ -1,5 +1,6 @@
 import { appLanguages } from "../../../content/ui";
 import { coachMessageLimit } from "../../../lib/coach";
+import { apiPassed } from "../../../lib/entry";
 import { createSarvamClient, maxClipBytes } from "../../../server/sarvam";
 
 export const maxDuration = 30;
@@ -14,6 +15,7 @@ let calls = 0;
 
 export async function POST(request: Request) {
   const error = (status: number) => Response.json({ error: true }, { status });
+  if (!(await apiPassed(request))) return error(403);
   if (request.headers.get("sec-fetch-site") === "cross-site") return error(403);
   const type =
     request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ??

@@ -1,4 +1,5 @@
 import { appLanguages, type AppLanguage } from "../../../content/ui";
+import { apiPassed } from "../../../lib/entry";
 import { createSarvamClient, type SpeechLanguage } from "../../../server/sarvam";
 
 const voices: Record<
@@ -25,6 +26,7 @@ let calls = 0;
 export async function POST(request: Request) {
   const failure = (status: number) =>
     Response.json({ error: true }, { status });
+  if (!(await apiPassed(request))) return failure(403);
   if (request.headers.get("sec-fetch-site") === "cross-site")
     return failure(403);
   if (!request.headers.get("content-type")?.startsWith("application/json"))

@@ -5,6 +5,7 @@ import {
   type LanguageCode,
 } from "../../../content/languages";
 import { coachHistoryLimit, validCoachMessage } from "../../../lib/coach";
+import { apiPassed } from "../../../lib/entry";
 import { answerCoach } from "../../../server/coach";
 import { createSarvamClient } from "../../../server/sarvam";
 
@@ -15,6 +16,7 @@ let calls = 0;
 export async function POST(request: Request) {
   const failure = (status: number) =>
     Response.json({ error: true }, { status });
+  if (!(await apiPassed(request))) return failure(403);
   if (request.headers.get("sec-fetch-site") === "cross-site")
     return failure(403);
   if (!request.headers.get("content-type")?.startsWith("application/json"))

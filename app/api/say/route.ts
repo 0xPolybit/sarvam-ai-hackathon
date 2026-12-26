@@ -1,5 +1,6 @@
 import { nameGreetingSpeech } from "../../../content/greetings";
 import { appLanguages, type AppLanguage } from "../../../content/ui";
+import { apiPassed } from "../../../lib/entry";
 import { createSarvamClient, type SpeechLanguage } from "../../../server/sarvam";
 
 export const maxDuration = 30;
@@ -24,6 +25,8 @@ const voices: Record<
 };
 
 export async function POST(request: Request) {
+  if (!(await apiPassed(request)))
+    return Response.json({ error: "Verification required." }, { status: 403 });
   if (request.headers.get("sec-fetch-site") === "cross-site")
     return Response.json({ error: "Forbidden." }, { status: 403 });
   if (!request.headers.get("content-type")?.startsWith("application/json"))

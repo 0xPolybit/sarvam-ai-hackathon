@@ -1,3 +1,4 @@
+import { apiPassed } from "../../../../lib/entry";
 import { createSarvamClient } from "../../../../server/sarvam";
 
 export const maxDuration = 15;
@@ -6,6 +7,7 @@ let calls = 0;
 
 export async function POST(request: Request) {
   const noHint = () => Response.json({ hint: null });
+  if (!(await apiPassed(request))) return new Response(null, { status: 403 });
   if (request.headers.get("sec-fetch-site") === "cross-site")
     return new Response(null, { status: 403 });
   if (!request.headers.get("content-type")?.startsWith("application/json"))
