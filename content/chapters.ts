@@ -691,6 +691,17 @@ export const vocabulary = {
   },
 };
 
+const meaningLabels = {
+  Directions: "Where is the station?",
+  Thanks: "Thank you",
+  Apologies: "Sorry",
+  Parents: "Mum and Dad",
+} as const;
+
+export function chapterMeaningLabel(category: Entry["category"]) {
+  return meaningLabels[category as keyof typeof meaningLabels] ?? category;
+}
+
 export function chapterStops(target: Target, chapter: Chapter): Entry[] {
   return chapters[chapter].map((category) => {
     if (category in vocabulary) {

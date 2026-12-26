@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   chapters,
   chapterStops,
+  chapterMeaningLabel,
   isTest,
   isRide,
   rideStart,
@@ -359,14 +360,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
     [target, chapter],
   );
   const topicLessons = chapterEntries.map((entry) => {
-    const meanings = {
-      Directions: "Where is the station?",
-      Thanks: "Thank you",
-      Apologies: "Sorry",
-      Parents: "Mum and Dad",
-    } as const;
-    const label =
-      meanings[entry.category as keyof typeof meanings] ?? entry.category;
+    const label = chapterMeaningLabel(entry.category);
     return {
       native: entry.phrase,
       roman: entry.roman,

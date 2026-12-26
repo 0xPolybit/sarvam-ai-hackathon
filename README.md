@@ -140,6 +140,24 @@ After completing the guided ride in **Getting around** on a Hindi route, open **
 
 This practice uses the app's Saaras speech recognition, Sarvam 105B dialogue, and Bulbul playback. Set `SARVAM_API_KEY` and allow microphone access. Closing the practice ends playback and recording.
 
+### Cowork course review
+
+Course editors can export a review packet with the phrases, romanizations, meanings, and local audio inventory for a route and chapter. The default is Bengali-to-Hindi **Getting around**.
+
+```sh
+npm run review:course -- --out .taste-skill/getting-around.json
+```
+
+Sign in to [Indus](https://indus.sarvam.ai/), open **Cowork**, and create a private agent named **Parley Course Reviewer** with these [agent instructions](docs/cowork-review-agent.md). Attach the exported JSON and ask for a review. You can also attach the packet and paste the instructions into an ordinary Cowork chat.
+
+For a repeatable run from the terminal, use the ID of an existing Cowork agent in the same workspace as the existing `SARVAM_API_KEY`.
+
+```sh
+npm run review:course -- --agent YOUR_COWORK_AGENT_ID --out .taste-skill/getting-around-review.md
+```
+
+Use `--home`, `--target`, and `--chapter` for a different route or chapter. The export runs locally. Passing `--agent` sends only the public course packet and review instructions to Sarvam. It writes a separate Markdown report for an editor to verify. It never applies suggestions to the course.
+
 ## Built with Sarvam
 
 | Product | What it does here | Where it runs |
@@ -264,7 +282,7 @@ npx playwright install chromium
 npx playwright test               # routes and lessons in a real browser
 ```
 
-The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 25 Node tests and 55 Playwright tests cover onboarding with up to three known languages, route and landmark selection, canceling route changes, entry verification and retry, course and recording coverage, listening playback and retries, spoken answers, the ticket quiz and roleplay, and Coach history, photo reading, and dictation. Provider calls are mocked in the tests.
+The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 28 Node tests and 55 Playwright tests cover onboarding with up to three known languages, route and landmark selection, canceling route changes, entry verification and retry, course and recording coverage, listening playback and retries, spoken answers, the ticket quiz and roleplay, and Coach history, photo reading, and dictation. Provider calls are mocked in the tests.
 
 ## Hackathon status
 

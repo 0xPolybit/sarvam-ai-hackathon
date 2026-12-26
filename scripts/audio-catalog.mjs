@@ -43,7 +43,7 @@ export function speechText(language, text) {
   return spoken;
 }
 
-function routeEntries(language) {
+export function routeEntries(language) {
   if (language in legacyFiles)
     return JSON.parse(
       readFileSync(

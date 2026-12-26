@@ -16,6 +16,7 @@
     "build": "opennextjs-cloudflare build",
     "start": "next start",
     "test": "node --test tests/*.mjs",
+    "review:course": "node --env-file-if-exists=.env.local scripts/review-course.mjs",
     "sarvam:transcribe": "node --env-file-if-exists=.env.local scripts/transcribe.mjs",
     "sarvam:record": "node --env-file-if-exists=.env.local scripts/record-audio.mjs",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
