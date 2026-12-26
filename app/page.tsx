@@ -421,7 +421,8 @@ function ParleyApp() {
       style={worldVariables(screen === "home" ? "kn" : setup ? lang : target)}
     >
       <header>
-        {(screen === "interface" ||
+        {((screen === "home" && parley.settingsReturn) ||
+          screen === "interface" ||
           screen === "city" ||
           screen === "sample" ||
           screen === "name") && (
@@ -459,7 +460,7 @@ function ParleyApp() {
             <button
               className="chip"
               aria-label={t("Change route")}
-              onClick={() => navigate("back", () => parley.show("home"))}
+              onClick={() => navigate("forward", parley.changeRoute)}
             >
               <span lang={lang}>{cities[lang].label}</span>
               <HugeiconsIcon

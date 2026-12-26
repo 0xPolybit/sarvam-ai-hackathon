@@ -740,6 +740,20 @@ test("three known languages persist and combine their route suggestions", async 
   await expect(languages.getByRole("button", { pressed: true })).toHaveCount(3);
 });
 
+test("route selection can be canceled without changing saved languages", async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem("parley", "hi"); });
+  await page.goto("/");
+  await page.getByRole("button", { name: "My tickets", exact: true }).click();
+  await page.getByRole("button", { name: "Change route" }).click();
+  const choices = page.locator(".language-grid");
+  await choices.getByRole("button", { name: /Bengali/ }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "My tickets" })).toBeVisible();
+  await page.getByRole("button", { name: "Change route" }).click();
+  await expect(choices.getByRole("button", { name: /Hindi/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(choices.getByRole("button", { name: /Bengali/ })).toHaveAttribute("aria-pressed", "false");
+});
+
 test("a saved app language step resumes at route selection in English", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {

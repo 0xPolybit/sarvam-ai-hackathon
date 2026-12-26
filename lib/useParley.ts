@@ -280,6 +280,7 @@ export type SoundEffect = "piece" | "correct" | "retry" | "reward" | "ride";
 /** All Parley state and rules. No DOM here, so React Native can reuse it; see DESIGN.md. */
 export function useParley(play: (effect: SoundEffect) => void) {
   const [screen, show] = useState<Screen>("home");
+  const [settingsReturn, setSettingsReturn] = useState<Screen | null>(null);
   const [lang, setLang] = useState<Language>("bn");
   const [knownLanguages, setKnownLanguages] = useState<Language[]>([]);
   const availableRoutes = useMemo(() => {
@@ -685,11 +686,13 @@ export function useParley(play: (effect: SoundEffect) => void) {
   function chooseAppLanguage(language: AppLanguage) {
     setAppLanguage(language);
     localStorage.setItem("parley-app-language", language);
-    show("path");
+    show(settingsReturn ?? "path");
+    setSettingsReturn(null);
   }
   function chooseCity(city: Target) {
     const home = availableRoutes.get(city);
     if (!home) return;
+    setSettingsReturn(null);
     load(home, city);
     localStorage.setItem(knownLanguagesKey, JSON.stringify(knownLanguages));
     localStorage.setItem("parley", routeKeyFor(home, city));
@@ -822,7 +825,12 @@ export function useParley(play: (effect: SoundEffect) => void) {
     reset();
     show("path");
   }
+  function changeRoute() {
+    setSettingsReturn(screen);
+    show("home");
+  }
   function changeAppLanguage() {
+    setSettingsReturn(screen);
     show("interface");
   }
   function goBack() {
@@ -848,7 +856,12 @@ export function useParley(play: (effect: SoundEffect) => void) {
       if (freshOnboarding) writeOnboarding({ stage: "home" });
       show("home");
     } else {
-      show("path");
+      if (screen === "home" && settingsReturn) {
+        const saved = readKnownLanguages();
+        setKnownLanguages(saved.length ? saved : [lang]);
+      }
+      show(settingsReturn ?? "path");
+      setSettingsReturn(null);
     }
   }
   function punch(n: number) {
@@ -922,6 +935,8 @@ export function useParley(play: (effect: SoundEffect) => void) {
     appOptions,
     built,
     changeAppLanguage,
+    changeRoute,
+    settingsReturn,
     chooseAppLanguage,
     chooseCity,
     availableRoutes,
