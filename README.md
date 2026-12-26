@@ -73,14 +73,14 @@ The interface can be used in English, Hindi, or any of the ten home languages. T
 ### Start with your first phrase
 
 1. Choose the language you speak, your interface language, and a suggested language to learn.
-2. Hear “Good morning” in the language you're learning, match it to its meaning, and type it from memory.
+2. Hear “Good morning” in the language you're learning, match it to its meaning, and say it from memory.
 3. Enter your name and tap **Say it back** to hear your greeting. Tap **Continue** to open **Your route**.
 
 The browser saves your language choices, name, and lesson progress. Reloading partway through onboarding resumes at the saved step. When Sarvam is configured, the greeting sends your name and interface language to the server for speech synthesis. If the request fails or no key is configured, Parley uses browser speech synthesis where available.
 
 ### Learn from what you know
 
-A Bengali speaker and a Hindi speaker see different explanations of the same Kannada phrase. In each seven-step lesson, you hear the phrase, connect it to your language, match its meaning, build it from pieces, and type it from memory. Answers can be in the local script or Latin letters. Phrases you miss come back in later lessons.
+A Bengali speaker and a Hindi speaker see different explanations of the same Kannada phrase. In each seven-step lesson, you hear the phrase, connect it to your language, match its meaning, build it from pieces, and say it from memory. Spoken answers are recorded in the browser and checked with Sarvam Saaras speech-to-text. Phrases you miss come back in later lessons.
 
 ![The same Kannada phrase explained in Bengali and in Hindi, beside the ticket collection](docs/screenshots/bridge.png)
 
@@ -101,7 +101,7 @@ All routes have the same chapters, with the phrases taught in the target languag
 
 ### Take the ride
 
-Getting around ends in a practice auto or taxi. The driver answers what you say, and asking for less brings the fictional fare down. The second ride goes somewhere new, and you type every line without hints.
+Getting around ends in a practice auto or taxi. The driver answers what you say, and asking for less brings the fictional fare down. The second ride goes somewhere new, and you say every line without hints.
 
 ![Bargaining the practice fare from ₹250 to ₹210](docs/screenshots/ride.png)
 
@@ -118,7 +118,7 @@ Progress is saved in your browser, separately for each route and chapter. The sp
 | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Voices 458 lesson, onboarding, and ride clips. Also speaks the personalized onboarding greeting | Phrase clips play locally. The name greeting uses `/api/say` |
 | [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b) | Explains phrases and checks whether Coach requests and replies stay within Parley's scope | Live via `/api/coach` |
 | [Mayura and Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Mayura handles direct translations, with Sarvam Translate used for Urdu. Sarvam Translate also helped draft the committed course translations and Urdu pronunciation text | Live in Coach and offline during content preparation |
-| [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes a short clip in a supported language | Command line via [`sarvam:transcribe`](scripts/transcribe.mjs) |
+| [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes spoken phrase answers to check pronunciation in lessons, tests, the solo ride, onboarding, and the ticket quiz | Live via `/api/stt`; also available through [`sarvam:transcribe`](scripts/transcribe.mjs) |
 
 Provider requests use [`server/sarvam.ts`](server/sarvam.ts), which keeps the API key on the server.
 
@@ -141,11 +141,11 @@ npm run sarvam:transcribe -- clip.wav bn-IN          # preview, no API call
 npm run sarvam:transcribe -- clip.wav bn-IN --live   # send one request
 ```
 
-Clips can be up to 30 seconds. Use `bn-IN`, `gu-IN`, `hi-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `od-IN`, `ta-IN`, or `te-IN`.
+Clips can be up to 30 seconds. Use `bn-IN`, `gu-IN`, `hi-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `od-IN`, `ta-IN`, `te-IN`, or `ur-IN`.
 
 ### API key
 
-Coach, Sarvam name greetings, and the `--live` recording and transcription commands use Sarvam credits. Set the key in `.env.local`, which Git ignores, or in your host's server environment. Restart the dev server after adding the key.
+Coach, Sarvam name greetings, pronunciation checks, and the `--live` recording and transcription commands use Sarvam credits. Set the key in `.env.local`, which Git ignores, or in your host's server environment. Restart the dev server after adding the key. The course and recorded audio still work without a key; microphone answers need the key and microphone permission.
 
 ```dotenv
 SARVAM_API_KEY=your_key_here
@@ -181,7 +181,7 @@ npx playwright install chromium
 npx playwright test               # routes and lessons in a real browser
 ```
 
-The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The suite includes 11 Node tests and 41 Playwright browser tests. It covers first-run progress, Coach history and refusals, audio coverage, and the learning routes. Provider calls are mocked in the tests.
+The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The suite includes 12 Node tests and 41 Playwright browser tests. It covers first-run progress, Coach history and refusals, audio coverage, speech transcript matching, and the learning routes. Provider calls are mocked in the tests.
 
 ## Hackathon status
 
@@ -190,12 +190,12 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 | Points area | Where Parley stands |
 | --- | --- |
 | Project stage | **Building**: the public repo calls Sarvam APIs and the demo video shows the app working; final submission details still need to be sent |
-| Sarvam products | **Bulbul v4 Flash** voices 458 phrase recordings and the personalized greeting. **Sarvam 105B**, **Mayura**, and **Sarvam Translate** power Coach. **Saaras v4** is available through the CLI transcription command. |
+| Sarvam products | **Bulbul v4 Flash** voices 458 phrase recordings and the personalized greeting. **Sarvam 105B**, **Mayura**, and **Sarvam Translate** power Coach. **Saaras v4** checks spoken answers in lessons, tests, rides, onboarding, and ticket revision. |
 | Indian languages | **10 languages** work in the app: Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, Telugu, and Urdu |
 | Setup | The core course needs Node.js 24 and Git. Live Coach and Sarvam name greetings use the server API key. |
 | Demo video | [Day 1 walkthrough](docs/video/parley-day-1.mp4) (57 seconds, with sound; shows the build before the ten-language expansion) |
 | Live link | Not available yet |
-| Next | Publish a live link, refresh the demo video for all ten languages, add in-app speaking practice with Saaras, and get fluent-speaker review |
+| Next | Publish a live link, refresh the demo video for all ten languages, and get fluent-speaker review |
 | Needs review | New phrases, machine-drafted translations, and explanations haven't been checked by fluent speakers yet |
 
 The [original plan](docs/PLAN.md) records the first idea and early phrase sources. Some of it has changed since.

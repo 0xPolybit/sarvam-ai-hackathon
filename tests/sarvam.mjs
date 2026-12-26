@@ -19,6 +19,20 @@ test("transcription uses the documented form and server-side key", async () => {
   assert.equal(await client.transcribe(clip, "bn-IN"), "নমস্কার");
 });
 
+test("transcription strips codec parameters from browser recording MIME types", async () => {
+  const clip = new File(["fixture"], "answer.webm", {
+    type: "audio/webm;codecs=opus",
+  });
+  const client = createSarvamClient("fixture-key", async (url, request) => {
+    const file = request.body.get("file");
+    assert.equal(file.name, "answer.webm");
+    assert.equal(file.type, "audio/webm");
+    assert.equal(await file.text(), "fixture");
+    return Response.json({ transcript: "ನಮಸ್ಕಾರ" });
+  });
+  assert.equal(await client.transcribe(clip, "kn-IN"), "ನಮಸ್ಕಾರ");
+});
+
 test("speech synthesis decodes the WAV response", async () => {
   const wav = Buffer.from("524946462400000057415645", "hex");
   const client = createSarvamClient("fixture-key", async (url, request) => {

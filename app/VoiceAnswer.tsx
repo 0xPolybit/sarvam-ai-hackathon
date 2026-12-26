@@ -1,0 +1,269 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Loading03Icon,
+  Mic01Icon,
+  StopCircleIcon,
+} from "@hugeicons/core-free-icons";
+import type { translate } from "../content/ui";
+
+type VoiceState = "idle" | "recording" | "checking";
+
+const maxRecordingMs = 8000;
+const silenceMs = 1000;
+const monitorMs = 50;
+const mimeTypes = [
+  "audio/webm;codecs=opus",
+  "audio/webm",
+  "audio/mp4",
+  "audio/ogg;codecs=opus",
+];
+
+export function VoiceAnswer({
+  language,
+  disabled = false,
+  onResult,
+  t,
+}: {
+  language: string;
+  disabled?: boolean;
+  onResult: (transcript: string) => void;
+  t: (
+    message: Parameters<typeof translate>[1],
+    values?: Parameters<typeof translate>[2],
+  ) => string;
+}) {
+  const [state, setState] = useState<VoiceState>("idle");
+  const [heard, setHeard] = useState("");
+  const [message, setMessage] = useState("");
+  const recorder = useRef<MediaRecorder | null>(null);
+  const stream = useRef<MediaStream | null>(null);
+  const chunks = useRef<Blob[]>([]);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const monitor = useRef<{
+    interval: ReturnType<typeof setInterval>;
+    context: AudioContext;
+    source: MediaStreamAudioSourceNode;
+  } | null>(null);
+  const alive = useRef(true);
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      clearTimeout(timer.current);
+      if (recorder.current && recorder.current.state !== "inactive") {
+        recorder.current.onstop = null;
+        recorder.current.stop();
+      }
+      release();
+    };
+  }, []);
+
+  function stopMonitoring() {
+    const current = monitor.current;
+    if (!current) return;
+    monitor.current = null;
+    clearInterval(current.interval);
+    current.source.disconnect();
+    void current.context.close().catch(() => {});
+  }
+
+  function release() {
+    stopMonitoring();
+    stream.current?.getTracks().forEach((track) => track.stop());
+    stream.current = null;
+  }
+
+  function watchForEndOfSpeech(media: MediaStream) {
+    if (typeof AudioContext === "undefined") return;
+    try {
+      const context = new AudioContext();
+      const source = context.createMediaStreamSource(media);
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 2048;
+      source.connect(analyser);
+      void context.resume().catch(() => {});
+      const samples = new Float32Array(analyser.fftSize);
+      let noiseFloor = 0.005;
+      let loudFrames = 0;
+      let speaking = false;
+      let lastLoud = performance.now();
+      const interval = setInterval(() => {
+        if (recorder.current?.state !== "recording") return;
+        analyser.getFloatTimeDomainData(samples);
+        let sum = 0;
+        for (const sample of samples) sum += sample * sample;
+        const rms = Math.sqrt(sum / samples.length);
+        const now = performance.now();
+        const threshold = Math.max(0.015, noiseFloor * 3);
+        if (rms > threshold) {
+          lastLoud = now;
+          loudFrames++;
+          if (loudFrames >= 2) speaking = true;
+        } else if (!speaking) {
+          loudFrames = 0;
+          noiseFloor = noiseFloor * 0.9 + rms * 0.1;
+        }
+        if (speaking && now - lastLoud >= silenceMs) stopRecording();
+      }, monitorMs);
+      monitor.current = { interval, context, source };
+    } catch {
+      // Fall back to tapping to stop and the maximum recording length.
+    }
+  }
+
+  async function send(blob: Blob, type: string) {
+    if (!blob.size) {
+      if (alive.current) {
+        setState("idle");
+        setMessage(t("Couldn't hear that. Try again."));
+      }
+      return;
+    }
+    const extension = type.includes("mp4")
+      ? "mp4"
+      : type.includes("ogg")
+        ? "ogg"
+        : "webm";
+    const form = new FormData();
+    form.set("file", new File([blob], `answer.${extension}`, { type }));
+    form.set("language", language);
+    try {
+      const response = await fetch("/api/stt", { method: "POST", body: form });
+      if (!response.ok) throw new Error("Speech check unavailable");
+      const data = (await response.json()) as { transcript?: unknown };
+      const transcript =
+        typeof data?.transcript === "string" ? data.transcript.trim() : "";
+      if (!alive.current) return;
+      if (!transcript) {
+        setState("idle");
+        setMessage(t("Couldn't hear that. Try again."));
+        return;
+      }
+      setHeard(transcript);
+      setMessage("");
+      setState("idle");
+      onResult(transcript);
+    } catch {
+      if (alive.current) {
+        setState("idle");
+        setMessage(t("Couldn't hear that. Try again."));
+      }
+    }
+  }
+
+  async function start() {
+    setMessage("");
+    if (
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof MediaRecorder === "undefined"
+    ) {
+      setMessage(t("Microphone unavailable."));
+      return;
+    }
+    setState("checking");
+    try {
+      const media = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!alive.current) {
+        media.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      stream.current = media;
+      const mimeType = mimeTypes.find((type) =>
+        MediaRecorder.isTypeSupported(type),
+      );
+      const active = mimeType
+        ? new MediaRecorder(media, { mimeType })
+        : new MediaRecorder(media);
+      recorder.current = active;
+      chunks.current = [];
+      active.ondataavailable = (event) => {
+        if (event.data.size) chunks.current.push(event.data);
+      };
+      active.onerror = () => {
+        release();
+        if (alive.current) {
+          setState("idle");
+          setMessage(t("Couldn't hear that. Try again."));
+        }
+      };
+      active.onstop = () => {
+        release();
+        const type =
+          active.mimeType || chunks.current[0]?.type || "audio/webm";
+        const blob = new Blob(chunks.current, { type });
+        recorder.current = null;
+        if (alive.current) void send(blob, type);
+      };
+      active.start();
+      setState("recording");
+      watchForEndOfSpeech(media);
+      timer.current = setTimeout(() => stopRecording(), maxRecordingMs);
+    } catch {
+      release();
+      if (alive.current) {
+        setState("idle");
+        setMessage(t("Microphone unavailable."));
+      }
+    }
+  }
+
+  function stopRecording() {
+    clearTimeout(timer.current);
+    stopMonitoring();
+    const active = recorder.current;
+    if (active && active.state !== "inactive") {
+      setState("checking");
+      active.stop();
+    }
+  }
+
+  const label =
+    state === "recording"
+      ? t("Tap to stop")
+      : state === "checking"
+        ? t("Checking…")
+        : t("Tap to speak");
+
+  return (
+    <div className="voice-answer" data-state={state}>
+      <button
+        type="button"
+        className="key primary voice-button"
+        data-state={state}
+        aria-label={label}
+        disabled={disabled || state === "checking"}
+        onClick={() => {
+          if (state === "recording") stopRecording();
+          else if (state === "idle") void start();
+        }}
+      >
+        <HugeiconsIcon
+          icon={
+            state === "recording"
+              ? StopCircleIcon
+              : state === "checking"
+                ? Loading03Icon
+                : Mic01Icon
+          }
+          size={24}
+          strokeWidth={2.2}
+        />
+        <span>{label}</span>
+      </button>
+      {heard && (
+        <p className="voice-heard" lang={language} aria-live="polite">
+          <span>{t("Heard")}:</span> <b>{heard}</b>
+        </p>
+      )}
+      {message && (
+        <p className="voice-message" role="alert">
+          {message}
+        </p>
+      )}
+    </div>
+  );
+}

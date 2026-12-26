@@ -41,6 +41,7 @@ import { Coach } from "./Coach";
 import { TicketBook } from "./TicketBook";
 import { Ticket } from "./Ticket";
 import { Listen } from "./Listen";
+import { VoiceAnswer } from "./VoiceAnswer";
 
 const greetings = {
   bn: "নমস্কার!",
@@ -240,29 +241,17 @@ export default function Page() {
   }
 
   const answer = (
-    <form
-      id="answer"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (screen === "sample") parley.sampleSubmit();
-        else parley.submit();
+    <VoiceAnswer
+      key={`${screen}-${step}-${id}-${parley.expected}-${moduleId}-${parley.sampleStep}-${test ? "t" : "l"}`}
+      language={target}
+      disabled={confirmed}
+      t={t}
+      onResult={(transcript) => {
+        parley.edit(transcript);
+        if (screen === "sample") parley.sampleSubmit(transcript);
+        else parley.submit(transcript);
       }}
-    >
-      <input
-        aria-invalid={!!error}
-        data-right={confirmed}
-        readOnly={confirmed}
-        aria-label={t("Answer") + " · " + route.label}
-        autoCapitalize="none"
-        autoComplete="off"
-        autoCorrect="off"
-        enterKeyHint="go"
-        spellCheck={false}
-        value={parley.answer}
-        onChange={(event) => parley.edit(event.target.value)}
-        placeholder={t("Latin letters or") + " " + route.label}
-      />
-    </form>
+    />
   );
   const ticket = (n: number, action?: ReactNode) => (
     <Ticket
@@ -542,7 +531,7 @@ export default function Page() {
                     {[
                       t("Your first phrase"),
                       t("What does it mean?"),
-                      t("Type the phrase"),
+                      t("Say the phrase"),
                     ][parley.sampleStep]}
                   </span>
                 </h1>
@@ -604,15 +593,6 @@ export default function Page() {
                 onClick={() => navigate("forward", parley.sampleContinue)}
               >
                 {t("Continue")}
-              </button>
-            )}
-            {parley.sampleStep === 2 && (
-              <button
-                className="key primary"
-                form="answer"
-                disabled={confirmed || !parley.answer.trim()}
-              >
-                {t("Check answer")}
               </button>
             )}
           </div>
@@ -816,14 +796,14 @@ export default function Page() {
                         t("Make the connection"),
                         t("What does it mean?"),
                         t("Put it together"),
-                        t("Type the phrase"),
+                        t("Say the phrase"),
                         parley.review
                           ? progress.pending.includes(parley.reviewId)
-                            ? t("Try that phrase again")
+                            ? t("Say that phrase again")
                             : parley.reviewId === id
-                              ? t("From memory")
+                              ? t("Say from memory")
                               : t("Recall an earlier phrase")
-                          : t("From memory"),
+                          : t("Say from memory"),
                         !parley.ridePhrase
                           ? t("Translate from memory")
                           : id === 4
@@ -1105,15 +1085,6 @@ export default function Page() {
           {screen === "lesson" && !test && step < 2 && (
             <button className="key primary" onClick={parley.advance}>
               {t("Continue")}
-            </button>
-          )}
-          {typing && (
-            <button
-              className="key primary"
-              form="answer"
-              disabled={confirmed || !parley.answer.trim()}
-            >
-              {t("Check answer")}
             </button>
           )}
         </div>

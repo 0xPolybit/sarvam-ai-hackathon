@@ -5,7 +5,14 @@ export default defineConfig({
     url: "http://localhost:3198",
   },
   use: {
-    launchOptions: { executablePath: process.env.PW_BROWSER },
+    launchOptions: {
+      executablePath: process.env.PW_BROWSER,
+      args: [
+        "--use-fake-ui-for-media-stream",
+        "--use-fake-device-for-media-stream",
+      ],
+    },
+    permissions: ["microphone"],
     baseURL: "http://localhost:3198",
     viewport: { width: 360, height: 760 },
   },

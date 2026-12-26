@@ -677,6 +677,47 @@ nav [aria-current] svg {
 .name-card .listen {
   background: var(--surface);
 }
+.voice-answer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding-top: var(--space-sm);
+}
+.voice-button {
+  gap: var(--space-sm);
+}
+.voice-button[data-state="recording"] {
+  background: var(--ink);
+  border-color: #000;
+  color: #fff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .voice-button[data-state="checking"] svg {
+    animation: spin 0.9s linear infinite;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.voice-heard {
+  max-width: 100%;
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  background: var(--soft);
+  font: var(--type-label);
+  overflow-wrap: anywhere;
+}
+.voice-heard span {
+  color: var(--muted);
+}
+.voice-message {
+  font: var(--type-label);
+  color: var(--coral);
+  text-align: center;
+}
 .bridge {
   padding: var(--space-lg);
   border-radius: var(--radius-md);

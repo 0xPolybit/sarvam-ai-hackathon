@@ -3,12 +3,13 @@ import { flushSync } from "react-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import type { translate } from "../content/ui";
-import { matchesAnswer } from "../lib/learning";
+import { matchesSpeech } from "../lib/learning";
 import type { SoundEffect } from "../lib/useParley";
 import { phraseAudio } from "../lib/audio";
 import { Listen } from "./Listen";
+import { VoiceAnswer } from "./VoiceAnswer";
 
-type Phrase = Parameters<typeof matchesAnswer>[1] & { recall: string };
+type Phrase = Parameters<typeof matchesSpeech>[1] & { recall: string };
 
 export function TicketBook({
   earned,
@@ -33,13 +34,11 @@ export function TicketBook({
   say: (src: string, afterCurrent?: boolean) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const input = useRef<HTMLInputElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const summary = useRef<HTMLHeadingElement>(null);
   const [detail, setDetail] = useState<number | null>(null);
   const [quiz, setQuiz] = useState<number[]>([]);
   const [index, setIndex] = useState(0);
-  const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<boolean | null>(null);
   const [score, setScore] = useState(0);
   const count = Math.min(4, earned.length);
@@ -56,12 +55,11 @@ export function TicketBook({
       setDetail(null);
       setQuiz(sample);
       setIndex(0);
-      setAnswer("");
       setResult(null);
       setScore(0);
     });
     dialog.current?.showModal();
-    input.current?.focus();
+    dialog.current?.querySelector<HTMLButtonElement>(".voice-button")?.focus();
   }
 
   function check(correct: boolean) {
@@ -158,14 +156,7 @@ export function TicketBook({
             </p>
           </div>
         ) : (
-          <form
-            className="ticket-quiz"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (result === null && answer.trim())
-                check(matchesAnswer(answer, question));
-            }}
-          >
+          <div className="ticket-quiz">
             <p>
               {t("{step} of {total}", { step: index + 1, total: quiz.length })}{" "}
               · {t("Translate from memory")}
@@ -173,20 +164,14 @@ export function TicketBook({
             <h3 lang={recallLanguage}>{question.recall}</h3>
             {result === null ? (
               <>
-                <input
-                  ref={input}
-                  aria-label={t("Answer")}
-                  value={answer}
-                  onChange={(event) => setAnswer(event.target.value)}
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  enterKeyHint="go"
-                  spellCheck={false}
+                <VoiceAnswer
+                  key={index}
+                  language={language}
+                  t={t}
+                  onResult={(transcript) =>
+                    check(matchesSpeech(transcript, question))
+                  }
                 />
-                <button className="key primary" disabled={!answer.trim()}>
-                  {t("Check answer")}
-                </button>
                 <button
                   className="link"
                   type="button"
@@ -221,17 +206,20 @@ export function TicketBook({
                   onClick={() => {
                     flushSync(() => {
                       setIndex(index + 1);
-                      setAnswer("");
                       setResult(null);
                     });
-                    (input.current ?? summary.current)?.focus();
+                    (
+                      dialog.current?.querySelector<HTMLButtonElement>(
+                        ".voice-button",
+                      ) ?? summary.current
+                    )?.focus();
                   }}
                 >
                   {t("Continue")}
                 </button>
               </>
             )}
-          </form>
+          </div>
         )}
       </dialog>
     </>

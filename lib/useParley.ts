@@ -25,7 +25,7 @@ import delhi from "../content/delhi.json";
 import kolkata from "../content/kolkata.json";
 import { motion } from "../brand/tokens";
 import { respond, firstTries } from "./ride";
-import { matchesAnswer, recordReview, reviewPhrase } from "./learning";
+import { matchesSpeech, recordReview, reviewPhrase } from "./learning";
 import { appLanguages, translate, type AppLanguage } from "../content/ui";
 
 export { cities };
@@ -566,14 +566,15 @@ export function useParley(play: (effect: SoundEffect) => void) {
       else setStep(result.step);
     }, result.step === 6);
   }
-  function submit() {
-    if (confirmed) return;
+  function submit(value = answer) {
+    const spoken = value.trim();
+    if (confirmed || !spoken) return;
     if (screen === "ride") {
       const found = phrases.findIndex((phrase) =>
-        matchesAnswer(answer, phrase),
+        matchesSpeech(spoken, phrase),
       );
       turn(found < 0 ? 99 : found);
-    } else if (matchesAnswer(answer, phrases[expected])) {
+    } else if (matchesSpeech(spoken, phrases[expected])) {
       if (test) {
         if (step === 2) record();
         settle(() => {
@@ -686,9 +687,10 @@ export function useParley(play: (effect: SoundEffect) => void) {
       });
     }, motion.confirm);
   }
-  function sampleSubmit() {
-    if (confirmed) return;
-    if (!matchesAnswer(answer, samplePhrase)) {
+  function sampleSubmit(value = answer) {
+    const spoken = value.trim();
+    if (confirmed || !spoken) return;
+    if (!matchesSpeech(spoken, samplePhrase)) {
       play("retry");
       feedback(t("Try again"));
       return;

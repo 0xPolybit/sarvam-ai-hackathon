@@ -8,6 +8,7 @@ import kolkata from "../content/kolkata.json" with { type: "json" };
 const sampleWav = readFileSync(
   new URL("../public/sounds/correct.wav", import.meta.url),
 );
+const nextTranscript = new WeakMap<Page, string>();
 
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/say", (route) =>
@@ -17,15 +18,29 @@ test.beforeEach(async ({ page }) => {
       body: sampleWav,
     }),
   );
+  await page.route("**/api/stt", (route) =>
+    route.fulfill({
+      json: { transcript: nextTranscript.get(page) ?? "" },
+    }),
+  );
 });
+
+async function speak(page: Page, transcript: string) {
+  nextTranscript.set(page, transcript);
+  const button = page.locator(".voice-button:visible").first();
+  const response = page.waitForResponse((res) => res.url().endsWith("/api/stt"));
+  await button.click();
+  await expect(button).toHaveAttribute("data-state", "recording");
+  await button.click();
+  await response;
+}
 
 async function finishOnboarding(page: Page, name = "Aarav") {
   const roman = await page.locator(".ticket strong").innerText();
   await page.locator(".dock .primary").click();
   await page.locator(".step .key").first().click();
-  await page.locator("#answer input").waitFor();
-  await page.locator("#answer input").fill(roman);
-  await page.locator("#answer input").press("Enter");
+  await page.locator(".voice-button:visible").waitFor();
+  await speak(page, roman);
   await page.locator(".name-step input").waitFor();
   await page.locator(".name-step input").fill(name);
   await page.locator(".dock .primary").click();
@@ -57,8 +72,7 @@ for (const lang of ["bn", "hi"] as const)
         const click = (name: string) =>
           page.getByRole("button", { name, exact: true }).click();
         const submit = async (text: string) => {
-          await page.locator("input").fill(text);
-          await page.locator("input").press("Enter");
+          await speak(page, text);
         };
         await page
           .getByRole("button", { name: hindi ? "Bengali" : "Hindi" })
@@ -104,7 +118,6 @@ for (const lang of ["bn", "hi"] as const)
               ][i])
             await click(part);
           await submit(p.native);
-          await expect(page.locator("input")).toBeFocused();
           if (i > 0)
             await expect(
               page.getByRole("heading", { name: items[i - 1].meaning }),
@@ -236,9 +249,9 @@ test("first launch teaches Good morning, greets by name, and saves progress", as
   await page.locator(".step .key").nth(1).click();
   await expect(page.getByRole("status")).toContainText("Try again");
   await page.locator(".step .key").first().click();
-  await expect(page.locator("h1")).toHaveText("Type the phrase");
-  await page.locator("#answer input").fill("Kaalai vanakkam");
-  await page.locator("#answer input").press("Enter");
+  await expect(page.locator("h1")).toHaveText("Say the phrase");
+  await page.locator(".voice-button:visible").waitFor();
+  await speak(page, "Kaalai vanakkam");
 
   await expect(page.locator(".name-step input")).toBeVisible();
   await page.locator(".name-step input").fill("Meera");
@@ -441,16 +454,12 @@ test("reviews an older missed phrase and accepts its alternate spelling", async 
   await expect(page.getByRole("status")).toContainText("Next piece: Meter");
   await choose("Meter");
   await choose("haaki");
-  const answer = page.locator("input");
-  await answer.fill("Meter haki");
-  await answer.press("Enter");
+  await speak(page, "Meter haki");
   await expect(
     page.getByRole("heading", { name: course[0].meaning.en }),
   ).toBeVisible();
-  await answer.fill("Namaskaara");
-  await answer.press("Enter");
-  await answer.fill("Meter haaki");
-  await answer.press("Enter");
+  await speak(page, "Namaskaara");
+  await speak(page, "Meter haaki");
   await page.reload();
   expect(
     await page.evaluate(
@@ -782,8 +791,7 @@ test("three complete lessons unlock a recall test and save chapter progress", as
     ["Older brother", "Anna"],
   ];
   const submit = async (text: string) => {
-    await page.locator("input").fill(text);
-    await page.locator("input").press("Enter");
+    await speak(page, text);
   };
   for (const [i, [meaning, roman]] of expected.entries()) {
     await page.locator(".primary").click();
@@ -1146,9 +1154,8 @@ test("ticket revision samples up to four unique earned phrases", async ({
         .find(
           (item) => item.meaning.en.replace("{place}", "MG Road") === prompt,
         )!;
-      await expect(dialog.getByRole("textbox")).toBeFocused();
-      await dialog.getByRole("textbox").fill(phrase.roman);
-      await dialog.getByRole("button", { name: "Check answer" }).click();
+      await expect(dialog.locator(".voice-button")).toBeFocused();
+      await speak(page, phrase.roman);
       await expect(dialog.getByRole("status")).toContainText("Correct");
       await expect(
         dialog.getByRole("button", { name: "Continue" }),
@@ -1198,10 +1205,8 @@ test("Delhi recall uses Bengali cues when the interface is Hindi", async ({
   const prompt = page.locator(".step h2");
   await expect(prompt).toHaveAttribute("lang", "bn");
   await expect(prompt).toHaveText(/নমস্কার|সাকেত|Saket|মিটার/);
-  const answer = page.getByRole("textbox");
   for (let i = 0; i < 2; i++) {
-    await answer.fill("wrong");
-    await answer.press("Enter");
+    await speak(page, "wrong");
     await expect(page.getByRole("status")).toHaveText("फिर कोशिश करें");
   }
 });

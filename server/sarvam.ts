@@ -11,6 +11,7 @@ export const speechLanguages = [
   "od-IN",
   "ta-IN",
   "te-IN",
+  "ur-IN",
 ] as const;
 export type SpeechLanguage = (typeof speechLanguages)[number];
 export const maxClipBytes = 2 * 1024 * 1024;
@@ -74,8 +75,12 @@ export function createSarvamClient(
       if (!file.size || file.size > maxClipBytes) {
         throw new Error("Provide an audio file between 1 byte and 2 MiB.");
       }
+      const type = file.type.split(";")[0].trim().toLowerCase();
       const body = new FormData();
-      body.set("file", file);
+      body.set(
+        "file",
+        new File([file], file.name, { type: type || "application/octet-stream" }),
+      );
       body.set("model", "saaras:v4");
       body.set("language_code", language);
       body.set("mode", "transcribe");
