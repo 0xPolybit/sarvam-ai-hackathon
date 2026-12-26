@@ -71,6 +71,22 @@ export function createSarvamClient(
         throw new Error("Sarvam returned an invalid translation.");
       return data.translated_text.trim();
     },
+    async transliterate(input: string, source: string, target: string) {
+      const phrase = input.trim();
+      if (!phrase || phrase.length > 2500)
+        throw new Error("Provide 1 to 2500 characters.");
+      const data = (await post("transliterate", JSON.stringify({
+        input: phrase,
+        source_language_code: source,
+        target_language_code: target,
+      }))) as { transliterated_text?: unknown };
+      if (
+        typeof data?.transliterated_text !== "string" ||
+        !data.transliterated_text.trim()
+      )
+        throw new Error("Sarvam returned an invalid transliteration.");
+      return data.transliterated_text.trim();
+    },
     async transcribe(file: File, language: SpeechLanguage) {
       if (!file.size || file.size > maxClipBytes) {
         throw new Error("Provide an audio file between 1 byte and 2 MiB.");

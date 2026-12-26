@@ -1,25 +1,89 @@
 import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Add01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons";
+import {
+  Add01Icon,
+  ArrowUp01Icon,
+  Loading03Icon,
+  VolumeUpIcon,
+} from "@hugeicons/core-free-icons";
 import type { LanguageCode } from "../content/languages";
 import { translate, type AppLanguage } from "../content/ui";
 import {
   coachHistoryLimit,
   coachMessageLimit,
   validCoachMessage,
+  validCoachReply,
   type CoachMessage,
+  type CoachReply,
+  type CoachWord,
 } from "../lib/coach";
 import { Pom } from "./Pom";
 import "./coach.css";
+
+type Segment = { text?: string; word?: CoachWord };
+
+function segmentsFor(text: string, words: CoachWord[]): Segment[] {
+  const usable = words
+    .filter((word) => word.text && text.includes(word.text))
+    .sort((a, b) => b.text.length - a.text.length);
+  if (!usable.length) return [{ text }];
+  const pattern = new RegExp(
+    `(${usable
+      .map((word) => word.text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("|")})`,
+    "g",
+  );
+  const byText = new Map(usable.map((word) => [word.text, word]));
+  return text
+    .split(pattern)
+    .filter(Boolean)
+    .map((part) => (byText.has(part) ? { word: byText.get(part) } : { text: part }));
+}
+
+function SpeakButton({
+  text,
+  language,
+  loading,
+  onPlay,
+  label,
+}: {
+  text: string;
+  language: string;
+  loading: boolean;
+  onPlay: (text: string, language: string) => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      className="listen coach-listen"
+      data-loading={loading}
+      aria-label={label}
+      disabled={loading}
+      onClick={(event) => {
+        event.stopPropagation();
+        onPlay(text, language);
+      }}
+    >
+      <HugeiconsIcon
+        icon={loading ? Loading03Icon : VolumeUpIcon}
+        size={20}
+        strokeWidth={2.2}
+      />
+    </button>
+  );
+}
 
 export function Coach({
   home,
   target,
   language,
+  say,
 }: {
   home: LanguageCode;
   target: LanguageCode;
   language: AppLanguage;
+  say: (src: string) => void;
 }) {
   const t = (key: Parameters<typeof translate>[1]) => translate(language, key);
   const key = `parley-coach-${home}-${target}-${language}`;
@@ -27,8 +91,11 @@ export function Coach({
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState("");
   const [failed, setFailed] = useState(false);
+  const [loadingAudio, setLoadingAudio] = useState("");
   const log = useRef<HTMLDivElement>(null);
   const request = useRef<AbortController | null>(null);
+  const audioUrls = useRef(new Map<string, string>());
+  const alive = useRef(true);
 
   useEffect(() => {
     try {
@@ -42,6 +109,15 @@ export function Coach({
   }, [key]);
 
   useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      for (const url of audioUrls.current.values()) URL.revokeObjectURL(url);
+      audioUrls.current.clear();
+    };
+  }, []);
+
+  useEffect(() => {
     if (log.current) log.current.scrollTop = history.length || pending ? log.current.scrollHeight : 0;
   }, [history, pending, failed]);
 
@@ -51,6 +127,34 @@ export function Coach({
       localStorage.setItem(key, JSON.stringify(messages));
     } catch {
       // The conversation still works when browser storage is unavailable.
+    }
+  }
+
+  async function playText(text: string, lang: string) {
+    const audioKey = lang + "\u0000" + text;
+    const cached = audioUrls.current.get(audioKey);
+    if (cached) {
+      say(cached);
+      return;
+    }
+    if (loadingAudio) return;
+    setLoadingAudio(audioKey);
+    try {
+      const response = await fetch("/api/speak", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text, language: lang }),
+      });
+      if (!response.ok) throw new Error("Speech unavailable");
+      const blob = await response.blob();
+      if (!alive.current) return;
+      const url = URL.createObjectURL(blob);
+      audioUrls.current.set(audioKey, url);
+      say(url);
+    } catch {
+      // Leave the button ready to retry.
+    } finally {
+      if (alive.current) setLoadingAudio("");
     }
   }
 
@@ -74,14 +178,17 @@ export function Coach({
       if (!response.ok) throw new Error("Coach unavailable");
       const { reply } = await response.json();
       if (!controller.signal.aborted) {
-        const answer: CoachMessage = {
-          role: "assistant",
-          text:
-            reply ??
-            t(
-              "I can help with everyday phrases, meanings, and translations for your Parley route.",
-            ),
-        };
+        const answer: CoachMessage = validCoachReply(reply)
+          ? { role: "assistant", text: reply.text, reply }
+          : {
+              role: "assistant",
+              text:
+                typeof reply === "string" && reply.trim()
+                  ? reply
+                  : t(
+                      "I can help with everyday phrases, meanings, and translations for your Parley route.",
+                    ),
+            };
         save([...messages, answer]);
       }
     } catch {
@@ -93,6 +200,64 @@ export function Coach({
       request.current = null;
       if (!controller.signal.aborted) setPending("");
     }
+  }
+
+  function speakButton(text: string, lang: string) {
+    const audioKey = lang + "\u0000" + text;
+    return (
+      <SpeakButton
+        text={text}
+        language={lang}
+        loading={loadingAudio === audioKey}
+        onPlay={playText}
+        label={t("Listen") + ": " + text}
+      />
+    );
+  }
+
+  function renderReply(reply: CoachReply) {
+    if (reply.kind === "translation") {
+      return (
+        <div className="coach-translation">
+          <div className="coach-translation-head">
+            <strong lang={reply.language} dir="auto">
+              {reply.text}
+            </strong>
+            {speakButton(reply.text, reply.language)}
+          </div>
+          {reply.pronunciation && (
+            <p className="coach-pronunciation" lang={language} dir="auto">
+              {reply.pronunciation}
+            </p>
+          )}
+        </div>
+      );
+    }
+    return (
+      <p className="coach-explanation" dir="auto">
+        {segmentsFor(reply.text, reply.words).map((segment, index) =>
+          segment.word ? (
+            <span className="coach-word" key={index}>
+              <b lang={target} dir="auto">
+                {segment.word.text}
+              </b>
+              {segment.word.pronunciation && (
+                <span
+                  className="coach-word-pronunciation"
+                  lang={language}
+                  dir="auto"
+                >
+                  {segment.word.pronunciation}
+                </span>
+              )}
+              {speakButton(segment.word.text, target)}
+            </span>
+          ) : (
+            <span key={index}>{segment.text}</span>
+          ),
+        )}
+      </p>
+    );
   }
 
   return (
@@ -145,16 +310,26 @@ export function Coach({
             </div>
           </div>
         )}
-        {history.map((message, index) => (
-          <p
-            key={index}
-            className="coach-message"
-            data-role={message.role}
-            dir="auto"
-          >
-            {message.text}
-          </p>
-        ))}
+        {history.map((message, index) =>
+          message.role === "assistant" && message.reply ? (
+            <div
+              key={index}
+              className="coach-message coach-answer"
+              data-role="assistant"
+            >
+              {renderReply(message.reply)}
+            </div>
+          ) : (
+            <p
+              key={index}
+              className="coach-message"
+              data-role={message.role}
+              dir="auto"
+            >
+              {message.text}
+            </p>
+          ),
+        )}
         {pending && (
           <>
             <p className="coach-message" data-role="user" dir="auto">

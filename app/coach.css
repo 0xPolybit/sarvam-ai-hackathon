@@ -62,6 +62,75 @@ main.coach {
   border-radius: 18px 18px 4px 18px;
   background: var(--yellowSoft);
 }
+.coach-answer {
+  display: grid;
+  gap: 6px;
+  max-width: 92%;
+  padding: 12px 14px;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--soft);
+  white-space: normal;
+}
+.coach-translation {
+  display: grid;
+  gap: 4px;
+}
+.coach-translation-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.coach-translation-head strong {
+  font: var(--type-heading);
+  overflow-wrap: anywhere;
+}
+.coach-pronunciation {
+  font: var(--type-label);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.coach-explanation {
+  font: var(--type-body);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.coach-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  max-width: 100%;
+  margin: 0 2px;
+  padding: 2px 6px 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  vertical-align: middle;
+}
+.coach-word > b {
+  font-weight: 700;
+}
+.coach-word-pronunciation {
+  font: var(--type-label);
+  font-weight: 500;
+  color: var(--muted);
+}
+.coach-listen {
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  background: var(--surface);
+}
+.coach-translation-head .coach-listen {
+  width: 44px;
+  height: 44px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .coach-listen[data-loading="true"] svg {
+    animation: spin 0.9s linear infinite;
+  }
+}
 .coach-composer {
   padding: 8px 16px 10px;
   border-top: 1px solid var(--line);

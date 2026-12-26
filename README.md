@@ -24,7 +24,7 @@ Parley is a mobile-first web app for the conversations you need in a new Indian 
 - **10 interface languages + English**, with translated buttons, lessons, meanings, and explanations.
 - **First-run mini-lesson** in your target language, followed by a spoken greeting using your name.
 - **458 offline phrase recordings** voiced with Sarvam Bulbul, including “Good morning” in all ten target languages.
-- **AI Coach** for practical translations, meanings, pronunciation, and usage, with recent chat history saved in the browser.
+- **AI Coach** for practical translations, meanings, pronunciation, and usage, with compact answer cards, audio buttons, and recent chat history saved in the browser.
 - **4 chapters per route**: lessons, recall tests after every three lessons, guided and solo practice rides, phrase tickets, and a quick revision quiz.
 - **Automatic phrase audio**, replay buttons, sound-effect toggle, saved per-route progress, and reduced-motion support.
 
@@ -118,6 +118,7 @@ Progress is saved in your browser, separately for each route and chapter. The sp
 | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Voices 458 lesson, onboarding, and ride clips. Also speaks the personalized onboarding greeting | Phrase clips play locally. The name greeting uses `/api/say` |
 | [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b) | Explains phrases and checks whether Coach requests and replies stay within Parley's scope | Live via `/api/coach` |
 | [Mayura and Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Mayura handles direct translations, with Sarvam Translate used for Urdu. Sarvam Translate also helped draft the committed course translations and Urdu pronunciation text | Live in Coach and offline during content preparation |
+| [Transliterate](https://docs.sarvam.ai/api-reference/text/transliterate-text) | Writes Coach pronunciations in the app language script | Live in Coach |
 | [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes spoken phrase answers to check pronunciation in lessons, tests, the solo ride, and the ticket quiz | Live via `/api/stt`; also available through [`sarvam:transcribe`](scripts/transcribe.mjs) |
 
 Provider requests use [`server/sarvam.ts`](server/sarvam.ts), which keeps the API key on the server.
@@ -153,11 +154,11 @@ SARVAM_API_KEY=your_key_here
 
 ## AI language coach
 
-Open **Coach** from the bottom navigation. Choose a suggested question or type your own. For example, ask it to translate “How much is the fare?” or explain when to use a greeting. It can help with meanings, pronunciation, usage, and short roleplay for everyday situations on your route. Server-side checks screen each request and proposed reply for relevance. Out-of-scope requests receive a reminder of what Coach can help with.
+Open **Coach** from the bottom navigation. Choose a suggested question or type your own. For example, ask it to translate "How much is the fare?" or explain when to use a greeting. A plain phrase shows only its translation, the pronunciation in your app language, and a listen button. Other answers stay to one or two short sentences, with route-language words shown inline with their pronunciation and a listen button. Server-side checks screen each request and proposed reply for relevance. Out-of-scope requests receive a reminder of what Coach can help with.
 
 Up to 12 recent messages are saved in this browser for each route and interface language. **New chat** clears that conversation. Parley sends recent messages to Sarvam when you ask for a reply.
 
-Set `SARVAM_API_KEY` on the Next.js server to enable the coach. Sarvam 105B handles tutoring and topic checks. Direct translations use Mayura, or Sarvam Translate for Urdu. Chat needs an internet connection and uses live Sarvam credits. The endpoint limits requests per server instance. Use a deployment-level rate limit or provider budget for public hosting.
+Set `SARVAM_API_KEY` on the Next.js server to enable the coach. Sarvam 105B handles tutoring and topic checks. Direct translations use Mayura, or Sarvam Translate for Urdu. Coach pronunciations use Sarvam transliteration, and listen buttons use Bulbul through `/api/speak`. Chat needs an internet connection and uses live Sarvam credits. The endpoint limits requests per server instance. Use a deployment-level rate limit or provider budget for public hosting.
 
 ## Project structure
 
@@ -181,7 +182,7 @@ npx playwright install chromium
 npx playwright test               # routes and lessons in a real browser
 ```
 
-The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The suite includes 14 Node tests and 42 Playwright browser tests. It covers first-run progress, Coach history and refusals, audio coverage, speech transcript matching, and the learning routes. Provider calls are mocked in the tests.
+The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The suite includes 16 Node tests and 42 Playwright browser tests. It covers first-run progress, Coach history and refusals, audio coverage, speech transcript matching, and the learning routes. Provider calls are mocked in the tests.
 
 ## Hackathon status
 
@@ -190,7 +191,7 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 | Points area | Where Parley stands |
 | --- | --- |
 | Project stage | **Building**: the public repo calls Sarvam APIs and the demo video shows the app working; final submission details still need to be sent |
-| Sarvam products | **Bulbul v4 Flash** voices 458 phrase recordings and the personalized greeting. **Sarvam 105B**, **Mayura**, and **Sarvam Translate** power Coach. **Saaras v4** checks spoken answers in lessons, tests, rides, and ticket revision. |
+| Sarvam products | **Bulbul v4 Flash** voices 458 phrase recordings, the personalized greeting, and Coach audio buttons. **Sarvam 105B**, **Mayura**, **Sarvam Translate**, and **Transliterate** power Coach. **Saaras v4** checks spoken answers in lessons, tests, rides, and ticket revision. |
 | Indian languages | **10 languages** work in the app: Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, Telugu, and Urdu |
 | Setup | The core course needs Node.js 24 and Git. Live Coach and Sarvam name greetings use the server API key. |
 | Demo video | [Day 1 walkthrough](docs/video/parley-day-1.mp4) (57 seconds, with sound; shows the build before the ten-language expansion) |

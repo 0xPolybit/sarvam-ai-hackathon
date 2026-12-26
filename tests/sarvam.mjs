@@ -33,6 +33,24 @@ test("transcription strips codec parameters from browser recording MIME types", 
   assert.equal(await client.transcribe(clip, "kn-IN"), "ನಮಸ್ಕಾರ");
 });
 
+test("transliteration uses the requested language pair", async () => {
+  const client = createSarvamClient("fixture-key", async (url, request) => {
+    assert.equal(url, "https://api.sarvam.ai/transliterate");
+    assert.equal(request.method, "POST");
+    assert.equal(request.headers.get("api-subscription-key"), "fixture-key");
+    assert.deepEqual(JSON.parse(request.body), {
+      input: "ಬಾಡಿಗೆ ಎಷ್ಟು?",
+      source_language_code: "kn-IN",
+      target_language_code: "en-IN",
+    });
+    return Response.json({ transliterated_text: " Baadige eshtu? " });
+  });
+  assert.equal(
+    await client.transliterate(" ಬಾಡಿಗೆ ಎಷ್ಟು? ", "kn-IN", "en-IN"),
+    "Baadige eshtu?",
+  );
+});
+
 test("speech synthesis decodes the WAV response", async () => {
   const wav = Buffer.from("524946462400000057415645", "hex");
   const client = createSarvamClient("fixture-key", async (url, request) => {

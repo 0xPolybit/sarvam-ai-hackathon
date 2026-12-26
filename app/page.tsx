@@ -297,7 +297,15 @@ export default function Page() {
       onSay={sound.say}
       listenLabel={t("Listen") + ": " + phrases[n].roman}
     >
-      {screen === "coach" && <Coach key={lang + target + appLanguage} home={lang} target={target} language={appLanguage} />}
+      {screen === "coach" && (
+        <Coach
+          key={lang + target + appLanguage}
+          home={lang}
+          target={target}
+          language={appLanguage}
+          say={sound.say}
+        />
+      )}
 
       {screen === "book" && (
         <p>
@@ -783,7 +791,15 @@ export default function Page() {
         />
       )}
 
-      {screen === "coach" && <Coach key={lang + target + appLanguage} home={lang} target={target} language={appLanguage} />}
+      {screen === "coach" && (
+        <Coach
+          key={lang + target + appLanguage}
+          home={lang}
+          target={target}
+          language={appLanguage}
+          say={sound.say}
+        />
+      )}
 
       {screen === "book" && (
         <section className="content">
