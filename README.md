@@ -113,7 +113,7 @@ Each chapter is a road with a milestone for every lesson. After every three less
 
 All routes have the same chapters, with the phrases taught in the target language you pick.
 
-![Choosing up to three languages you know, the illustrated destination picker, and a Tamil lesson with playback](docs/screenshots/overview.png)
+![Choosing up to three languages you know, choosing a language to learn for each city, and a Tamil lesson with playback](docs/screenshots/overview.png)
 
 ### Take the ride
 
