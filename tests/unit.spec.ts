@@ -35,12 +35,18 @@ async function speak(page: Page, transcript: string) {
   await response;
 }
 
+async function typeAnswer(page: Page, text: string) {
+  const input = page.locator("#answer input");
+  await input.fill(text);
+  await input.press("Enter");
+}
+
 async function finishOnboarding(page: Page, name = "Aarav") {
   const roman = await page.locator(".ticket strong").innerText();
   await page.locator(".dock .primary").click();
   await page.locator(".step .key").first().click();
-  await page.locator(".voice-button:visible").waitFor();
-  await speak(page, roman);
+  await page.locator("#answer input").waitFor();
+  await typeAnswer(page, roman);
   await page.locator(".name-step input").waitFor();
   await page.locator(".name-step input").fill(name);
   await page.locator(".dock .primary").click();
@@ -117,7 +123,7 @@ for (const lang of ["bn", "hi"] as const)
                 ["Swalpa", "kammi", "maadi"],
               ][i])
             await click(part);
-          await submit(p.native);
+          await typeAnswer(page, p.native);
           if (i > 0)
             await expect(
               page.getByRole("heading", { name: items[i - 1].meaning }),
@@ -140,10 +146,11 @@ for (const lang of ["bn", "hi"] as const)
                 String(q),
               );
               const prompt = await page.locator(".step h2").innerText();
-              await submit(
-                items.slice(0, 3).find((item) => item.meaning === prompt)!
-                  .roman,
-              );
+              const answer = items
+                .slice(0, 3)
+                .find((item) => item.meaning === prompt)!.roman;
+              if (q === 1) await typeAnswer(page, answer);
+              else await submit(answer);
             }
             await expect(page.locator(".reward")).toContainText(
               "3/3 first tries",
@@ -168,7 +175,7 @@ for (const lang of ["bn", "hi"] as const)
             .click();
         await expect(page.locator("article")).toContainText("₹210");
         await page.locator(".primary").click();
-        await submit("hello");
+        await typeAnswer(page, "hello");
         await expect(page.locator(".road")).toHaveCSS(
           "animation-play-state",
           "paused",
@@ -176,14 +183,15 @@ for (const lang of ["bn", "hi"] as const)
         await expect(page.getByRole("status")).not.toContainText(
           items[0].roman,
         );
-        for (const p of items.slice(0, 6))
-          await submit(
-            other
-              ? p.native
-                  .replace("साकेत", "रोहिणी")
-                  .replace("পার্ক স্ট্রিট", "গড়িয়াহাট")
-              : p.roman.replace("MG Road", "Brigade Road"),
-          );
+        for (const [j, p] of items.slice(0, 6).entries()) {
+          const text = other
+            ? p.native
+                .replace("साकेत", "रोहिणी")
+                .replace("পার্ক স্ট্রিট", "গড়িয়াহাট")
+            : p.roman.replace("MG Road", "Brigade Road");
+          if (j === 0) await typeAnswer(page, text);
+          else await submit(text);
+        }
         await expect(page.locator("article")).toContainText("₹170");
         await page.reload();
         await click("My tickets");
@@ -249,9 +257,9 @@ test("first launch teaches Good morning, greets by name, and saves progress", as
   await page.locator(".step .key").nth(1).click();
   await expect(page.getByRole("status")).toContainText("Try again");
   await page.locator(".step .key").first().click();
-  await expect(page.locator("h1")).toHaveText("Say the phrase");
-  await page.locator(".voice-button:visible").waitFor();
-  await speak(page, "Kaalai vanakkam");
+  await expect(page.locator("h1")).toHaveText("Type the phrase");
+  await page.locator("#answer input").waitFor();
+  await typeAnswer(page, "Kaalai vanakkam");
 
   await expect(page.locator(".name-step input")).toBeVisible();
   await page.locator(".name-step input").fill("Meera");
@@ -454,7 +462,7 @@ test("reviews an older missed phrase and accepts its alternate spelling", async 
   await expect(page.getByRole("status")).toContainText("Next piece: Meter");
   await choose("Meter");
   await choose("haaki");
-  await speak(page, "Meter haki");
+  await typeAnswer(page, "Meter haki");
   await expect(
     page.getByRole("heading", { name: course[0].meaning.en }),
   ).toBeVisible();
@@ -802,7 +810,7 @@ test("three complete lessons unlock a recall test and save chapter progress", as
       : [roman.slice(0, 2), roman.slice(2)]) {
       await page.getByRole("button", { name: word, exact: true }).click();
     }
-    await submit(roman);
+    await typeAnswer(page, roman);
     await submit(expected[Math.max(i - 1, 0)][1]);
     await submit(roman);
     await expect(page.locator(".reward")).toBeVisible();
@@ -821,7 +829,7 @@ test("three complete lessons unlock a recall test and save chapter progress", as
   }
   await expect(page.locator("h1")).toHaveText("Test 1");
   await expect(page.locator(".ticket")).toHaveCount(0);
-  await submit("wrong");
+  await typeAnswer(page, "wrong");
   await expect(page.getByRole("status")).toContainText("Try again");
   const seen = new Set();
   for (let i = 0; i < 3; i++) {
@@ -831,7 +839,9 @@ test("three complete lessons unlock a recall test and save chapter progress", as
     );
     const prompt = await page.locator(".step h2").innerText();
     seen.add(prompt);
-    await submit(expected.find(([meaning]) => meaning === prompt)![1]);
+    const answer = expected.find(([meaning]) => meaning === prompt)![1];
+    if (i === 0) await typeAnswer(page, answer);
+    else await submit(answer);
   }
   expect(seen.size).toBe(3);
   await expect(page.locator(".reward")).toContainText("2/3 first tries");
@@ -1154,8 +1164,14 @@ test("ticket revision samples up to four unique earned phrases", async ({
         .find(
           (item) => item.meaning.en.replace("{place}", "MG Road") === prompt,
         )!;
-      await expect(dialog.locator(".voice-button")).toBeFocused();
-      await speak(page, phrase.roman);
+      if (i === 0) {
+        await expect(dialog.getByRole("textbox")).toBeFocused();
+        await dialog.getByRole("textbox").fill(phrase.roman);
+        await dialog.getByRole("button", { name: "Check answer" }).click();
+      } else {
+        await expect(dialog.locator(".voice-button")).toBeFocused();
+        await speak(page, phrase.roman);
+      }
       await expect(dialog.getByRole("status")).toContainText("Correct");
       await expect(
         dialog.getByRole("button", { name: "Continue" }),
@@ -1206,7 +1222,7 @@ test("Delhi recall uses Bengali cues when the interface is Hindi", async ({
   await expect(prompt).toHaveAttribute("lang", "bn");
   await expect(prompt).toHaveText(/নমস্কার|সাকেত|Saket|মিটার/);
   for (let i = 0; i < 2; i++) {
-    await speak(page, "wrong");
+    await typeAnswer(page, "wrong");
     await expect(page.getByRole("status")).toHaveText("फिर कोशिश करें");
   }
 });
