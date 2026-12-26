@@ -35,7 +35,10 @@ test("Cowork runner sends a public review packet and collects the finished repor
     ["/v1/conversations/review-session/responses/review-turn/status", { status: "in_progress" }],
     ["/v1/conversations/review-session/responses/review-turn/status", { status: "completed" }],
     ["/v1/conversations/review-session/responses/review-turn", {
-      output: [{ role: "assistant", parts: [{ type: "text", text: "# Getting around review" }] }],
+      output: [
+        { role: "user", parts: [{ type: "text", text: "Input packet" }] },
+        { role: "assistant", parts: [{ type: "text", text: "# Getting around review" }] },
+      ],
     }],
   ];
   const result = await runCourseReview({
@@ -47,7 +50,7 @@ test("Cowork runner sends a public review packet and collects the finished repor
       const [expectedPath, response] = responses.shift();
       assert.equal(url, "https://chat.sarvamclaw.sarvam.ai" + expectedPath);
       assert.equal(init.headers.Authorization, "Bearer test-key");
-      assert.equal(init.headers["X-Panja-Origin"], "managed_agents");
+      assert.equal(init.headers["X-Panja-Origin"], undefined);
       if (expectedPath === "/v1/conversations") {
         assert.deepEqual(JSON.parse(init.body), { agentId: "cowork-reviewer" });
       }

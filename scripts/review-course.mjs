@@ -114,7 +114,6 @@ export async function runCourseReview({ key, agent, packet, wait = sleep, transp
       method: body ? "POST" : "GET",
       headers: {
         Authorization: "Bearer " + key.trim(),
-        "X-Panja-Origin": "managed_agents",
         "Content-Type": "application/json",
       },
       body: body ? JSON.stringify(body) : undefined,
@@ -125,6 +124,7 @@ export async function runCourseReview({ key, agent, packet, wait = sleep, transp
     return response.json();
   }
 
+  // Cowork agents use a regular chat session without a managed-agent version.
   const { id } = await request("/v1/conversations", { agentId: agent });
   if (typeof id !== "string" || !id) throw new Error("Cowork returned no session ID.");
   const instructions = await readFile(agentInstructions, "utf8");
@@ -144,7 +144,8 @@ export async function runCourseReview({ key, agent, packet, wait = sleep, transp
     const { status } = await request(turn + "/status");
     if (status === "completed") {
       const { output } = await request(turn);
-      const report = output?.flatMap(item => item.parts ?? [])
+      const report = output?.filter(item => item.role === "assistant")
+        .flatMap(item => item.parts ?? [])
         .filter(part => part.type === "text" && typeof part.text === "string")
         .map(part => part.text).join("\n").trim();
       if (!report) throw new Error("Cowork completed without a text review sheet.");
