@@ -15,13 +15,14 @@
   <img alt="Next.js and TypeScript" src="https://img.shields.io/badge/Next.js-TypeScript-20211f">
 </p>
 
-Parley is a mobile-first web app for the conversations you need in a new Indian city. Choose any of ten Indian languages you already know, follow the learning routes suggested for that language, hear short everyday phrases out loud, then put them to use in an auto.
+Parley is a mobile-first web app for the conversations you need in a new Indian city. Choose up to three of ten Indian languages you already know, follow the routes suggested from every language you pick, hear short everyday phrases out loud, then put them to use in an auto.
 
 **Highlights**
 
 - **10 Indian languages** as home and target languages: Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, Telugu, and Urdu.
-- **42 suggested routes**, based on Census C-17 bilingualism and kept alongside the original Bengali and Hindi → Kannada routes.
-- **10 interface languages + English**, with translated buttons, lessons, meanings, and explanations.
+- **Up to three languages you know**, with **42 route suggestions** combined across your choices, based on Census C-17 bilingualism and kept alongside the original Bengali and Hindi → Kannada routes. Languages you already know are left out of the suggestions.
+- **Distinct landmark illustrations** for every learning destination, from Delhi's India Gate and Mumbai's Gateway of India to Bengaluru's Vidhana Soudha and Fort Kochi's Chinese fishing nets.
+- **10 interface languages + English**, with translated buttons, lessons, meanings, and explanations. Onboarding starts in English, and you can change the interface language from the top bar after setup.
 - **First-run mini-lesson** in your target language, followed by a spoken greeting using your name.
 - **458 offline phrase recordings** voiced with Sarvam Bulbul, including “Good morning” in all ten target languages.
 - **AI Coach** for practical translations, meanings, pronunciation, and usage, with compact answer cards, audio buttons, and recent chat history saved in the browser.
@@ -29,7 +30,7 @@ Parley is a mobile-first web app for the conversations you need in a new Indian 
 - **4 illustrated chapters per route** with milestone maps, recall tests after every three lessons, and guided and solo rides.
 - **Ticket practice** randomly opens a quick review of up to four earned phrases or a two-minute [roleplay](#keep-your-tickets) with a Convince meter.
 - **Coach tools** read signs, menus, and tickets from [a photo](#read-a-photo), and turn short recordings into [editable drafts](#say-it-then-edit-it).
-- **Automatic phrase audio**, replay buttons, sound-effect toggle, saved per-route progress, and reduced-motion support.
+- **Automatic phrase audio**, replay buttons, sound-effect toggle, saved per-route progress with recovery from damaged saves, and reduced-motion support.
 
 [![Preview of the Parley demo video](docs/video/preview.gif)](docs/video/parley-day-1.mp4)
 
@@ -67,15 +68,15 @@ If you move from Kolkata to Bengaluru, you need to tell a driver where to go on 
 | Odia | Hindi, Telugu, Bengali |
 | Malayalam | Hindi, Tamil, Kannada, Marathi |
 
-The suggestions follow the languages each group most commonly reported knowing in Census C-17, limited to the ten languages Parley supports. The original Kannada routes for Bengali and Hindi speakers stay alongside them.
+Choose up to three languages you already know. Route suggestions combine the lists for all your choices, leave out languages you already know, and keep the original Kannada routes for Bengali and Hindi speakers alongside them. The suggestions follow the languages each group most commonly reported knowing in Census C-17, limited to the ten languages Parley supports.
 
-The interface can be used in English, Hindi, or any of the ten home languages. The app language chooser offers Hindi, the selected home language, and English (Hindi and English for Hindi speakers), and you can change it at any time from the button in the top bar.
+Onboarding runs in English. After setup, the interface can be used in English, Hindi, or any of the ten home languages. The app language chooser offers Hindi, your current route's home language, and English (Hindi and English when that home language is Hindi), and you can change it at any time from the button in the top bar.
 
 ## How it works
 
 ### Start with your first phrase
 
-1. Choose up to three languages you know, then pick a suggested language to learn. Onboarding uses English.
+1. Choose up to three languages you know. The next step shows suggested routes from all your choices, each with its own landmark illustration; pick a language to learn. Onboarding uses English.
 2. Hear “Good morning” in the language you're learning, match it to its meaning, and type it from memory.
 3. Enter your name and tap **Say it back** to hear your greeting. Tap **Continue** to open **Your route**.
 
@@ -100,7 +101,7 @@ Each chapter is a road with a milestone for every lesson. After every three less
 
 All routes have the same chapters, with the phrases taught in the target language you pick.
 
-![Choosing from ten home languages, suggested routes in the city picker, and a Tamil lesson with playback](docs/screenshots/overview.png)
+![Choosing up to three languages you know, the illustrated destination picker, and a Tamil lesson with playback](docs/screenshots/overview.png)
 
 ### Take the ride
 
@@ -201,7 +202,7 @@ npx playwright install chromium
 npx playwright test               # routes and lessons in a real browser
 ```
 
-The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 20 Node tests and 46 Playwright tests cover onboarding, course and recording coverage, spoken answers, the ticket quiz and roleplay, and Coach history, photo reading, and dictation. Provider calls are mocked in the tests.
+The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 20 Node tests and 49 Playwright tests cover onboarding with up to three known languages, route and landmark selection, course and recording coverage, spoken answers, the ticket quiz and roleplay, and Coach history, photo reading, and dictation. Provider calls are mocked in the tests.
 
 ## Hackathon status
 
@@ -227,7 +228,7 @@ The estimated leaderboard subtotal for **Dec 26, 2026** is **130 points**, pendi
 - **Sarvam depth:** Eight products support audio playback, spoken exercises, translation, tutoring, photo reading, dictation, and roleplay generation and scoring.
 - **Usefulness:** It teaches everyday phrases for a new Indian city using the learner's own language.
 - **Originality:** Route suggestions come from Census C-17 bilingualism, and explanations adapt to the learner's home language.
-- **Polish:** Mobile-first interface, 458 offline recordings, reduced-motion support, setup steps, tests, and a demo video.
+- **Polish:** Mobile-first interface with a distinct landmark for each destination, 458 offline recordings, reduced-motion support, saved-progress recovery, setup steps, tests, and a demo video.
 
 **Next**
 
