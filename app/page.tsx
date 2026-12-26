@@ -351,16 +351,6 @@ function ParleyApp() {
       onSay={sound.say}
       listenLabel={t("Listen") + ": " + phrases[n].roman}
     >
-      {screen === "coach" && (
-        <Coach
-          key={lang + target + appLanguage}
-          home={lang}
-          target={target}
-          language={appLanguage}
-          say={sound.say}
-        />
-      )}
-
       {screen === "book" && (
         <p>
           {progress.earnedAt[n]
