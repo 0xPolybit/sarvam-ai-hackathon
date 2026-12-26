@@ -347,6 +347,13 @@ input[data-right="true"] {
   color: var(--muted);
 }
 
+.skip-exercise {
+  align-self: center;
+  padding-inline: var(--space-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 /* Onboarding */
 main:is(.home, .interface, .city) {
   background: var(--sky);

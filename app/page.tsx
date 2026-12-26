@@ -348,18 +348,28 @@ function ParleyApp() {
     </form>
   );
   const spokenGoal = phrases[screen === "ride" ? Math.min(step, 5) : parley.expected];
+  function skipExercise() {
+    sound.stop();
+    parley.skipExercise();
+  }
+
   const voiceAnswer = (
-    <VoiceAnswer
-      key={`${screen}-${step}-${id}-${parley.expected}-${moduleId}-${test ? "t" : "l"}`}
-      language={target}
-      disabled={confirmed}
-      t={t}
-      retryGoal={spokenGoal}
-      onResult={(transcript) => {
-        parley.edit(transcript);
-        return parley.submit(transcript, true);
-      }}
-    />
+    <>
+      <VoiceAnswer
+        key={`${screen}-${step}-${id}-${parley.expected}-${moduleId}-${test ? "t" : "l"}`}
+        language={target}
+        disabled={confirmed}
+        t={t}
+        retryGoal={spokenGoal}
+        onResult={(transcript) => {
+          parley.edit(transcript);
+          return parley.submit(transcript, true);
+        }}
+      />
+      <button type="button" className="link skip-exercise" disabled={confirmed} onClick={skipExercise}>
+        {t("I can't speak")}
+      </button>
+    </>
   );
   const answer = textAnswer ? typedAnswer : voiceAnswer;
   const ticket = (n: number, action?: ReactNode) => (
@@ -1087,6 +1097,9 @@ function ParleyApp() {
                         <span>{phrases[i].roman}</span>
                       </button>
                     ))}
+                    <button type="button" className="link skip-exercise" disabled={confirmed} onClick={skipExercise}>
+                      {t("I can't hear")}
+                    </button>
                   </div>
                 )}
                 {step === 5 && (

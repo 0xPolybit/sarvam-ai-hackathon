@@ -325,6 +325,10 @@ export function useParley(play: (effect: SoundEffect) => void) {
   const expected = test ? id + ((step + variant) % 3) : review ? reviewId : id;
   const bn = lang === "bn";
   const solo = ride && moduleId === rideStart + 1;
+  const listening = screen === "lesson" && !test && step === listeningStep;
+  const canSkipSpeech =
+    (screen === "lesson" && (test ? step > 0 : step === 5 || step === 6)) ||
+    (screen === "ride" && solo && step > 0);
   const ridePhrase = travel && id < 5;
   const route = cities[target];
   const place = solo ? route.rematch : route.place;
@@ -533,8 +537,8 @@ export function useParley(play: (effect: SoundEffect) => void) {
     quote(index === rideStart + 1 ? 210 : 250);
     show(driving ? "ride" : "lesson");
   }
-  /** Saved as soon as the last answer is right, so leaving mid-animation loses nothing. */
-  function record(walk = false) {
+  /** Save completion before showing the result, even if the learner leaves during feedback. */
+  function record(walk = false, firstTryMisses = missed) {
     save({
       ...progress,
       completed: progress.completed.includes(moduleId)
@@ -545,7 +549,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
           ? { ...progress.earnedAt, [id]: new Date().toISOString() }
           : progress.earnedAt,
       score: solo
-        ? Math.max(progress.score, firstTries(missed, walk, step))
+        ? Math.max(progress.score, firstTries(firstTryMisses, walk, step))
         : progress.score,
     });
   }
@@ -671,6 +675,22 @@ export function useParley(play: (effect: SoundEffect) => void) {
       reset();
       show("reward");
     }, true);
+  }
+  function skipExercise() {
+    if (confirmed || (!listening && !canSkipSpeech)) return;
+    reset();
+
+    // Solo rides report five scored turns. The final deal shares the fare turn.
+    const scoreStep = solo ? Math.min(step, 4) : step;
+    const nextMisses = missed.includes(scoreStep) ? missed : [...missed, scoreStep];
+    miss(nextMisses);
+    if (listening || (test && step === 2) || (solo && step === 5)) {
+      record(false, nextMisses);
+      show("reward");
+    } else {
+      // Keep an unanswered review phrase pending for a future lesson.
+      setStep(step + 1);
+    }
   }
   function choosePiece(i: number) {
     if (pieces[i] !== chunks[built.length]) {
@@ -905,7 +925,6 @@ export function useParley(play: (effect: SoundEffect) => void) {
   const pieces = extra ? [...chunks, extra] : chunks;
   const pool = ridePhrase ? 5 : lessons.length;
   const choices = [id, (id + 1) % pool, (id + 3) % pool];
-  const listening = screen === "lesson" && !test && step === listeningStep;
   const listeningChoices = [id];
   if (listening) {
     const seen = new Set([normalizePhrase(p.native)]);
@@ -973,6 +992,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
     chooseMeaning,
     listening,
     listeningChoices,
+    skipExercise,
     choosePiece,
     choices,
     chunks,

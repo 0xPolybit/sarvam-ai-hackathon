@@ -13,13 +13,15 @@ export function useSound() {
     queued.current = null;
   }, []);
 
+  const stop = useCallback(() => {
+    clearQueue();
+    current.current?.pause();
+  }, [clearQueue]);
+
   useEffect(() => {
     setEnabled(localStorage.getItem(preference) !== "off");
-    return () => {
-      clearQueue();
-      current.current?.pause();
-    };
-  }, [clearQueue]);
+    return stop;
+  }, [stop]);
 
   const start = useCallback((src: string) => {
     if (typeof Audio === "undefined") return;
@@ -65,13 +67,10 @@ export function useSound() {
   );
 
   const toggle = useCallback(() => {
-    if (enabled) {
-      clearQueue();
-      current.current?.pause();
-    }
+    if (enabled) stop();
     localStorage.setItem(preference, enabled ? "off" : "on");
     setEnabled(!enabled);
-  }, [clearQueue, enabled]);
+  }, [enabled, stop]);
 
-  return { enabled, toggle, play, say, replay: start };
+  return { enabled, toggle, play, say, replay: start, stop };
 }

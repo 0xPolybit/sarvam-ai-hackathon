@@ -884,6 +884,73 @@ for (const [route, locale, label, firstPhrase] of [
   });
 }
 
+test("audio and speech skips advance exercises without first-try credit", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem("parley", "hi");
+    localStorage.setItem("parley-hi-Getting around", JSON.stringify({
+      completed: Array.from({ length: 21 }, (_, i) => i),
+      pending: [0],
+    }));
+  });
+  await page.reload();
+  const skipSpeech = page.getByRole("button", { name: "I can't speak", exact: true });
+  const skipAudio = page.getByRole("button", { name: "I can't hear", exact: true });
+
+  await page.locator(".stop").first().click();
+  await expect(skipAudio).toHaveCount(0);
+  await page.locator(".primary").click();
+  await page.locator(".primary").click();
+  await page.getByRole("button", { name: "Hello", exact: true }).click();
+  await page.getByRole("button", { name: "Nama", exact: true }).click();
+  await page.getByRole("button", { name: "skara", exact: true }).click();
+  await expect(skipSpeech).toHaveCount(0);
+  await typeAnswer(page, course[0].roman);
+  let speechRequests = 0;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/stt")) speechRequests++;
+  });
+  await page.locator(".voice-button").click();
+  await expect(page.locator(".voice-button")).toHaveAttribute("data-state", "recording");
+  await skipSpeech.click();
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "7");
+  await skipSpeech.click();
+  await expect(page.getByRole("heading", { name: "What did you hear?" })).toBeVisible();
+  await skipAudio.click();
+  await expect(page.locator(".reward")).toContainText("Ticket earned!");
+  expect(await page.evaluate(() => JSON.parse(
+    localStorage.getItem("parley-hi-Getting around")!,
+  ).pending)).toEqual([0]);
+
+  await page.getByRole("button", { name: "Your route", exact: true }).click();
+  await page.locator(".stop").nth(3).click();
+  await expect(skipSpeech).toHaveCount(0);
+  const prompt = await page.locator(".step h2").innerText();
+  await typeAnswer(page, course.find(({ meaning }) =>
+    meaning.en.replace("{place}", "MG Road") === prompt,
+  )!.roman);
+  await skipSpeech.click();
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "3");
+  await skipSpeech.click();
+  await expect(page.locator(".reward")).toContainText("1/3 first tries");
+
+  await page.getByRole("button", { name: "Your route", exact: true }).click();
+  await page.locator(".stop").last().click();
+  await expect(skipSpeech).toHaveCount(0);
+  await typeAnswer(page, course[0].roman);
+  for (let step = 2; step <= 6; step++) {
+    await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", String(step));
+    await skipSpeech.click();
+  }
+  await expect(page.locator(".reward")).toContainText("1/5 first tries");
+  expect(speechRequests).toBe(0);
+  const completed = await page.evaluate(() => JSON.parse(
+    localStorage.getItem("parley-hi-Getting around")!,
+  ).completed);
+  expect(completed).toContain(21);
+});
+
 test("three complete lessons unlock a recall test and save chapter progress", async ({
   page,
 }) => {
