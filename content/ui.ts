@@ -42,6 +42,8 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Save lesson": ["पाठ सहेजें","পাঠ সংরক্ষণ করুন"],
+  "Delete lesson": ["पाठ हटाएँ","পাঠ মুছুন"],
   "Choose a mission": ["मिशन चुनें","মিশন বাছুন"],
   "Skip for now": ["अभी छोड़ें","এখন বাদ দিন"],
   "Guided": ["मदद के साथ","সহায়তা নিয়ে"],

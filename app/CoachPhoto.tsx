@@ -6,6 +6,7 @@ import { photoExampleKinds, photoExampleLines, type PhotoExampleKind } from "../
 import type { AppLanguage, translate } from "../content/ui";
 import { coachMessageLimit } from "../lib/coach";
 import { isPhotoLesson, photoLessonLines, type PhotoLesson } from "../lib/photoLesson";
+import { browserStorage } from "../lib/browserStorage";
 import { addRevisits } from "../lib/revisit";
 import { maxPhotoBytes, photoTypes } from "../lib/readPhoto";
 import { Conversation } from "./Conversation";
@@ -46,6 +47,19 @@ export function CoachPhoto({
   const [example, setExample] = useState<PhotoExampleKind | null>(null);
   const [exampleUsed, setExampleUsed] = useState(false);
   const [lesson, setLesson] = useState<PhotoLesson | null>(null);
+  const library = routeKey + "-photo-" + language;
+  const [saved, setSaved] = useState<PhotoLesson[]>([]);
+  function loadSaved(): PhotoLesson[] {
+    try {
+      return JSON.parse(browserStorage.getItem(library) ?? "[]").filter(isPhotoLesson);
+    } catch {
+      return [];
+    }
+  }
+  function save(items: PhotoLesson[]) {
+    browserStorage.setItem(library, JSON.stringify(items));
+    setSaved(items);
+  }
   const [talking, setTalking] = useState(false);
   const [boards, setBoards] = useState<Partial<Record<PhotoExampleKind, { file: File; url: string }>>>({});
 
@@ -178,7 +192,7 @@ export function CoachPhoto({
         className="key coach-photo-open"
         type="button"
         disabled={disabled}
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => { setSaved(loadSaved()); dialog.current?.showModal(); }}
       >
         <HugeiconsIcon icon={Image01Icon} size={20} />
         {t("Read a photo")}
@@ -203,6 +217,12 @@ export function CoachPhoto({
         {!photo && !error && Object.keys(boards).length > 0 && (
           <PhotoExamples boards={boards} t={t} onChoose={(kind) => choose(boards[kind]?.file ?? null, kind)} />
         )}
+        {!lesson && !photo && saved.map((item, i) => (
+          <div className="ticket-quiz" key={i}>
+            <button className="key" onClick={() => setLesson(item)} dir="auto">{item.place} · {item.goal}</button>
+            <button className="link" onClick={() => save(saved.filter(other => other !== item))}>{t("Delete lesson")}</button>
+          </div>
+        ))}
         {!lesson && <label className="key coach-file">
           {t("Choose a photo")}
           <input
@@ -234,7 +254,7 @@ export function CoachPhoto({
             alt={t("Selected photo")}
           />
         )}
-        {!lines && (
+        {!lines && !lesson && (
           <>
             <p className="coach-photo-note">
               {t("Your photo is sent to Sarvam to read the text.")}
@@ -260,6 +280,7 @@ export function CoachPhoto({
           </>
         ) : (
           <div className="ticket-quiz">
+            {!saved.includes(lesson) && <button className="key" onClick={() => save([lesson, ...loadSaved()])}>{t("Save lesson")}</button>}
             <h3>{t("What it says")}</h3>
             <dl className="photo-items">
               {lesson.items.map((item, index) => (
