@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 import course from "../content/course.json" with { type: "json" };
+import { translate } from "../content/ui.ts";
 
 import delhi from "../content/delhi.json" with { type: "json" };
 import kolkata from "../content/kolkata.json" with { type: "json" };
@@ -787,7 +788,7 @@ test("route selection can be canceled without changing saved languages", async (
   await expect(choices.getByRole("button", { name: /Bengali/ })).toHaveAttribute("aria-pressed", "false");
 });
 
-test("a saved app language step resumes at route selection in English", async ({ page }) => {
+test("a saved app language step resumes at route selection in that language", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
     if (localStorage.getItem("parley-onboarding")) return;
@@ -797,15 +798,14 @@ test("a saved app language step resumes at route selection in English", async ({
     }));
   });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Which language do you want to learn?" })).toBeVisible();
-  await expect(page.getByRole("img", { name: "2 of 4" })).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await page.getByText("for Hyderabad", { exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Your first phrase" })).toBeVisible();
-  await page.getByRole("button", { name: "Back", exact: true }).click();
-  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.getByRole("heading", { name: translate("ta", "Which language do you want to learn?") })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ta");
+  await page.locator(".sheet .choice", { hasText: "Hyderabad" }).click();
+  await expect(page.getByRole("heading", { name: translate("ta", "Your first phrase") })).toBeVisible();
+  await page.getByRole("button", { name: translate("ta", "Back"), exact: true }).click();
+  await page.getByRole("button", { name: translate("ta", "Back"), exact: true }).click();
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Which languages do you already know?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: translate("ta", "Which languages do you already know?") })).toBeVisible();
 });
 
 for (const [route, lessons, locales] of [
@@ -1639,4 +1639,17 @@ test("ticket roleplay uses earned phrases and grades one typed and one spoken re
   await page.getByRole("button", { name: "Start practice" }).click();
   await expect(dialog.getByRole("heading", { name: "Quick quiz" })).toBeVisible();
   await expect(dialog).toContainText("Situation unavailable. Let’s review words.");
+});
+
+test("the interface language can be chosen before onboarding and survives a reload", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Change app language" }).click();
+  await expect(page.locator(".sheet .choice")).toHaveCount(11);
+  await page.getByRole("button", { name: "ଓଡ଼ିଆ", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/ଭାରତୀୟ ସହରରେ/);
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "or");
+  await page.locator(".language-grid button", { hasText: "ଓଡ଼ିଆ" }).click();
+  await page.locator(".dock .primary").click();
+  await expect(page.locator(".sheet .choice").first()).toBeVisible();
 });

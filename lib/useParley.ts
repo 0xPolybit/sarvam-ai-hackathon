@@ -413,7 +413,9 @@ export function useParley(play: (effect: SoundEffect) => void) {
     t("Thank you"),
     t("See you again"),
   ];
-  const appOptions: AppLanguage[] = bn
+  const appOptions: AppLanguage[] = freshOnboarding
+    ? appLanguages
+    : bn
     ? ["hi", "bn", "en"]
     : lang === "hi"
       ? ["hi", "en"]
@@ -453,6 +455,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
     const onboarding = readOnboarding();
     const known = readKnownLanguages();
     setKnownLanguages(known);
+    if (preference) setAppLanguage(preference);
     if (onboarding?.stage === "home") {
       setFreshOnboarding(true);
       return;
@@ -491,7 +494,6 @@ export function useParley(play: (effect: SoundEffect) => void) {
     }
     const saved = parseRoute(browserStorage.getItem("parley"));
     if (saved) {
-      if (preference) setAppLanguage(preference);
       setFreshOnboarding(false);
       if (!known.length) setKnownLanguages([saved.home]);
       load(saved.home, saved.target);
@@ -718,7 +720,8 @@ export function useParley(play: (effect: SoundEffect) => void) {
   function chooseAppLanguage(language: AppLanguage) {
     setAppLanguage(language);
     browserStorage.setItem("parley-app-language", language);
-    closeSettings();
+    if (freshOnboarding) show("home");
+    else closeSettings();
   }
   function chooseCity(city: Target) {
     const home = availableRoutes.get(city);

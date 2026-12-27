@@ -466,7 +466,7 @@ function ParleyApp() {
             ))}
           </span>
         )}
-        {screen === "home" && parley.settingsReturn && (
+        {screen === "home" && (
           <button
             className="icon app-language"
             aria-label={t("Change app language")}
