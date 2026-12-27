@@ -4,7 +4,7 @@
 
 <h1 align="center">Parley</h1>
 
-<p align="center">Learn the words for your next ride.</p>
+<p align="center"><strong>Move to a new Indian city. Learn to live like a local.</strong></p>
 
 <p align="center">
   <a href="https://www.sarvam.ai/year-end-hackathon#update"><img alt="Sarvam Year-End Hackathon" src="https://img.shields.io/badge/Sarvam-Year--End%20Hackathon-075944"></a>
@@ -15,41 +15,86 @@
   <img alt="Next.js and TypeScript" src="https://img.shields.io/badge/Next.js-TypeScript-20211f">
 </p>
 
-Parley is a mobile-first web app for speaking and exploring in a new Indian city. Choose up to three of ten Indian languages you already know, learn everyday phrases, and practise them in an auto or a street conversation. Explore real places in your route city and try a signature dish at home.
+Parley helps Indians practise real conversations in a new city's language, using a language they already understand. Learn a line, say it to a character who answers back, and get a better way to say it before you need it on the street.
 
-**Highlights**
-
-- **10 Indian languages** as home and target languages: Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, Telugu, and Urdu.
-- **Up to three languages you know**, with **42 route suggestions** combined across your choices, based on Census C-17 bilingualism and kept alongside the original Bengali and Hindi → Kannada routes. Languages you already know are left out of the suggestions.
-- **Distinct landmark illustrations** for every learning destination, from Delhi's India Gate and Mumbai's Gateway of India to Bengaluru's Vidhana Soudha and Fort Kochi's Chinese fishing nets.
-- **10 interface languages + English**, with translated buttons, lessons, meanings, and explanations. Onboarding starts in English. Tap the language icon to switch before or after setup.
-- **First-run mini-lesson** in your target language, followed by a spoken greeting using your name.
-- **458 offline phrase recordings** voiced with Sarvam Bulbul, including “Good morning” in all ten target languages.
-- **Speech and listening skips** keep lessons moving when you can’t use the microphone or hear the audio.
-- **One-minute voice ride** for practicing destinations and fares with a Hindi-speaking driver.
-- **AI Coach** for practical translations, meanings, pronunciation, and usage, with compact answer cards, audio buttons, and recent chat history saved in the browser.
-- **Audio-only listening practice** at the end of each lesson. Hear a phrase, replay it as needed, and choose the matching answer.
-- **Spoken phrase checks** with Saaras and automatic silence detection. Prism gives specific retry hints, and typed answers get feedback for near misses.
-- **Dubbed auto conversation** in Hindi and Kannada, with a transcript and a quick listening question in Getting around.
-- **4 illustrated chapters per route** with milestone maps, recall tests after every three lessons, and guided and solo rides.
-- **Explore the City and Street Challenge** take you to a chai stall, market, railway station, or restaurant for recorded phrases and a conversation that responds to what you say.
-- **Parley Passport** tracks chapter stamps, street tickets, achievements, and daily streaks. You can download a card to share.
-- **City Guide and illustrated recipes** cover 30 real places and 10 regional dishes. Place cards link to Google Maps for directions and current reviews.
-- **Ticket practice** randomly opens a quick review of up to four earned phrases or a two-minute [roleplay](#keep-your-tickets) with a Convince meter.
-- **Coach tools** read signs, menus, and tickets from [a photo](#read-a-photo), and turn short recordings into [editable drafts](#say-it-then-edit-it).
-- **Automatic phrase audio**, replay buttons, sound-effect toggle, saved per-route progress with recovery from damaged saves, and reduced-motion support.
+**[Try Parley live](https://parley.swastikbiswas962.workers.dev/)** · **[Watch the 82-second demo](docs/video/parley-demo.mp4)** · [Run it locally](#run-it-locally)
 
 [![Preview of the Parley demo video](docs/video/preview.gif)](docs/video/parley-demo.mp4)
 
-**[Try Parley live](https://parley.swastikbiswas962.workers.dev/)** · **[Watch the launch demo](https://x.com/0xSwastikBiswas/status/2136523328634655222)**
+The demo shows real app screens. The characters' replies were scripted for the recording, so it does not measure live model quality.
 
-Watch the [demo video](docs/video/parley-demo.mp4) (50 seconds, with sound), or the earlier [day 1 walkthrough](docs/video/parley-day-1.mp4) (57 seconds).
+## Try Parley in 60 seconds
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [AI language coach](#ai-language-coach) · [Built with Sarvam](#built-with-sarvam) · [Tests](#tests) · [Hackathon status](#hackathon-status)
+1. [Open Parley](https://parley.swastikbiswas962.workers.dev/). It needs no account. Tap the language icon if you'd rather not use English.
+2. Pick a language you know, such as Hindi, then **Kannada for Bengaluru**. Follow the short “Good morning” lesson.
+3. On **Learn**, open **Your first day in Bengaluru** and start talking. Ask the way to the auto stand by voice or by typing.
+4. Open **Chapters → Read a photo → Menu → Read text → Practise this** to turn a menu into a conversation.
 
-## Quick start
+![The first-day map, a wording suggestion during fare bargaining, a lesson made from a menu, and the finished day](docs/screenshots/first-day.png)
 
-You need [Node.js 24](https://nodejs.org/) and [Git](https://git-scm.com/). Parley needs no learner account. You can browse routes, play prerecorded phrase audio, and read city guides and recipes without an API key. Set a [server-side Sarvam key](#api-key) to complete spoken exercises and use Street Challenge, Coach, ticket roleplay, and Sarvam-powered name greetings.
+## The problem
+
+If you move from Patna to Bengaluru, you need Kannada at the railway station on your first day. Most courses explain it through English and begin far from the conversations you're about to have. You may know the word for “price” and still freeze when a driver says ₹250.
+
+## A learner's first day
+
+A Hindi speaker arrives in Bengaluru:
+
+1. **Learn.** Parley shows that *swalpa kammi maadi* follows the same word order as *थोड़ा कम कीजिए*.
+2. **Speak.** The driver asks for ₹250. The learner says *kammi maadi*, which sounds like an order.
+3. **Improve.** Parley suggests adding *swalpa*, “a little”, and keeps that line for later.
+4. **Try again.** The learner uses the better line and settles the fare.
+5. **Use the real world.** The learner photographs a café menu, learns three lines from it, and orders a coffee.
+6. **Remember.** The suggested lines come back in **My phrases**, to say from memory.
+
+## What makes it different
+
+- **It starts from an Indian language you know.** Explanations, buttons, and meanings come in ten Indian languages, and 42 suggested routes follow Census C-17 bilingualism data.
+- **The conversation can go wrong.** A separate decision model checks the goal, so a friendly character can't wave through an answer in English.
+- **Your surroundings become the lesson.** A menu, sign, or bus board turns into phrases and a conversation in that place.
+- **Mistakes come back.** Better wordings return until you can say them without looking.
+- **It still works when live AI doesn't.** Lessons use 458 saved recordings, and each first-day moment has a recorded fallback.
+
+## How Sarvam powers it
+
+One spoken reply in **Settle the fare** passes through four models:
+
+| Step | Model | In | Out |
+| --- | --- | --- | --- |
+| 1. Hear | Saaras | The learner's recording | `ಕಮ್ಮಿ ಮಾಡಿ` |
+| 2. Check the language | Parley's own code | Transcript and target script | Kannada, not a repeat of the driver |
+| 3. Judge | Prism | Goal, “Get a lower price and agree on it”, and the turns so far | `met`, `partial`, or `missed`, with a confidence. Only `met` at 65% or more passes |
+| 4. Reply | Sarvam 105B | The turns and Prism's verdict, which it must follow | The driver's next line, one tip, and a better line: `ಸ್ವಲ್ಪ ಕಮ್ಮಿ ಮಾಡಿ` |
+| 5. Speak | Bulbul | The driver's line | Audio |
+
+This example shows the shape of the data. Live wording varies. The server rejects replies that are missing a field or have the wrong form, and the learner can retry or use the recorded phrases. See [`server/street.ts`](server/street.ts) for the exact prompt.
+
+For photos, **Document AI** reads the text, **Sarvam 105B** turns it into a lesson, and the same loop runs the conversation. See [`server/photoLesson.ts`](server/photoLesson.ts).
+
+All the Sarvam products Parley uses:
+
+| Product | What it does here | Where it runs |
+| --- | --- | --- |
+| [Cowork](https://indus.sarvam.ai/) | Reviews course wording and recording inventories and proposes edits for an editor to verify | Maintainer workflow through `review:course` |
+| [Content Studio Dubbing](https://docs.sarvam.ai/creative/api/dubbing/overview) | Dubs the same two-speaker auto conversation into Hindi and Kannada | Prerecorded clips and transcripts served locally |
+| [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Voices 458 lesson, onboarding, and ride clips, the personalized onboarding greeting, and Coach audio buttons | Phrase clips play locally. Live speech uses `/api/say` and `/api/speak` |
+| [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b) | Plays the character in Street Challenge, the first day, and photo conversations, suggests better lines, turns photo text into a lesson, and writes Coach answers | Live via `/api/situation`, `/api/photo-lesson`, `/api/voice-ride`, and `/api/coach` |
+| [Mayura and Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Mayura provides fallback translations, with Sarvam Translate used for Urdu. Transliteration writes Coach pronunciations in the app language script. Sarvam Translate also helped draft the committed course translations and Urdu pronunciation text | Live in Coach and offline during content preparation |
+| [Document AI](https://docs.sarvam.ai/doc-ai/parse/overview) | Reads text from photos of signs, menus, tickets, notices, and handwritten notes for lessons and Coach | Live via `/api/read-photo` |
+| [Dictate](https://docs.sarvam.ai/api-reference/dictate/clip) | Cleans up a short recording into an editable draft you can copy or add to Coach | Live via `/api/dictate` |
+| [Token Factory](https://docs.sarvam.ai/api/token-factory/models/gemma-4-31b) | Gemma 4 creates two-turn roleplays for ticket practice | Live via `/api/situation` |
+| [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) | Decides whether a street or first-day goal was reached, routes Coach requests by intent, chooses retry hints for missed spoken answers, and scores the ticket Convince meter | Live via `/api/coach`, `/api/stt/retry`, and `/api/situation` |
+| [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes spoken replies in lessons, tests, the solo ride, ticket quizzes, and roleplays | Live via `/api/stt` and through [`sarvam:transcribe`](scripts/transcribe.mjs) |
+
+Provider requests use [`server/sarvam.ts`](server/sarvam.ts), which keeps the API key on the server.
+
+## User testing
+
+**No user sessions have been run on the first-day journey yet**, so this README makes no claims about learning results. The [session script and results sheet](docs/user-testing.md) are ready. They measure whether people understand the purpose unaided, how long setup takes, and which phrases they can say before and after. Findings and the changes they lead to will be recorded there.
+
+## Run it locally
+
+You need [Node.js 24](https://nodejs.org/) and [Git](https://git-scm.com/).
 
 ```sh
 git clone https://github.com/0xPolybit/sarvam-ai-hackathon.git
@@ -58,30 +103,66 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to start onboarding.
+Open [http://localhost:3000](http://localhost:3000). Without an API key you can use lessons, recordings, first-day phrase checks, city guides, and recipes. Set a [server-side Sarvam key](#api-key) for speech checks, conversations, photo reading, and Coach.
 
-## Why Parley
+## Architecture
 
-If you move from Kolkata to Bengaluru, you need to tell a driver where to go on your first day. Most courses teach everyone the same way. Parley changes the explanation to suit the language you already speak, and each lesson teaches a phrase you can use that day.
+```mermaid
+flowchart LR
+  B["Browser: lessons, recordings, saved progress"] -->|voice, text, photo| W["Next.js on Cloudflare Workers"]
+  W --> E["Entry check and request limits"]
+  E --> S["Sarvam APIs"]
+  S --> V["Reply validation"]
+  V --> B
+```
 
-| You speak | Suggested routes |
+The browser never sees the API key. Progress stays in the browser, so there is no account or database.
+
+| Path | Contents |
 | --- | --- |
-| Hindi | Urdu, Marathi, Bengali, Kannada |
-| Bengali | Hindi, Odia, Urdu, Kannada |
-| Marathi | Hindi, Kannada, Gujarati, Telugu |
-| Telugu | Hindi, Tamil, Kannada, Marathi, Odia |
-| Tamil | Telugu, Kannada, Hindi, Malayalam, Urdu |
-| Gujarati | Hindi, Marathi, Urdu, Tamil |
-| Urdu | Hindi, Kannada, Telugu, Marathi, Tamil |
-| Kannada | Hindi, Telugu, Tamil, Marathi |
-| Odia | Hindi, Telugu, Bengali |
-| Malayalam | Hindi, Tamil, Kannada, Marathi |
+| `app/` | Screens, illustrations, animation, and sound playback |
+| `lib/` | Course state, answer checking, review, and fare rules |
+| `content/` | Phrases, courses, routes, translations, city guide entries, and recipes |
+| `server/` | Sarvam client, conversation and photo-lesson prompts, and reply checks |
+| `scripts/` | Recording, transcription, and course review commands |
+| `tests/` | Node tests (`.mjs`) and browser tests (`.spec.ts`) |
+| `brand/` | Colours, type, and motion values |
+| `public/` | Phrase recordings (458 WAV files), sound effects, and recipe illustrations |
 
-Choose up to three languages you already know. Route suggestions combine the lists for all your choices, leave out languages you already know, and keep the original Kannada routes for Bengali and Hindi speakers alongside them. The suggestions follow the languages each group most commonly reported knowing in Census C-17, limited to the ten languages Parley supports.
+Parley uses Next.js, React, and TypeScript. The brand sheet is at [/brand](http://localhost:3000/brand) in the running app. [DESIGN.md](DESIGN.md) explains the design rules and how the screens could move to React Native.
 
-Onboarding starts in English. Tap the language icon at the top right of the first screen to use English or any of the ten Indian languages from the start. After setup, the same chooser offers Hindi, your current route's home language, and English. Open **Change route** and tap the language icon at the top right. Interface settings return you to the tab you were using. Use **Change route** to pick a different course, or back out to keep your saved language choices.
+## Testing and reliability
 
-## How it works
+```sh
+npm test                          # content, routes, recordings, reply checks, mocked Sarvam calls
+npm run build
+npx playwright install chromium
+npx playwright test               # the production build in a real browser
+```
+
+Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs all of this on every push to `main`.
+
+| Checked automatically | How |
+| --- | --- |
+| Every one of the 42 suggested routes opens its lesson and first day without a script error or sideways scrolling | [`tests/everyRoute.spec.ts`](tests/everyRoute.spec.ts) |
+| An English, repeated, or off-goal reply can't finish a conversation | [`tests/street.mjs`](tests/street.mjs) |
+| A first-day moment can be finished when live conversation fails | [`tests/firstDay.spec.ts`](tests/firstDay.spec.ts) |
+| A photo becomes a lesson only when every part is usable, and failures can be retried | [`tests/photoLesson.mjs`](tests/photoLesson.mjs), [`tests/photo.spec.ts`](tests/photo.spec.ts) |
+| Suggested lines are saved and cleared only by a right answer | [`tests/revisit.spec.ts`](tests/revisit.spec.ts) |
+| Every phrase has a recording, and every interface string exists in every language | [`tests/audio.mjs`](tests/audio.mjs), [`tests/routes.mjs`](tests/routes.mjs) |
+
+Sarvam responses are mocked in these tests. They check what Parley does with a reply, not how good a live reply is.
+
+## Limitations
+
+- **Languages.** Many interface strings and some course explanations were drafted by machine. The [language review sheet](docs/language-review.md) tracks which languages a fluent speaker has checked. City notes and recipes are in English.
+- **Live replies.** A conversation can still contain an unnatural line. Treat it as practice, not as an authority on the language.
+- **Speech.** Recognition depends on the microphone, background noise, and accent. Typing works for every conversation.
+- **Urdu recordings** use a Hindi Bulbul voice with Hindi pronunciation text.
+- **Progress** lives in one browser and doesn't sync.
+- **Example photos** are drawn by the app. If Document AI can't read one, Parley says so and uses its saved text.
+
+## Feature guide
 
 ### Start with your first phrase
 
@@ -124,6 +205,20 @@ Getting around ends in a practice auto or taxi. The driver answers what you say,
 
 ![Bargaining the practice fare from ₹250 to ₹210](docs/screenshots/ride.png)
 
+### Live your first day
+
+Open **Your first day in Bengaluru** on **Learn**. Five moments follow each other: ask the way at the railway station, find an auto, settle the fare, order breakfast, and reach your room. Each one starts with recorded phrases from the course and, where one fits, a sourced local tip. Then you talk to a character who remembers your last line from the moment before.
+
+If live conversation is unavailable, choose **Practise the phrases instead** to finish the moment with saved recordings. Those moments aren't counted as finished conversations. Finishing all five adds an achievement to the passport.
+
+### Turn a photo into practice
+
+Open **Chapters → Learn from what you see → Read a photo**. Use your own photo or an example menu, station sign, or bus board in the script you're learning. Tap **Read text**, then **Practise this**. Parley explains the useful lines, gives you three phrases to say, and starts a conversation set in that place.
+
+### Say it better next time
+
+When Parley suggests a better line, or a photo gives you new phrases, they go to **My phrases → Phrases to revisit**. Tap **Say from memory** and speak or type the phrase from its meaning alone. A right answer clears it from the list.
+
 ### Keep your tickets
 
 Every lesson earns a phrase ticket. In **My phrases**, the grid shows only the earned phrases. Open a ticket to hear it again and see its meaning and the date you earned it.
@@ -137,7 +232,7 @@ Progress is saved in your browser, separately for each route and chapter. Mute f
 
 ### Explore the city and take a street challenge
 
-Open **Chapters → Explore the City** and pick a chai stall, local market, railway station, or restaurant. Expand **Phrases to try** to see and hear two phrases before starting **Street Challenge**. Speak or type your own replies. The character adapts to each turn, and the feedback focuses on wording and whether your reply moves you closer to the goal. Finishing successfully earns a street ticket.
+Open **Chapters → Explore the City** and pick a chai stall, local market, railway station, or restaurant. Expand **Phrases to try** to see and hear two phrases before starting **Street Challenge**. Speak or type your own replies. The character adapts to each turn. If you answer in the wrong language or repeat the same line, Parley says so. Otherwise it gives one wording tip and a better line to try. Finishing successfully earns a street ticket.
 
 ### Keep a Parley Passport
 
@@ -161,24 +256,6 @@ After completing the guided ride in **Getting around** on a Hindi route, open **
 
 This practice uses the app's Saaras speech recognition, Sarvam 105B dialogue, and Bulbul playback. Set `SARVAM_API_KEY` and allow microphone access. Closing the practice ends playback and recording.
 
-### Cowork course review
-
-Course editors can export a review packet with the phrases, romanizations, meanings, and local audio inventory for a route and chapter. The default is Bengali-to-Hindi **Getting around**.
-
-```sh
-npm run review:course -- --out .taste-skill/getting-around.json
-```
-
-Sign in to [Indus](https://indus.sarvam.ai/), open **Cowork**, and create a private agent named **Parley Course Reviewer** with these [agent instructions](docs/cowork-review-agent.md). Attach the exported JSON and ask for a review. You can also attach the packet and paste the instructions into an ordinary Cowork chat.
-
-For repeat runs from the terminal, open the saved agent in Cowork’s editor and copy the ID after `/indus/agents/build/` in the address bar. The configured `SARVAM_API_KEY` needs access to that agent. The runner uses a Cowork chat session and saves the agent’s review as a Markdown file.
-
-```sh
-npm run review:course -- --agent YOUR_COWORK_AGENT_ID --out .taste-skill/getting-around-review.md
-```
-
-Use `--home`, `--target`, and `--chapter` for a different route or chapter. The export runs locally. Passing `--agent` sends only the public course packet and review instructions to Sarvam. An editor verifies the report before changing the course. A live review of Bengali-to-Hindi **Getting around** covered 17 entries, found no missing or invalid WAV files, and flagged five low-priority language suggestions for human review.
-
 ### Meet the mascots
 
 - **Pom**, the cheerful auto named after a horn, welcomes you to Parley and leads speaking practice.
@@ -188,22 +265,48 @@ Use `--home`, `--target`, and `--chapter` for a different route or chapter. The 
 
 [See all four on the brand page](https://parley.swastikbiswas962.workers.dev/brand#mascots).
 
-## Built with Sarvam
+### Ask the Coach
 
-| Product | What it does here | Where it runs |
-| --- | --- | --- |
-| [Cowork](https://indus.sarvam.ai/) | Reviews course wording and recording inventories and proposes edits for an editor to verify | Maintainer workflow through `review:course` |
-| [Content Studio Dubbing](https://docs.sarvam.ai/creative/api/dubbing/overview) | Dubs the same two-speaker auto conversation into Hindi and Kannada | Prerecorded clips and transcripts served locally |
-| [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Voices 458 lesson, onboarding, and ride clips, the personalized onboarding greeting, and Coach audio buttons | Phrase clips play locally. Live speech uses `/api/say` and `/api/speak` |
-| [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b) | Writes translations, short dictionary definitions, and suggested replies, and checks that requests and answers stay within scope | Live via `/api/coach` |
-| [Mayura and Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Mayura provides fallback translations, with Sarvam Translate used for Urdu. Transliteration writes Coach pronunciations in the app language script. Sarvam Translate also helped draft the committed course translations and Urdu pronunciation text | Live in Coach and offline during content preparation |
-| [Document AI](https://docs.sarvam.ai/doc-ai/parse/overview) | Reads text from photos of signs, menus, tickets, notices, and handwritten notes in Coach | Live via `/api/read-photo` |
-| [Dictate](https://docs.sarvam.ai/api-reference/dictate/clip) | Cleans up a short recording into an editable draft you can copy or add to Coach | Live via `/api/dictate` |
-| [Token Factory](https://docs.sarvam.ai/api/token-factory/models/gemma-4-31b) | Gemma 4 creates two-turn roleplays for ticket practice | Live via `/api/situation` |
-| [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) | Routes Coach requests by intent, chooses retry hints for missed spoken answers, and scores the ticket Convince meter | Live via `/api/coach`, `/api/stt/retry`, and `/api/situation` |
-| [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes spoken replies in lessons, tests, the solo ride, ticket quizzes, and roleplays | Live via `/api/stt` and through [`sarvam:transcribe`](scripts/transcribe.mjs) |
+Open **Coach** from the bottom navigation and type a phrase or question. Prism identifies which kind of help you want, and Sarvam 105B writes a short answer.
 
-Provider requests use [`server/sarvam.ts`](server/sarvam.ts), which keeps the API key on the server.
+- **Translation** for a phrase such as “How much is the fare?” shows the translated text, pronunciation, and a listen button.
+- **Meaning** for “What does namaskara mean?” shows a dictionary-style entry with the phrase and a short definition.
+- **Suggested reply** for “How should I answer that greeting?” gives one phrase you can say, with pronunciation, a listen button, and its meaning.
+
+Server-side checks keep replies focused on practical language learning.
+
+Up to 12 recent messages are saved in this browser for each route and interface language. **New chat** clears that conversation. Parley sends recent messages to Sarvam when you ask for a reply.
+
+Set `SARVAM_API_KEY` on the Next.js server to enable the coach. Sarvam 105B writes the replies and checks their scope. Mayura is available as a translation fallback, with Sarvam Translate used for Urdu. Coach pronunciations use Sarvam transliteration, and listen buttons use Bulbul through `/api/speak`. Chat needs an internet connection and uses live Sarvam credits. The endpoint limits requests per server instance. Use a deployment-level rate limit or provider budget for public hosting.
+
+#### Read a photo
+
+In **Coach**, choose **Read a photo** and select a JPG or PNG up to 4 MB, or try an example. Tap **Read text** to send it to Sarvam Document AI. Use **Ask Coach** on any extracted line to draft a question about it, or **Practise this** to [practise with it](#turn-a-photo-into-practice). Review the draft before sending. The photo and scan results stay out of local chat history. A question you send is saved like any other Coach message.
+
+#### Say it, then edit it
+
+Tap the microphone beside **Send** in Coach. Choose the spoken language or use automatic detection, then record up to 25 seconds. Sarvam Dictate turns the recording into editable text. Use **Copy draft** for a message you want to paste elsewhere, or **Use in chat** to add it to your current unsent message. Parley saves the text in chat history only after you send it.
+
+### All suggested routes
+
+| You speak | Suggested routes |
+| --- | --- |
+| Hindi | Urdu, Marathi, Bengali, Kannada |
+| Bengali | Hindi, Odia, Urdu, Kannada |
+| Marathi | Hindi, Kannada, Gujarati, Telugu |
+| Telugu | Hindi, Tamil, Kannada, Marathi, Odia |
+| Tamil | Telugu, Kannada, Hindi, Malayalam, Urdu |
+| Gujarati | Hindi, Marathi, Urdu, Tamil |
+| Urdu | Hindi, Kannada, Telugu, Marathi, Tamil |
+| Kannada | Hindi, Telugu, Tamil, Marathi |
+| Odia | Hindi, Telugu, Bengali |
+| Malayalam | Hindi, Tamil, Kannada, Marathi |
+
+Choose up to three languages you already know. Route suggestions combine the lists for all your choices, leave out languages you already know, and keep the original Kannada routes for Bengali and Hindi speakers alongside them. The suggestions follow the languages each group most commonly reported knowing in Census C-17, limited to the ten languages Parley supports.
+
+Onboarding starts in English. Tap the language icon at the top right of the first screen to use English or any of the ten Indian languages from the start. After setup, the same chooser offers Hindi, your current route's home language, and English. Open **Change route** and tap the language icon at the top right. Interface settings return you to the tab you were using. Use **Change route** to pick a different course, or back out to keep your saved language choices.
+
+## Maintaining Parley
 
 ### Phrase recordings
 
@@ -269,81 +372,24 @@ TURNSTILE_SECRET_KEY=your_secret_key
 
 Once both are set, a successful check sets an HttpOnly 12-hour entry cookie, and the Sarvam-backed API routes require it. When either variable is unset, the check is skipped for local development and tests.
 
-## AI language coach
+### Cowork course review
 
-Open **Coach** from the bottom navigation and type a phrase or question. Prism identifies which kind of help you want, and Sarvam 105B writes a short answer.
-
-- **Translation** for a phrase such as “How much is the fare?” shows the translated text, pronunciation, and a listen button.
-- **Meaning** for “What does namaskara mean?” shows a dictionary-style entry with the phrase and a short definition.
-- **Suggested reply** for “How should I answer that greeting?” gives one phrase you can say, with pronunciation, a listen button, and its meaning.
-
-Server-side checks keep replies focused on practical language learning.
-
-Up to 12 recent messages are saved in this browser for each route and interface language. **New chat** clears that conversation. Parley sends recent messages to Sarvam when you ask for a reply.
-
-Set `SARVAM_API_KEY` on the Next.js server to enable the coach. Sarvam 105B writes the replies and checks their scope. Mayura is available as a translation fallback, with Sarvam Translate used for Urdu. Coach pronunciations use Sarvam transliteration, and listen buttons use Bulbul through `/api/speak`. Chat needs an internet connection and uses live Sarvam credits. The endpoint limits requests per server instance. Use a deployment-level rate limit or provider budget for public hosting.
-
-### Read a photo
-
-In **Coach**, choose **Read a photo** and select a JPG or PNG up to 4 MB. Tap **Read text** to send it to Sarvam Document AI. Use **Ask Coach** on any extracted line to draft a question about it. Review the draft before sending. The photo and scan results stay out of local chat history. A question you send is saved like any other Coach message.
-
-### Say it, then edit it
-
-Tap the microphone beside **Send** in Coach. Choose the spoken language or use automatic detection, then record up to 25 seconds. Sarvam Dictate turns the recording into editable text. Use **Copy draft** for a message you want to paste elsewhere, or **Use in chat** to add it to your current unsent message. Parley saves the text in chat history only after you send it.
-
-## Project structure
-
-| Path | Contents |
-| --- | --- |
-| `app/` | Screens, illustrations, animation, and sound playback |
-| `lib/` | Course state, answer checking, review, and fare rules |
-| `content/` | Phrases, courses, routes, translations, city guide entries, and recipes |
-| `server/`, `scripts/` | Sarvam client and the recording and transcription commands |
-| `brand/` | Colours, type, and motion values |
-| `public/` | Phrase recordings (458 WAV files), sound effects, and recipe illustrations |
-
-Parley uses Next.js, React, and TypeScript. The brand sheet is at [/brand](http://localhost:3000/brand) in the running app. [DESIGN.md](DESIGN.md) explains the design rules and how the screens could move to React Native.
-
-## Tests
+Course editors can export a review packet with the phrases, romanizations, meanings, and local audio inventory for a route and chapter. The default is Bengali-to-Hindi **Getting around**.
 
 ```sh
-npm test                          # content, route suggestions, recordings, fare rules, mocked Sarvam calls
-npm run build
-npx playwright install chromium
-npx playwright test               # routes and lessons in a real browser
+npm run review:course -- --out .taste-skill/getting-around.json
 ```
 
-The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. Tests cover onboarding, routes and lessons, Coach tools, Street Challenge, passport progress and PNG export, City Guide filters and the rating fallback, and illustrated recipes. Provider calls are mocked in the tests.
+Sign in to [Indus](https://indus.sarvam.ai/), open **Cowork**, and create a private agent named **Parley Course Reviewer** with these [agent instructions](docs/cowork-review-agent.md). Attach the exported JSON and ask for a review. You can also attach the packet and paste the instructions into an ordinary Cowork chat.
 
-## Hackathon status
+For repeat runs from the terminal, open the saved agent in Cowork’s editor and copy the ID after `/indus/agents/build/` in the address bar. The configured `SARVAM_API_KEY` needs access to that agent. The runner uses a Cowork chat session and saves the agent’s review as a Markdown file.
 
-Built for **Learn a New Skill** (Resolution 04) at the Sarvam Year-End Hackathon. The leaderboard contributes 10% of final scoring, and the judges' submission review contributes 90%. See the [official points rules](https://www.sarvam.ai/year-end-hackathon#points) and [hackathon FAQ](https://www.sarvam.ai/year-end-hackathon/faq).
+```sh
+npm run review:course -- --agent YOUR_COWORK_AGENT_ID --out .taste-skill/getting-around-review.md
+```
 
-The estimated leaderboard subtotal for **Dec 26, 2026** is **140 points**, pending organiser review. This includes the Building stage, ten integrated products, two days with commits, ten languages, and the demo plus README. Live-link, social, feedback, and judge points are excluded from the estimate.
+Use `--home`, `--target`, and `--chapter` for a different route or chapter. The export runs locally. Passing `--agent` sends only the public course packet and review instructions to Sarvam. An editor verifies the report before changing the course. A live review of Bengali-to-Hindi **Getting around** covered 17 entries, found no missing or invalid WAV files, and flagged five low-priority language suggestions for human review.
 
-| Points area | How it scores | Where Parley stands |
-| --- | --- | --- |
-| Project stage | Started **10** · Building **30** · Shipped **50** | **30 estimated** for Building. The demo shows the core experience. Shipped requires final submission. |
-| Sarvam products | **10** each for the first 3 products, then **5** each | **65 estimated** from 10 [integrated products](#built-with-sarvam). The calculation is 3 × 10 + 7 × 5. |
-| Build streak | **5** per commit day, plus **15** for all 5 days | **10 estimated** from public commits on Dec 25 and 26 (IST). Five days would earn 40. |
-| Indian languages | **2** per language that works, up to 10 languages | **10 languages (20 max)**: Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Tamil, Telugu, and Urdu all work as home and target languages. |
-| Live link | **10** once | [Parley is live](https://parley.swastikbiswas962.workers.dev/). Any points for the link are pending organiser review. |
-| Demo video + README | **10** for a demo video and **5** for setup instructions | **15 estimated** for the [demo video](docs/video/parley-demo.mp4) and the [Quick start](#quick-start) and [API key](#api-key) steps. The video covers all ten languages and reading a sign with Coach. It does not show ticket roleplay. |
-| Project score | **0–50** from judges, up to 10 each on five questions | Evidence below; final score comes from review. |
-| Social posts | **4** each, up to **5** per day, resetting at midnight IST | Approved posts count after submission. [Add a tagged post](https://www.sarvam.ai/year-end-hackathon#update). |
-| Product feedback | **10** once | [Submit Sarvam product feedback](https://tally.so/r/EqK2bo) with the registered email when ready. |
+## Hackathon
 
-**Judge review focus**
-
-- **Does it work?** Onboarding, lessons, voice checks, rides, tickets, and Coach work end to end with saved progress.
-- **Sarvam depth:** Ten products support course review, dubbed conversations, audio playback, spoken exercises, translation, tutoring, photo reading, dictation, and roleplay generation and scoring.
-- **Usefulness:** It teaches everyday phrases for a new Indian city using the learner's own language.
-- **Originality:** Route suggestions come from Census C-17 bilingualism, and explanations adapt to the learner's home language.
-- **Polish:** Mobile-first interface with a distinct landmark for each destination, 458 offline recordings, reduced-motion support, saved-progress recovery, setup steps, tests, and a demo video.
-
-**Next**
-
-- Get fluent-speaker review for new phrases, machine-drafted translations, and explanations.
-- Send the final submission once the submission form is shared.
-
-The [original plan](docs/PLAN.md) records the first idea and early phrase sources. Some of it has changed since.
+Built for **Learn a New Skill** (Resolution 04) at the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon). The [original plan](docs/PLAN.md) records the first idea and early phrase sources. Some of it has changed since.

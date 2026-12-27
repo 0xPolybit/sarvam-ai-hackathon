@@ -42,10 +42,14 @@ Animate only position, scale, opacity and clipping. Keep anything that repeats u
 | --- | --- |
 | Onboarding | Logo and a one-line promise on the first screen, city sky with Pom, choices on a bottom sheet |
 | Learn, Chapters | Illustrated chapter picker, active milestone road, a test after each three lessons and bottom tabs |
-| My phrases | List of phrase tickets, bottom tabs |
+| First day | Moving city scene, five milestones in order, the next one on the docked key, conversations in a dialog |
+| Photo practice | Example photos or a file, then what it says, phrases to try and a conversation in the same dialog |
+| My phrases | Phrases to revisit, list of phrase tickets, bottom tabs |
 | Lesson | Pom asks in a bubble, answer below, action and feedback docked at the bottom |
 | Ride | Moving scene, driver's bubble, fare meter, replies |
 | Reward | Pom, confetti, ticket or final fare |
+
+The Urdu interface runs right to left. Arrows and progress bars mirror, while the drawn road and its milestones stay put.
 
 ## Moving to React Native
 

@@ -7,7 +7,7 @@ Reviewers: check that each line is **correct**, **natural to say aloud**, **poli
 What to check for one language:
 
 1. Interface text in [`content/translations.ts`](../content/translations.ts), or `content/ui.ts` for Hindi and Bengali.
-2. Course phrases for its city. Export them with `npm run review:course -- --home hi --target ta --out review.json`, which runs locally.
+2. Course phrases for its city. Export them with `npm run review:course -- --home te --target ta --out review.json`, which runs locally.
 3. Example menu, station sign, and bus board in [`content/photoExamples.ts`](../content/photoExamples.ts).
 4. One full first day in the app, noting any character line or suggested wording a local would not say.
 
