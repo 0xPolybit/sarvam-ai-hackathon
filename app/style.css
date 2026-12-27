@@ -8,7 +8,7 @@
 @import "@fontsource-variable/baloo-tammudu-2/index.css";
 @import "@fontsource-variable/baloo-thambi-2/index.css";
 
-/* Values live in brand/tokens.ts. Layout is flex only so it maps to React Native styles. */
+/* Values live in brand/tokens.ts. Prefer flex: React Native styles have no grid. */
 * {
   box-sizing: border-box;
 }
@@ -78,7 +78,6 @@ button:disabled {
   display: none;
 }
 
-/* Top bar */
 header {
   display: flex;
   align-items: center;
@@ -214,7 +213,6 @@ header .sound-toggle {
   background: var(--green);
 }
 
-/* Keycap button: a flat face on a solid edge, sinks when pressed */
 .key {
   display: flex;
   align-items: center;
@@ -353,11 +351,10 @@ input[data-right="true"] {
   text-underline-offset: 0.18em;
 }
 
-/* Onboarding */
 main:is(.home, .interface, .city) {
   background: var(--sky);
 }
-/* The welcome screen lists every script at once. System fonts keep it light until a route is chosen. */
+/* Onboarding shows every script at once. System fonts avoid downloading a web font for each. */
 main:is(.home, .interface, .city, .sample, .name) [lang]:not([lang="en"]) {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -462,7 +459,6 @@ main:is(.home, .interface, .city, .sample, .name) [lang]:not([lang="en"]) {
   padding: 14px 18px;
 }
 
-/* Route */
 .path,
 .culture {
   background: var(--ground);
@@ -628,7 +624,6 @@ main:is(.home, .interface, .city, .sample, .name) [lang]:not([lang="en"]) {
   font-weight: 700;
 }
 
-/* Bottom dock and tabs */
 .dock {
   position: sticky;
   bottom: 0;
@@ -702,7 +697,6 @@ nav [aria-current] svg {
   background: var(--yellow);
 }
 
-/* Lessons and rides */
 .content {
   flex: 1;
   display: flex;
@@ -919,7 +913,6 @@ input:focus-visible {
   color: #7be0b6;
 }
 
-/* Tickets */
 .ticket {
   position: relative;
   width: 100%;
@@ -1059,7 +1052,7 @@ input:focus-visible {
     max-height: 140px;
   }
 }
-/* Room for the keyboard */
+/* The on-screen keyboard leaves about this much height. */
 @media (max-height: 520px) {
   .ask .pom,
   .ride:has(input:focus) .journey {
@@ -1192,7 +1185,7 @@ input:focus-visible {
     animation-delay: 100ms;
   }
 
-  /* Reward: Pom lands, the title pops, the ticket prints, the button follows */
+  /* The delays below run in sequence: Pom, title, ticket, button. */
   .reward .pom {
     animation:
       drop 0.45s var(--spring) backwards,
@@ -1280,7 +1273,7 @@ input:focus-visible {
   [data-reaction="retry"] .scene :is(.road, .wheel, .trees, .cab, .skyline) {
     animation-play-state: paused;
   }
-  /* Screen changes. Pom, the dock and the tabs are carried across. */
+  /* Named elements are carried across screen changes instead of fading with the page. */
   main .pom {
     view-transition-name: pom;
   }

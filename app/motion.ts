@@ -5,7 +5,6 @@ export const easeInOut = "cubic-bezier(0.77, 0, 0.175, 1)";
 export const reduced = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Change screens in the direction the learner is heading. */
 export function navigate(
   direction: "forward" | "back" | "open" | "close",
   change: () => void,

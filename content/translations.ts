@@ -1,4 +1,4 @@
-// Generated translations for the added app languages.
+// Machine-drafted and not yet reviewed by fluent speakers. Edit by hand: no script regenerates this file.
 export const uiTranslations: Record<string, Record<string, string>> = {
   "Say it, then edit it": {
     "mr": "बोला, मग संपादित करा",

@@ -261,7 +261,6 @@ test("first launch teaches Good morning, greets by name, and saves progress", as
     ),
   ).toBe("sample");
 
-  // Reloading mid-module resumes the same step.
   await page.reload();
   await expect(page.locator("h1")).toHaveText("Your first phrase");
   await page.locator(".dock .primary").click();
@@ -280,7 +279,6 @@ test("first launch teaches Good morning, greets by name, and saves progress", as
   expect(said).toEqual([{ name: "Meera", language: "en" }]);
   await expect(page.locator("h1")).toContainText("Nice to meet you, Meera!");
 
-  // Reloading after the name is spoken keeps the greeting and Continue.
   await page.reload();
   await expect(page.locator("h1")).toContainText("Nice to meet you, Meera!");
   await expect(page.locator(".name-card")).toContainText("Meera");
@@ -310,7 +308,6 @@ test("first launch teaches Good morning, greets by name, and saves progress", as
   await page.reload();
   await expect(page.locator("h1")).toHaveText("Getting around");
 
-  // Changing route after onboarding goes straight to the new road.
   await page.getByRole("button", { name: "Change route" }).click();
   await chooseOneKnownLanguage(page, "Hindi");
   await page.getByText("for Kolkata", { exact: true }).click();
@@ -698,7 +695,6 @@ test("ten home languages suggest matching learning routes", async ({
       page.locator(".language-grid button", { hasText: name }),
     ).toHaveCount(1);
 
-  // Telugu suggests Hindi, Tamil, Kannada, Marathi, and Odia.
   await chooseOneKnownLanguage(page, "Telugu");
   await expect(page.locator("section.sheet .choice")).toHaveCount(5);
   for (const city of [
@@ -718,7 +714,6 @@ test("ten home languages suggest matching learning routes", async ({
   await expect(page.locator(".ticket .listen")).toBeVisible();
   await page.getByRole("button", { name: "Back to lessons" }).click();
 
-  // Hindi offers Urdu, Marathi, Bengali, and Kannada routes.
   await page.getByRole("button", { name: "Change route" }).click();
   await chooseOneKnownLanguage(page, "Hindi");
   await expect(page.locator("section.sheet .choice")).toHaveCount(4);
@@ -1338,7 +1333,6 @@ test("phrase recordings play on tickets, lessons, rides, and review", async ({
     );
   };
 
-  // The expanded ticket in My phrases plays the same recording.
   await page.evaluate(() => {
     localStorage.setItem("parley", "hi");
     localStorage.setItem(
@@ -1353,7 +1347,7 @@ test("phrase recordings play on tickets, lessons, rides, and review", async ({
   await listen("Namaskara", "kn");
   await page.keyboard.press("Escape");
 
-  // Reopening the same ticket should replay its recording.
+  // Clear the title first, so a match proves the recording played again.
   await page.evaluate(() => { document.title = ""; });
   await page.locator(".ticket-mini").first().click();
   await expect(page).toHaveTitle(/\/audio\/kn\/[a-f0-9]{12}\.wav$/);
@@ -1373,7 +1367,6 @@ test("phrase recordings play on tickets, lessons, rides, and review", async ({
   await expect(page).toHaveTitle(/\/audio\/kn\/[a-f0-9]{12}\.wav$/);
   await listen("Namaskara", "kn");
 
-  // Each spoken choice on a ride has its own playback button.
   await page.getByRole("button", { name: "Back to lessons" }).click();
   await page.evaluate(() =>
     localStorage.setItem(
@@ -1386,7 +1379,6 @@ test("phrase recordings play on tickets, lessons, rides, and review", async ({
   await expect(page.locator(".say-row .listen")).toHaveCount(3);
   await listen("Namaskara", "kn");
 
-  // The revision quiz result and the other two target languages.
   for (const [route, roman, language] of [
     ["bn-hi", delhi[0].roman, "hi"],
     ["hi-bn", kolkata[0].roman, "bn"],

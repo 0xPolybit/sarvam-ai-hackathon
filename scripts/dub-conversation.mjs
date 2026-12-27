@@ -48,7 +48,6 @@ async function run() {
     if (operation === "--live") {
       execFileSync("ffmpeg", ["-version"], { stdio: "ignore" });
       const client = createSarvamClient(key);
-      // Alternate two stock voices in a single original dialogue.
       const clips = await Promise.all(lines.map(([role, line]) =>
         client.synthesize(line, "en-IN", role === "Passenger" ? "simran_en_customer" : undefined),
       ));

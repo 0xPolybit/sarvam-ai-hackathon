@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { reduced } from "./motion";
 
-/** The meter's number, which counts to a new fare instead of jumping. */
 export function Fare({ value }: { value: number }) {
   const [shown, setShown] = useState(value);
   const current = useRef(value);

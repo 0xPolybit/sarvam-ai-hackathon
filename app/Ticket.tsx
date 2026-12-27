@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Listen } from "./Listen";
 
-/** A phrase on a ride ticket: city stub, perforation, phrase. */
 export function Ticket({
   city,
   code,

@@ -146,7 +146,7 @@ function ParleyApp() {
     },
     [],
   );
-  // A chosen word flies from its key into the tray.
+  // The word is already in the tray, so it starts offset to its old key and animates back.
   const lifted = useRef<DOMRect>(null);
   const land = useCallback((word: HTMLElement | null) => {
     if (!word || !lifted.current || reduced()) return;
@@ -231,7 +231,6 @@ function ParleyApp() {
         ? "think"
         : "happy";
 
-  // Read new phrases aloud as they appear, then repeat them after a right answer.
   const replyPhrase = parley.chapterEntry?.reply;
   useEffect(() => {
     if (screen !== "lesson" || test) return;

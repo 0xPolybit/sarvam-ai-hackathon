@@ -69,7 +69,6 @@ export const motion = {
 const flat = (prefix: string, values: Record<string, string>) =>
   Object.entries(values).map(([name, value]) => [`--${prefix}${name}`, value]);
 
-/** The same tokens as CSS variables for the web app. */
 export const cssVariables = Object.fromEntries([
   ...flat("", color),
   ...Object.entries(space).map(([k, v]) => [`--space-${k}`, v + "px"]),

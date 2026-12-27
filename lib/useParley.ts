@@ -506,7 +506,6 @@ export function useParley(play: (effect: SoundEffect) => void) {
     type("");
     build([]);
   }
-  /** Show the right answer for a beat, then move on. */
   function settle(next: () => void, finished = false) {
     play(finished ? "reward" : "correct");
     feedback("");

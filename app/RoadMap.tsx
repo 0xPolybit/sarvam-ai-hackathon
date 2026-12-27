@@ -92,7 +92,6 @@ function Tree({ x, y, palm }: { x: number; y: number; palm: boolean }) {
   );
 }
 
-/** A winding road with a milestone stone beside each stop. */
 export function RoadMap({
   name,
   stops,

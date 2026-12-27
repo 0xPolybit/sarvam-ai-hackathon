@@ -45,7 +45,7 @@ function distance(a: string, b: string) {
   return previous[b.length];
 }
 
-/** Whether a typed answer looks like a small typo of an accepted phrase form. */
+/** Only triggers the spelling hint. A close answer still counts as wrong. */
 export function isCloseAnswer(answer: string, phrase: Phrase) {
   const given = normalize(answer.trim());
   if (!given || matchesAnswer(answer, phrase)) return false;
@@ -59,7 +59,6 @@ export function isCloseAnswer(answer: string, phrase: Phrase) {
     });
 }
 
-/** Match a speech-to-text transcript against a phrase's script or roman forms. */
 export function matchesSpeech(transcript: string, phrase: Phrase) {
   const heard = speechNormalize(transcript);
   if (!heard) return false;

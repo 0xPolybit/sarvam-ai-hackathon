@@ -68,6 +68,16 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 - Never add an AI agent as a commit author or co-author: no `Co-Authored-By` trailers or "Generated with" lines in commits or pull requests.
 
+### Comments
+
+Comment the why the code cannot show. Most code needs no comment.
+
+- **Do not write** comments that narrate what the code does, restate a name, or label a section. If the code needs narrating, rename or simplify it.
+- **Do write** comments for non-obvious reasons, edge cases and gotchas, business rules, units, and deliberate shortcuts. An empty `catch` should say why ignoring the error is safe.
+- **Always keep** tooling and lint directives, such as `@type`, `@ts-expect-error`, and the generated `BEGIN`/`END` markers in this file.
+- **Docstrings** on exported code must add something the name and types do not.
+- When you change code, update or delete any comment it makes wrong.
+
 ---
 
 Sections 1-4 are from [andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) (MIT).

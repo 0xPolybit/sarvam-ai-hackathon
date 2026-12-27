@@ -733,7 +733,7 @@ export const lessonIndex = (index: number) =>
 export const moduleCount = (chapter: Chapter) =>
   (chapters[chapter].length / 3) * 4 + (chapter === "Getting around" ? 10 : 0);
 
-// Getting around starts with two groups of ride phrases and ends with two practice rides.
+// The last two modules of Getting around are the practice rides.
 export const rideStart = moduleCount("Getting around") - 2;
 export const isRide = (chapter: Chapter, index: number) =>
   chapter === "Getting around" && index >= rideStart;

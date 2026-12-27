@@ -53,7 +53,7 @@ export function SituationPractice({
       clearInterval(interval);
       request.current?.abort();
     };
-    // Keep a single deadline across both turns.
+    // `turn` is left out on purpose: both turns share one deadline.
   }, [active]);
 
   async function judge(text: string) {
