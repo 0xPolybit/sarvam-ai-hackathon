@@ -2214,6 +2214,8 @@ main.day .sound-toggle {
   border: 0;
   border-radius: 12px;
 }
+.quick .chip { background: var(--soft); }
+.quick .review-length { flex-basis: 90px; }
 .quick article {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;

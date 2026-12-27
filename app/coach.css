@@ -309,8 +309,11 @@ main.coach {
 }
 .coach-photo-preview {
   display: block;
-  width: 100%;
-  height: clamp(100px, 19dvh, 148px);
+  height: auto;
+  max-height: 36dvh;
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
   object-fit: contain;
   margin-top: 12px;
   border-radius: var(--radius-md);

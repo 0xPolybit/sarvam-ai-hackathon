@@ -38,7 +38,7 @@ test("review remembers a correct answer and a skill check only scores completed 
   await expect(dialog.getByText("Continue")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("parley-hi-reviews"))).toContain("ನಮಸ್ಕಾರ");
   await dialog.getByText("Back", { exact: true }).click();
-  await dialog.locator("summary").filter({ hasText: "Skill check" }).click();
+  await dialog.getByRole("button", { name: "Skill check", exact: true }).click();
   await dialog.getByRole("button", { name: /Skill check/ }).click();
   for (let i = 0; i < 5; i++) await dialog.getByText("Show the phrase").click();
   await expect(dialog.getByText("First attempt · 0/5")).toBeVisible();

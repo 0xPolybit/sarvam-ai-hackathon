@@ -41,6 +41,7 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
   const [talk, setTalk] = useState(false);
   const [minutes, setMinutes] = useState(5);
   const [count, setCount] = useState(0);
+  const [checking, setChecking] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [revealed, setRevealed] = useState("");
   const translating = useRef<AbortController | null>(null);
@@ -118,7 +119,7 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
       dialog.current?.showModal();
     }}>{t("Quick phrases")}</button>
     <dialog ref={dialog} className="ticket-dialog quick" aria-label={t("Quick phrases")}
-      onClose={() => { translating.current?.abort(); setStatus("idle"); sound.stop(); setOpen(false); setReviewing(false); setRevealed(""); setTalk(false); setSelected(null); }}>
+      onClose={() => { translating.current?.abort(); setStatus("idle"); sound.stop(); setOpen(false); setChecking(false); setReviewing(false); setRevealed(""); setTalk(false); setSelected(null); }}>
       {open && <>
         <div className="ticket-dialog-head">
           <h2>{t("Quick phrases")}</h2>
@@ -126,7 +127,10 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
             <HugeiconsIcon icon={Cancel01Icon} />
           </button>
         </div>
-        {reviewing ? <>
+        {checking ? <>
+          <button className="link" onClick={() => setChecking(false)}>{t("Back")}</button>
+          <SkillCheck {...{ ride, target, language, routeKey, t }} />
+        </> : reviewing ? <>
           <button className="link" onClick={() => { setReviewing(false); setRevealed(""); }}>{t("Back")}</button>
           <h3>{t("Daily review")} · {count}/{Math.min(minutes, count + due.length)}</h3>
           {revealed ? <>
@@ -182,15 +186,12 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
             <button className="key primary" onClick={() => { sound.stop(); setTalk(true); }}>{t("Practise this")}</button>
           </>}
         </> : <>
-        <details className="local-tip">
-          <summary>{t("Skill check")}</summary>
-          <SkillCheck {...{ ride, target, language, routeKey, t }} />
-        </details>
         <div className="play-preferences">
-          <button className="key" onClick={() => { setCount(0); setReviewing(true); }}>
+          <button className="chip" disabled={status === "waiting"} onClick={() => setChecking(true)}>{t("Skill check")}</button>
+          <button className="chip" disabled={status === "waiting"} onClick={() => { setCount(0); setReviewing(true); }}>
             {t("Daily review")} · {Math.min(minutes, due.length)}
           </button>
-          <select aria-label={t("Minutes")} value={minutes} onChange={event => {
+          <select className="review-length" aria-label={t("Minutes")} value={minutes} onChange={event => {
             setMinutes(Number(event.target.value));
             browserStorage.setItem(routeKey + "-minutes", event.target.value);
           }}>
