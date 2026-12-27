@@ -42,6 +42,19 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Street Challenge": ["बाज़ार की चुनौती", "পথের চ্যালেঞ্জ"],
+  "Chai stall": ["चाय की दुकान", "চায়ের দোকান"],
+  "Local market": ["स्थानीय बाज़ार", "স্থানীয় বাজার"],
+  "Railway station": ["रेलवे स्टेशन", "রেল স্টেশন"],
+  "Restaurant": ["रेस्तराँ", "রেস্তোরাঁ"],
+  "Order tea and a snack": ["चाय और नाश्ता मँगाएँ", "চা আর নাশতা অর্ডার করুন"],
+  "Agree on a price with a vendor": ["दुकानदार से कीमत तय करें", "বিক্রেতার সঙ্গে দাম ঠিক করুন"],
+  "Find your train and platform": ["अपनी ट्रेन और प्लेटफ़ॉर्म ढूँढ़ें", "আপনার ট্রেন ও প্ল্যাটফর্ম খুঁজুন"],
+  "Order food and explain a dietary preference": ["खाना मँगाएँ और अपनी पसंद बताएँ", "খাবার অর্ডার করুন ও আপনার পছন্দ জানান"],
+  "Audio unavailable": ["ऑडियो उपलब्ध नहीं है", "অডিও পাওয়া যাচ্ছে না"],
+  "Couldn’t load the challenge. Try again.": ["चुनौती नहीं खुली। फिर कोशिश करें।", "চ্যালেঞ্জ খোলেনি। আবার চেষ্টা করুন।"],
+  "Street ticket earned!": ["आपको चुनौती का टिकट मिला!", "চ্যালেঞ্জের টিকিট পেলেন!"],
+  "Challenge finished. Try again to reach your goal.": ["चुनौती खत्म हुई। लक्ष्य पूरा करने के लिए फिर कोशिश करें।", "চ্যালেঞ্জ শেষ। লক্ষ্য পূরণে আবার চেষ্টা করুন।"],
   "Shorten the draft or copy it to use elsewhere.": ["मसौदा छोटा करें या कहीं और इस्तेमाल करने के लिए कॉपी करें।", "খসড়া ছোট করুন বা অন্যত্র ব্যবহারের জন্য কপি করুন।"],
   "Use in chat": ["चैट में इस्तेमाल करें", "চ্যাটে ব্যবহার করুন"],
   "Copy draft": ["मसौदा कॉपी करें", "খসড়া কপি করুন"],

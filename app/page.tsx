@@ -25,7 +25,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { appLanguageNames } from "../content/ui";
 import { nameGreeting } from "../content/greetings";
-import { languageOrder } from "../content/languages";
+import { languageOrder, routeKey as routeKeyFor } from "../content/languages";
 import { cities, knownLanguageLimit, listeningStep, useParley } from "../lib/useParley";
 import { phraseAudio } from "../lib/audio";
 import { worldVariables } from "../brand/tokens";
@@ -46,6 +46,7 @@ import { Ticket } from "./Ticket";
 import { Listen } from "./Listen";
 import { VoiceAnswer } from "./VoiceAnswer";
 import { VoiceRide } from "./VoiceRide";
+import { StreetChallenge } from "./StreetChallenge";
 
 const greetings = {
   bn: "নমস্কার!",
@@ -894,6 +895,7 @@ function ParleyApp() {
       )}
 
       {screen === "culture" && (
+        <>
         <ChapterGrid
           chapterDone={parley.chapterDone}
           t={t}
@@ -901,6 +903,12 @@ function ParleyApp() {
             navigate("back", () => parley.selectChapter(topic))
           }
         />
+        <section className="content">
+          <StreetChallenge key={lang + target + appLanguage} stop="market" target={target}
+            language={appLanguage} routeKey={"parley-" + routeKeyFor(lang, target)}
+            sound={sound.enabled} t={t} />
+        </section>
+        </>
       )}
 
       {screen === "coach" && (
