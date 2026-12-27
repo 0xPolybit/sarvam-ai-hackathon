@@ -42,6 +42,9 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Skill check": ["कौशल जाँच","দক্ষতা যাচাই"],
+  "First attempt": ["पहली कोशिश","প্রথম চেষ্টা"],
+  "Latest attempt": ["हाल की कोशिश","সাম্প্রতিক চেষ্টা"],
   "Daily review": ["रोज़ का अभ्यास","দৈনিক অনুশীলন"],
   "Download offline": ["ऑफ़लाइन डाउनलोड करें","অফলাইনে ডাউনলোড করুন"],
   "Quick phrases": ["ज़रूरी वाक्य","দরকারি বাক্য"],

@@ -8,6 +8,7 @@ import { browserStorage } from "../lib/browserStorage";
 import { readRevisits } from "../lib/revisit";
 import { recordReview, reviews } from "../lib/review";
 import { Recall } from "./Revisits";
+import { SkillCheck } from "./SkillCheck";
 import { OfflinePack } from "./OfflinePack";
 import { Conversation } from "./Conversation";
 import { SpeakText } from "./Listen";
@@ -126,6 +127,10 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
             <button className="key primary" onClick={() => { sound.stop(); setTalk(true); }}>{t("Practise this")}</button>
           </>}
         </> : <>
+        <details className="local-tip">
+          <summary>{t("Skill check")}</summary>
+          <SkillCheck {...{ ride, target, language, routeKey, t }} />
+        </details>
         <button className="key" onClick={() => setReviewing(true)}>{t("Daily review")} · {due.length}</button>
         <input type="search" dir="auto" placeholder={t("Search phrases")} aria-label={t("Search phrases")}
           value={query} onChange={event => setQuery(event.target.value)} />
