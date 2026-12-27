@@ -5,13 +5,15 @@ import {
   type LanguageCode,
 } from "../../../content/languages";
 import { apiPassed } from "../../../lib/entry";
+import { missions } from "../../../lib/firstDay";
 import { isSituation, shortText } from "../../../lib/situation";
-import { streetStops, streetTurnLimit, type StreetStop } from "../../../lib/street";
+import { streetStops, streetTurnLimit } from "../../../lib/street";
 import { readJson } from "../../../server/body";
 import { createSarvamClient } from "../../../server/sarvam";
 import { streetReply } from "../../../server/street";
 
 export const maxDuration = 30;
+const stops: Record<string, { name: string; goal: string }> = { ...streetStops, ...missions };
 let windowStart = 0;
 let calls = 0;
 
@@ -31,7 +33,8 @@ export async function POST(request: Request) {
     if (!languageOrder.includes(target)) return error(400);
     const language = body.language as AppLanguage;
     const street = body.action === "street" &&
-      typeof body.stop === "string" && Object.hasOwn(streetStops, body.stop) &&
+      typeof body.stop === "string" && Object.hasOwn(stops, body.stop) &&
+      (body.earlier === undefined || body.earlier === "" || shortText(body.earlier)) &&
       Object.hasOwn(appLanguageNames, language) && Array.isArray(body.turns) &&
       body.turns.length <= streetTurnLimit && body.turns.every(
         (turn: { line?: unknown; reply?: unknown } | null) =>
@@ -60,7 +63,8 @@ export async function POST(request: Request) {
 
     if (street) {
       const reply = await streetReply(client, {
-        ...streetStops[body.stop as StreetStop],
+        ...stops[body.stop],
+        earlier: body.earlier,
         target,
         language,
         turns: body.turns,

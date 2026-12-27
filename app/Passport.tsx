@@ -4,6 +4,7 @@ import { chapters, moduleCount, type Chapter } from "../content/chapters";
 import type { LanguageCode } from "../content/languages";
 import type { AppLanguage, translate } from "../content/ui";
 import { browserStorage } from "../lib/browserStorage";
+import { firstDayDone, readFirstDay } from "../lib/firstDay";
 import { dailyStreetStop, streetDay, streetStops, type StreetStop } from "../lib/street";
 import { Pom } from "./Pom";
 import { StreetChallenge } from "./StreetChallenge";
@@ -43,6 +44,7 @@ function PassportPages({ city, target, language, routeKey, chapterDone, sound, t
     date.setDate(date.getDate() - 1);
   }
   const achievements = [
+    ...(firstDayDone(readFirstDay(routeKey)) ? ["First day complete" as const] : []),
     ...(tickets.includes("market") ? ["Bargaining Master" as const] : []),
     ...(tickets.length === Object.keys(streetStops).length ? ["Local Regular" as const] : []),
     ...(tickets.includes("station") ? ["Found My Way" as const] : []),

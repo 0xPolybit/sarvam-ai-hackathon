@@ -119,7 +119,7 @@ export function Conversation({ scene, vehicle, mood, target, language, sound, t,
   }
 
   return (
-    <div className="ticket-quiz">
+    <div className="ticket-quiz conversation">
       <Pom vehicle={vehicle} mood={succeeded ? "cheer" : outOfTurns ? "oops" : mood} size={72} />
       {reply && (
         <>
@@ -165,7 +165,7 @@ export function Conversation({ scene, vehicle, mood, target, language, sound, t,
       {reply && !succeeded && !outOfTurns && (
         <>
           <VoiceAnswer key={turns.length} language={target} disabled={busy} t={t} onResult={send} />
-          <form className="ticket-quiz" onSubmit={(event) => {
+          <form onSubmit={(event) => {
             event.preventDefault();
             send(draft);
           }}>

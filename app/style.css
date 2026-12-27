@@ -1990,3 +1990,118 @@ input:focus-visible {
 .ticket-quiz-result > p + p {
   margin-top: var(--space-sm);
 }
+
+.hero > .day-card {
+  width: 100%;
+  margin-top: var(--space-md);
+}
+.day-card > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.day-card strong,
+.day-card span span {
+  display: block;
+}
+.day-card strong {
+  font: var(--type-body);
+  font-weight: 750;
+}
+.day-card span span {
+  font: var(--type-label);
+  color: var(--muted);
+}
+.day-card svg {
+  flex: none;
+}
+main.day header {
+  background: var(--sky);
+}
+main.day .sound-toggle {
+  margin-left: auto;
+}
+.day-stops button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: var(--space-sm) 0;
+  text-align: start;
+}
+.day-stops button > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.day-stops strong,
+.day-stops strong + span {
+  display: block;
+}
+.day-stops strong {
+  font-weight: 750;
+}
+.day-stops strong + span {
+  font: var(--type-label);
+  color: var(--muted);
+}
+.day-summary {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-md);
+  text-align: center;
+}
+.day-summary dl {
+  display: flex;
+  width: 100%;
+  gap: var(--space-md);
+  margin: 0;
+}
+.day-summary dl div {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--greenSoft);
+}
+.day-summary dd {
+  margin: 0;
+  font: var(--type-title);
+}
+.day-summary dt {
+  font: var(--type-label);
+}
+.prep-phrases {
+  display: grid;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.prep-phrases li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.prep-phrases li div {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ticket-dialog-head + p {
+  margin-bottom: var(--space-md);
+}
+.conversation .coach-message {
+  justify-self: start;
+}
+.conversation .coach-message[data-role="user"] {
+  justify-self: end;
+}
+.conversation form {
+  display: flex;
+  gap: var(--space-sm);
+}
+.conversation form input {
+  flex: 1;
+  min-width: 0;
+}

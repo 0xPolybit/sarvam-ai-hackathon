@@ -47,6 +47,7 @@ import { Listen } from "./Listen";
 import { VoiceAnswer } from "./VoiceAnswer";
 import { VoiceRide } from "./VoiceRide";
 import { ExploreCity } from "./ExploreCity";
+import { FirstDay, FirstDayCard } from "./FirstDay";
 import { CultureGuide } from "./CultureGuide";
 import { Passport } from "./Passport";
 
@@ -490,7 +491,7 @@ function ParleyApp() {
             <span lang={target}>{route.label}</span>
           </button>
         )}
-        {(parley.active || screen === "reward") && (
+        {(parley.active || screen === "reward" || screen === "day") && (
           <button
             className="icon"
             aria-label={t(
@@ -519,6 +520,7 @@ function ParleyApp() {
         )}
         {(tabbed ||
           parley.active ||
+          screen === "day" ||
           screen === "sample" ||
           screen === "name") && (
           <button
@@ -837,6 +839,8 @@ function ParleyApp() {
                 total: titles.length,
               })}
             </p>
+            <FirstDayCard city={route.city} routeKey={"parley-" + routeKeyFor(lang, target)} t={t}
+              onOpen={() => navigate("open", () => parley.show("day"))} />
             {!beforeFirstTest && conversationButton}
             {chapter === "Getting around" && target === "hi" && completed.includes(rideStart) && (
               <VoiceRide t={t} enabled={sound.enabled} stopAudio={sound.stop} />
@@ -893,6 +897,16 @@ function ParleyApp() {
               {titles[next]}
             </button>
           </div>
+        </>
+      )}
+
+      {screen === "day" && (
+        <>
+          {scene}
+          <FirstDay key={lang + target + appLanguage} route={route} target={target} language={appLanguage}
+            routeKey={"parley-" + routeKeyFor(lang, target)} ride={parley.rideLessons}
+            sound={sound.enabled} say={sound.say} stopAudio={sound.stop} t={t}
+            onExit={() => navigate("close", parley.goBack)} />
         </>
       )}
 

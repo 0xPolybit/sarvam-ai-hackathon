@@ -156,7 +156,8 @@ export type Screen =
   | "reward"
   | "book"
   | "culture"
-  | "coach";
+  | "coach"
+  | "day";
 export type OnboardingStage =
   | "home"
   | "interface"
@@ -1017,6 +1018,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
     studentName,
     chapterEntry: chapterEntries[id - (travel ? lessonTitles.length : 0)],
     objection: rideLessons[6],
+    rideLessons,
     ride,
     ridePhrase,
     next,

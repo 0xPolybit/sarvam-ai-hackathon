@@ -599,7 +599,7 @@ test("interface language is separate from course explanations and the saved rout
   await page.getByRole("button", { name: "Change route" }).click();
   await page.getByRole("button", { name: "Change app language" }).click();
   await page.getByRole("button", { name: "हिन्दी", exact: true }).click();
-  await page.getByRole("button", { name: /शुरू करें/ }).click();
+  await page.getByRole("button", { name: /^शुरू करें/ }).click();
   await expect(
     page.getByRole("heading", { name: "वाक्यांश से परिचय" }),
   ).toBeVisible();
