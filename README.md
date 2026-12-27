@@ -15,7 +15,7 @@
   <img alt="Next.js and TypeScript" src="https://img.shields.io/badge/Next.js-TypeScript-20211f">
 </p>
 
-Parley is a mobile-first web app for the conversations you need in a new Indian city. Choose up to three of ten Indian languages you already know, follow the routes suggested from every language you pick, hear short everyday phrases out loud, then put them to use in an auto.
+Parley is a mobile-first web app for speaking and exploring in a new Indian city. Choose up to three of ten Indian languages you already know, learn everyday phrases, and practise them in an auto or a street conversation. Explore real places in your route city and try a signature dish at home.
 
 **Highlights**
 
@@ -32,6 +32,9 @@ Parley is a mobile-first web app for the conversations you need in a new Indian 
 - **Spoken phrase checks** with Saaras and automatic silence detection. Prism gives specific retry hints, and typed answers get feedback for near misses.
 - **Dubbed auto conversation** in Hindi and Kannada, with a transcript and a quick listening question in Getting around.
 - **4 illustrated chapters per route** with milestone maps, recall tests after every three lessons, and guided and solo rides.
+- **Explore the City and Street Challenge** take you to a chai stall, market, railway station, or restaurant for recorded phrases and a conversation that responds to what you say.
+- **Parley Passport** tracks chapter stamps, street tickets, achievements, and daily streaks. You can download a card to share.
+- **City Guide and illustrated recipes** cover 30 real places and 10 regional dishes. Place cards link to Google Maps for directions and current reviews.
 - **Ticket practice** randomly opens a quick review of up to four earned phrases or a two-minute [roleplay](#keep-your-tickets) with a Convince meter.
 - **Coach tools** read signs, menus, and tickets from [a photo](#read-a-photo), and turn short recordings into [editable drafts](#say-it-then-edit-it).
 - **Automatic phrase audio**, replay buttons, sound-effect toggle, saved per-route progress with recovery from damaged saves, and reduced-motion support.
@@ -46,7 +49,7 @@ Watch the [demo video](docs/video/parley-demo.mp4) (50 seconds, with sound), or 
 
 ## Quick start
 
-You need [Node.js 24](https://nodejs.org/) and [Git](https://git-scm.com/). Parley needs no learner account. You can browse routes and play prerecorded phrase audio without an API key. Set a [server-side API key](#api-key) to complete spoken exercises and use Coach, ticket roleplay, and Sarvam-powered name greetings.
+You need [Node.js 24](https://nodejs.org/) and [Git](https://git-scm.com/). Parley needs no learner account. You can browse routes, play prerecorded phrase audio, and read city guides and recipes without an API key. Set a [server-side Sarvam key](#api-key) to complete spoken exercises and use Street Challenge, Coach, ticket roleplay, and Sarvam-powered name greetings.
 
 ```sh
 git clone https://github.com/0xPolybit/sarvam-ai-hackathon.git
@@ -79,10 +82,6 @@ Choose up to three languages you already know. Route suggestions combine the lis
 Onboarding runs in English. After setup, the interface can be used in English, Hindi, or any of the ten home languages. The app language chooser offers Hindi, your current route's home language, and English (Hindi and English when that home language is Hindi). Open **Change route** and tap the language icon at the top right. Interface settings return you to the tab you were using. Use **Change route** to pick a different course, or back out to keep your saved language choices.
 
 ## How it works
-
-The **City guide** in Chapters covers sights, architecture and local food for each route city. Place cards include cultural context, a source, and a Google Maps link for current reviews. To enable on-demand ratings inside Parley, set the server-only `GOOGLE_PLACES_API_KEY` with Places API (New) enabled. Google's rating lookups are billable, so set appropriate Places API quotas for the project before enabling them.
-
-Choose **Local food** to find an illustrated recipe for the current city, with cultural context, measured ingredients and a home-cooking method.
 
 ### Start with your first phrase
 
@@ -135,6 +134,20 @@ Tap **Start practice** for a 50/50 chance of either mode:
 - **One more situation** uses an earned phrase in a short scene, such as haggling with a seller. Reply once by typing and once by speaking, within two minutes. Gemma 4 on Token Factory generates the scene, and Prism moves the **Convince meter** based on how well each reply advances your goal. If the scene fails to load, the quiz opens instead.
 
 Progress is saved in your browser, separately for each route and chapter. Mute from the speaker button in the top bar to stop playback and clear queued audio. Parley remembers your mute preference. Animations respect your device's reduced-motion setting.
+
+### Explore the city and take a street challenge
+
+Open **Chapters → Explore the City** and pick a chai stall, local market, railway station, or restaurant. Expand **Phrases to try** to see and hear two phrases before starting **Street Challenge**. Speak or type your own replies. The character adapts to each turn, and the feedback focuses on wording and whether your reply moves you closer to the goal. Finishing successfully earns a street ticket.
+
+### Keep a Parley Passport
+
+Open **My phrases → Parley Passport** to see your completed chapter stamps, street tickets, and achievements. The daily challenge rotates among the four destinations. Complete it to count that day toward your streak, then use **Download passport card** to save a shareable PNG. The passport is saved in the current browser for each route.
+
+### Discover real places and local recipes
+
+Open **Chapters → City guide** to browse **Top sights**, **Architecture**, or **Local food**. The guide follows your selected city and covers 30 places across all 10 cities. Each place has cultural context, a source, and a **Map and reviews** link to Google Maps. For optional in-app ratings, set the server-only `GOOGLE_PLACES_API_KEY` with Places API (New) enabled. Rating lookups are billable, so set an appropriate quota before enabling them.
+
+Choose **Local food → View recipe** for the current city's signature dish. Each card has an original illustration, servings, estimated time, measured ingredients, and numbered steps. Cultural notes and recipes are currently in English, with localized controls.
 
 ### Listen to a conversation
 
@@ -284,10 +297,10 @@ Tap the microphone beside **Send** in Coach. Choose the spoken language or use a
 | --- | --- |
 | `app/` | Screens, illustrations, animation, and sound playback |
 | `lib/` | Course state, answer checking, review, and fare rules |
-| `content/` | Phrases, target-language courses, route suggestions, translations, chapters, and interface text |
+| `content/` | Phrases, courses, routes, translations, city guide entries, and recipes |
 | `server/`, `scripts/` | Sarvam client and the recording and transcription commands |
 | `brand/` | Colours, type, and motion values |
-| `public/` | Phrase recordings (458 WAV files) and sound effects |
+| `public/` | Phrase recordings (458 WAV files), sound effects, and recipe illustrations |
 
 Parley uses Next.js, React, and TypeScript. The brand sheet is at [/brand](http://localhost:3000/brand) in the running app. [DESIGN.md](DESIGN.md) explains the design rules and how the screens could move to React Native.
 
@@ -300,7 +313,7 @@ npx playwright install chromium
 npx playwright test               # routes and lessons in a real browser
 ```
 
-The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. The 28 Node tests and 55 Playwright tests cover onboarding with up to three known languages, route and landmark selection, canceling route changes, entry verification and retry, course and recording coverage, listening playback and skips, spoken answers, dubbed conversations, voice rides, Cowork packet export and report collection, and Coach replies, photo reading, and dictation. Provider calls are mocked in the tests.
+The browser tests run against the production build, so build first. Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](https://github.com/0xPolybit/sarvam-ai-hackathon/actions/workflows/ci.yml) runs the same checks on every push to `main`. Tests cover onboarding, routes and lessons, Coach tools, Street Challenge, passport progress and PNG export, City Guide filters and the rating fallback, and illustrated recipes. Provider calls are mocked in the tests.
 
 ## Hackathon status
 
