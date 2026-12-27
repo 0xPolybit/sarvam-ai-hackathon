@@ -42,6 +42,7 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Local tip": ["स्थानीय सुझाव", "স্থানীয় পরামর্শ"],
   "Phrases to revisit": ["दोहराने के लिए वाक्यांश", "আবার দেখার বাক্যাংশ"],
   "You said": ["आपने कहा", "আপনি বলেছিলেন"],
   "Show the phrase": ["वाक्यांश दिखाएँ", "বাক্যাংশটি দেখান"],

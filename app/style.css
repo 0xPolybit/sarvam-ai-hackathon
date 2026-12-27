@@ -2143,3 +2143,20 @@ main.day .sound-toggle {
 .revisits .link {
   justify-self: center;
 }
+.local-tip {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--yellowSoft);
+  overflow-wrap: anywhere;
+}
+.local-tip summary {
+  min-height: 28px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.local-tip a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--greenEdge);
+}

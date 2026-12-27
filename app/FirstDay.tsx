@@ -64,6 +64,8 @@ export function FirstDay({ route, target, language, routeKey, ride, sound, say, 
     ? [...place.ride.map((index) => ride[index]), ...phrasesFrom(place.chapter[0], place.chapter[1])]
     : [];
 
+  const tip = place?.tip && chapterStops(target, place.tip)[0];
+
   function open(item: Mission) {
     stopAudio();
     setMission(item);
@@ -164,6 +166,14 @@ export function FirstDay({ route, target, language, routeKey, ride, sound, say, 
                     </li>
                   ))}
                 </ul>
+                {tip && (
+                  <details className="local-tip">
+                    <summary>{t("Local tip")}</summary>
+                    <p><strong lang={target} dir="auto">{tip.phrase}</strong> <span dir="auto">{tip.roman}</span></p>
+                    <p dir="auto">{tip.note[language] ?? tip.note.en}</p>
+                    {tip.source && <a href={tip.source} target="_blank" rel="noreferrer">{t("Source")}</a>}
+                  </details>
+                )}
                 <button type="button" className="key primary" onClick={() => {
                   stopAudio();
                   setStage("talk");

@@ -1,31 +1,34 @@
-import type { Chapter } from "../content/chapters";
-import { browserStorage } from "./browserStorage";
+import type { Chapter } from "../content/chapters.ts";
+import { browserStorage } from "./browserStorage.ts";
 
-/** `ride` and `chapter` point at phrases the course already teaches and has recordings for. */
+/**
+ * `ride` and `chapter` point at phrases the course already teaches and has recordings for.
+ * `tip` names the chapter whose opening entry has a city-specific usage note that fits the moment.
+ */
 export const missions = {
   arrive: {
     name: "Railway station", goal: "Ask the way to the auto stand", mood: "happy", vehicle: "bus",
-    ride: [], chapter: ["Getting around", [2, 7]],
+    ride: [], chapter: ["Getting around", [2, 7]], tip: "Customs",
   },
   auto: {
     name: "Find an auto", goal: "Say where you are going and ask for the meter", mood: "happy", vehicle: "auto",
-    ride: [1, 2], chapter: ["Getting around", []],
+    ride: [1, 2], chapter: ["Getting around", []], tip: null,
   },
   fare: {
     name: "Settle the fare", goal: "Get a lower price and agree on it", mood: "think", vehicle: "auto",
-    ride: [6, 4, 5], chapter: ["Getting around", []],
+    ride: [6, 4, 5], chapter: ["Getting around", []], tip: null,
   },
   breakfast: {
     name: "Order breakfast", goal: "Order a dish and say how you like it", mood: "cheer", vehicle: "toto",
-    ride: [3], chapter: ["Customs", [8, 1]],
+    ride: [3], chapter: ["Customs", [8, 1]], tip: "Local sayings",
   },
   room: {
     name: "Reach your room", goal: "Introduce yourself and ask a question about the room", mood: "happy", vehicle: "taxi",
-    ride: [0], chapter: ["Customs", [6, 1]],
+    ride: [0], chapter: ["Customs", [6, 1]], tip: "Getting around",
   },
 } as const satisfies Record<string, {
   name: string; goal: string; mood: string; vehicle: string;
-  ride: readonly number[]; chapter: readonly [Chapter, readonly number[]];
+  ride: readonly number[]; chapter: readonly [Chapter, readonly number[]]; tip: Chapter | null;
 }>;
 
 export type Mission = keyof typeof missions;
