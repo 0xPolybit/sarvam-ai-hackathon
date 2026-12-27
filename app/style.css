@@ -681,7 +681,8 @@ nav button {
   justify-content: flex-start;
   gap: 2px;
   font: var(--type-label);
-  font-size: 13px;
+  /* Tamil and Malayalam labels break mid-word at 13px on a 320px screen. */
+  font-size: clamp(11px, 3.4vw, 13px);
   color: var(--muted);
 }
 nav button svg {
@@ -988,9 +989,10 @@ input:focus-visible {
   background: var(--yellowSoft);
 }
 .passport > summary {
+  min-height: 44px;
   cursor: pointer;
   font: var(--type-heading);
-  padding-block: var(--space-xs);
+  padding-block: 10px;
 }
 .passport-pages {
   display: grid;
@@ -1664,6 +1666,12 @@ input:focus-visible {
   background: var(--yellowSoft);
   border-color: var(--yellowEdge);
 }
+.city-stop-detail summary,
+.culture-recipe summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
 .city-stop-detail {
   display: grid;
   gap: var(--space-md);
@@ -1972,7 +1980,7 @@ input:focus-visible {
   margin: 0;
 }
 .auto-conversation summary {
-  min-height: 32px;
+  min-height: 44px;
   cursor: pointer;
 }
 .auto-transcript {
@@ -2099,10 +2107,11 @@ main.day .sound-toggle {
 }
 .conversation form {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-sm);
 }
 .conversation form input {
-  flex: 1;
+  flex: 1 1 150px;
   min-width: 0;
 }
 .revisits,
@@ -2150,7 +2159,8 @@ main.day .sound-toggle {
   overflow-wrap: anywhere;
 }
 .local-tip summary {
-  min-height: 28px;
+  min-height: 44px;
+  padding-block: var(--space-sm);
   font-weight: 700;
   cursor: pointer;
 }
