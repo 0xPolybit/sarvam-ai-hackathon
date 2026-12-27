@@ -42,6 +42,16 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "City guide": ["शहर की सैर","শহরের গাইড"],
+  "What do you want to visit?": ["आप कहाँ जाना चाहते हैं?","আপনি কোথায় যেতে চান?"],
+  "All places": ["सभी जगहें","সব জায়গা"],
+  "Top sights": ["देखने लायक जगहें","দর্শনীয় স্থান"],
+  "Architecture": ["वास्तुकला","স্থাপত্য"],
+  "Local food": ["स्थानीय खाना","স্থানীয় খাবার"],
+  "Rating unavailable here": ["यहाँ रेटिंग उपलब्ध नहीं है","এখানে রেটিং পাওয়া যাচ্ছে না"],
+  "Show Google rating": ["Google रेटिंग देखें","Google রেটিং দেখুন"],
+  "Map and reviews": ["नक्शा और समीक्षाएँ","মানচিত্র ও পর্যালোচনা"],
+  "About this place": ["इस जगह के बारे में","এই জায়গা সম্পর্কে"],
   "Parley Passport": ["पार्ले पासपोर्ट", "পার্লে পাসপোর্ট"],
   "Chapter stamps": ["अध्याय की मुहरें", "অধ্যায়ের সিল"],
   "Street tickets": ["चुनौती के टिकट", "চ্যালেঞ্জের টিকিট"],

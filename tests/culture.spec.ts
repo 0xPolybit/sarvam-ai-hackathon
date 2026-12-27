@@ -1,0 +1,41 @@
+
+import { expect, test } from "@playwright/test";
+
+test("the city guide filters Bengaluru places and links to reviews", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("parley", "hi"));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Chapters", exact: true }).click();
+  const guide = page.getByRole("region", { name: "City guide" });
+  await expect(guide.getByRole("article")).toHaveCount(3);
+  await guide.getByRole("button", { name: "Local food" }).click();
+  await expect(guide.getByRole("heading", { name: "Mavalli Tiffin Rooms" })).toBeVisible();
+  await expect(guide.getByRole("article")).toHaveCount(1);
+  await expect(guide.getByRole("link", { name: "Map and reviews" }))
+    .toHaveAttribute("href", /google\.com\/maps\/search\/\?api=1&query=Mavalli\+Tiffin\+Rooms.*Bengaluru/);
+  await guide.getByRole("button", { name: "Architecture" }).click();
+  await expect(guide.getByRole("heading", { name: "Bangalore Palace" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Street Challenge", exact: true })).toBeVisible();
+});
+
+test("in-app ratings load on request and keep the Maps link on failure", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("parley", "hi"));
+  await page.route("**/api/culture-rating?*", (route) => {
+    const place = new URL(route.request().url()).searchParams.get("place");
+    return place === "lalbagh"
+      ? route.fulfill({ json: { rating: 4.6, count: 120 } })
+      : route.fulfill({ status: 204 });
+  });
+  await page.goto("/");
+  const chapters = page.getByRole("button", { name: "Chapters", exact: true });
+  await expect(chapters).toBeVisible();
+  await page.evaluate(() => { document.documentElement.dataset.placeRatings = "enabled"; });
+  await chapters.click();
+  const garden = page.getByRole("article").filter({ hasText: "Lalbagh Botanical Garden" });
+  await garden.getByRole("button", { name: "Show Google rating" }).click();
+  await expect(garden.getByRole("status")).toContainText("4.6/5");
+  await expect(garden.getByRole("status")).toContainText("Google Maps");
+  const palace = page.getByRole("article").filter({ hasText: "Bangalore Palace" });
+  await palace.getByRole("button", { name: "Show Google rating" }).click();
+  await expect(palace.getByRole("status")).toHaveText("Rating unavailable here");
+  await expect(palace.getByRole("link", { name: "Map and reviews" })).toBeVisible();
+});

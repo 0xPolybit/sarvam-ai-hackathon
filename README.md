@@ -80,6 +80,8 @@ Onboarding runs in English. After setup, the interface can be used in English, H
 
 ## How it works
 
+The **City guide** in Chapters covers sights, architecture and local food for each route city. Place cards include cultural context, a source, and a Google Maps link for current reviews. To enable on-demand ratings inside Parley, set the server-only `GOOGLE_PLACES_API_KEY` with Places API (New) enabled. Google's rating lookups are billable, so set appropriate Places API quotas for the project before enabling them.
+
 ### Start with your first phrase
 
 1. Choose up to three languages you already know. The next step asks which language you want to learn and suggests one for each city, with its own landmark illustration. Onboarding uses English.

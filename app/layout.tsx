@@ -51,7 +51,8 @@ export const viewport = {
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" style={cssVariables}>
+    <html lang="en" style={cssVariables}
+      data-place-ratings={process.env.GOOGLE_PLACES_API_KEY?.trim() ? "enabled" : undefined}>
       <body>{children}</body>
     </html>
   );

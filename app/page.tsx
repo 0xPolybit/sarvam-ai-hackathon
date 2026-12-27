@@ -47,6 +47,7 @@ import { Listen } from "./Listen";
 import { VoiceAnswer } from "./VoiceAnswer";
 import { VoiceRide } from "./VoiceRide";
 import { ExploreCity } from "./ExploreCity";
+import { CultureGuide } from "./CultureGuide";
 import { Passport } from "./Passport";
 
 const greetings = {
@@ -904,6 +905,7 @@ function ParleyApp() {
               navigate("back", () => parley.selectChapter(topic))
             }
           />
+          <CultureGuide key={target} city={route.city} target={target} language={appLanguage} t={t} />
           <ExploreCity key={lang + target + appLanguage} city={route.city} target={target}
             language={appLanguage} routeKey={"parley-" + routeKeyFor(lang, target)}
             sound={sound.enabled} say={sound.say} t={t} />
