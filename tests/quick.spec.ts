@@ -44,6 +44,16 @@ test("review remembers a correct answer and a skill check only scores completed 
   await expect(dialog.getByText("First attempt · 0/5")).toBeVisible();
 });
 
+test("a preferred mission can be started without completing the previous stops", async ({ page }) => {
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("button", { name: /Your first day/ }).click();
+  await page.getByText("Choose a mission").click();
+  await page.getByRole("button", { name: "College" }).click();
+  await expect(page.locator(".day-stops button").first()).toContainText("Reach your room");
+  await page.getByRole("button", { name: "Order a dish and say how you like it", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("Order breakfast");
+});
+
 test("free text becomes a reusable translated phrase", async ({ page }) => {
   await page.route("**/api/coach", route => route.fulfill({ json: {
     reply: { kind: "translation", language: "kn", text: "ನೀರು ಬೇಕು", pronunciation: "Neeru beku" },

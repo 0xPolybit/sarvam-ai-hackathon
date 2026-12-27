@@ -48,6 +48,27 @@ test("an example photo is read, explained, practised, and saved for revision", a
   await expect(page.locator(".revisits li")).toHaveCount(3);
 });
 
+test("the lesson uses only selected corrected lines and can be reopened without a photo", async ({ page }) => {
+  await page.route("**/api/read-photo", route => route.fulfill({ json: { lines: ["Tea", "Coffee"] } }));
+  await page.route("**/api/photo-lesson", route => {
+    expect(route.request().postDataJSON().lines).toEqual(["Tea ₹20"]);
+    return route.fulfill({ json: { lesson: {
+      items: [{ text: "Tea ₹20", meaning: "Tea" }], phrases, place: "Counter", goal: "Order tea",
+    } } });
+  });
+  await openExample(page);
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("checkbox").last().uncheck();
+  await dialog.getByText("Edit text").first().click();
+  await dialog.getByRole("textbox").fill("Tea ₹20");
+  await dialog.getByText("Practise this").click();
+  await dialog.getByText("Save lesson").click();
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Read a photo" }).click();
+  await dialog.getByRole("button", { name: /Counter/ }).click();
+  await expect(dialog.getByText("What it says")).toBeVisible();
+});
+
 test("an example still shows its text, and says so, when photo reading is down", async ({ page }) => {
   await page.route("**/api/read-photo", (route) => route.fulfill({ status: 502, json: { error: true } }));
   await page.route("**/api/photo-lesson", (route) => route.fulfill({ status: 502, json: { error: true } }));
