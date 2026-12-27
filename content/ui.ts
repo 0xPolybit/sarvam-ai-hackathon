@@ -42,6 +42,10 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Quick phrases": ["ज़रूरी वाक्य","দরকারি বাক্য"],
+  "Search phrases": ["वाक्य खोजें","বাক্য খুঁজুন"],
+  "Favourites": ["पसंदीदा","পছন্দের"],
+  "No matches": ["कोई नतीजा नहीं","কিছু পাওয়া যায়নি"],
   "Learn from what you see": ["जो दिखे, उससे सीखें", "যা দেখেন তা থেকে শিখুন"],
   "Photograph a menu or sign, then practise talking about it.": ["मेन्यू या बोर्ड की फ़ोटो लें, फिर उस पर बात करने का अभ्यास करें।", "মেনু বা সাইনবোর্ডের ছবি তুলুন, তারপর তা নিয়ে কথা বলা অনুশীলন করুন।"],
   "Menu": ["मेन्यू", "মেনু"],

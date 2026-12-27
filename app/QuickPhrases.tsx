@@ -1,0 +1,99 @@
+import { useRef, useState } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { chapters, chapterStops, type Chapter } from "../content/chapters";
+import type { LanguageCode } from "../content/languages";
+import type { AppLanguage, translate } from "../content/ui";
+import { browserStorage } from "../lib/browserStorage";
+import { readRevisits } from "../lib/revisit";
+import { SpeakText } from "./Listen";
+import type { PrepPhrase } from "./PhraseCheck";
+import type { useSound } from "./useSound";
+
+type Props = {
+  ride: (PrepPhrase & { bridge: string })[];
+  language: AppLanguage;
+  target: LanguageCode;
+  routeKey: string;
+  sound: ReturnType<typeof useSound>;
+  t: (label: Parameters<typeof translate>[1]) => string;
+};
+
+export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [onlyStars, setOnlyStars] = useState(false);
+  const [topic, setTopic] = useState("");
+  const [stars, setStars] = useState<string[]>([]);
+  const key = routeKey + "-stars";
+  const groups = Object.keys(chapters) as Chapter[];
+  const all = open ? [
+    ...ride.map(item => ({ ...item, group: t("Getting around") })),
+    ...groups.flatMap(group => chapterStops(target, group).map(item => ({
+      native: item.phrase, roman: item.roman, group: t(group),
+      meaning: item.meaning?.[language] ?? item.meaning?.en ?? t(item.category),
+      bridge: item.note[language] ?? item.note.en,
+    }))),
+    ...readRevisits(routeKey).map(item => ({ ...item, native: item.phrase,
+      group: t("Saved for revision"), bridge: item.tip ?? "" })),
+  ] : [];
+  const results = all.filter(item => (!topic || item.group === topic)
+    && (!onlyStars || stars.includes(item.native))
+    && [item.native, item.roman, item.meaning].some(value =>
+      value.normalize().toLowerCase().includes(query.trim().normalize().toLowerCase())));
+
+  function toggle(native: string) {
+    const next = stars.includes(native) ? stars.filter(s => s !== native) : [...stars, native];
+    setStars(next);
+    browserStorage.setItem(key, JSON.stringify(next));
+  }
+
+  return <>
+    <button className="key" onClick={() => {
+      sound.stop();
+      try {
+        const saved = JSON.parse(browserStorage.getItem(key) ?? "[]");
+        setStars(Array.isArray(saved) ? saved : []);
+      } catch {
+        setStars([]);
+      }
+      setOpen(true);
+      dialog.current?.showModal();
+    }}>{t("Quick phrases")}</button>
+    <dialog ref={dialog} className="ticket-dialog quick" aria-label={t("Quick phrases")}
+      onClose={() => { sound.stop(); setOpen(false); }}>
+      {open && <>
+        <div className="ticket-dialog-head">
+          <h2>{t("Quick phrases")}</h2>
+          <button className="icon" aria-label={t("Close")} onClick={() => dialog.current?.close()}>
+            <HugeiconsIcon icon={Cancel01Icon} />
+          </button>
+        </div>
+        <input type="search" dir="auto" placeholder={t("Search phrases")} aria-label={t("Search phrases")}
+          value={query} onChange={event => setQuery(event.target.value)} />
+        <div className="play-preferences">
+          <select aria-label={t("Chapters")} value={topic} onChange={event => setTopic(event.target.value)}>
+            <option value="">{t("Chapters")}</option>
+            {[...new Set(all.map(p => p.group))].map(group => <option key={group}>{group}</option>)}
+          </select>
+          <button className="chip" aria-pressed={onlyStars} onClick={() => setOnlyStars(!onlyStars)}>★ {t("Favourites")}</button>
+        </div>
+        {!results.length && <p role="status">{t("No matches")}</p>}
+        {results.map((item, i) => <article key={item.native + i}>
+          <div>
+            <strong lang={target} dir="auto">{item.native}</strong>
+            <p dir="auto">{item.roman}</p>
+            <p dir="auto">{item.meaning}</p>
+          </div>
+          <button className="icon" aria-label={t("Favourites") + ": " + item.roman}
+            aria-pressed={stars.includes(item.native)} onClick={() => toggle(item.native)}>
+            {stars.includes(item.native) ? "★" : "☆"}
+          </button>
+          <SpeakText language={target} text={item.native} label={t("Listen") + ": " + item.roman}
+            unavailable={t("Audio unavailable")} onPlay={sound.replay} />
+        </article>)}
+      </>}
+    </dialog>
+  </>;
+}

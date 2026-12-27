@@ -2153,6 +2153,39 @@ main.day .sound-toggle {
 .turn-history[open] + .coach-message[data-role="user"] {
   display: none;
 }
+.quick[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  overflow-wrap: anywhere;
+}
+.quick > * { flex-shrink: 0; }
+.quick .ticket-dialog-head {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+.quick select {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 130px;
+  background: var(--soft);
+  padding: 8px;
+  font: inherit;
+  border: 0;
+  border-radius: 12px;
+}
+.quick article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-xs);
+  padding-block: var(--space-sm);
+  border-bottom: 1px solid var(--soft);
+}
+.quick article strong { font: var(--type-heading); }
+.quick article .icon { font-size: 24px; }
 .play-preferences {
   display: flex;
   gap: var(--space-sm);

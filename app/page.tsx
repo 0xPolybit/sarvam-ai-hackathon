@@ -41,6 +41,7 @@ import { lessonIndex, isTest, isRide, rideStart } from "../content/chapters";
 import { useSound } from "./useSound";
 import { Coach } from "./Coach";
 import { EntryGate } from "./EntryGate";
+import { QuickPhrases } from "./QuickPhrases";
 import { TicketBook } from "./TicketBook";
 import { Ticket } from "./Ticket";
 import { Listen } from "./Listen";
@@ -144,6 +145,8 @@ function ParleyApp() {
     parley;
   const { phrases, progress, titles, solo, confirmed } = parley;
   const { chapter, moduleId, test, earned } = parley;
+  const quickPhrases = <QuickPhrases key={lang + target + appLanguage} target={target} language={appLanguage}
+    routeKey={"parley-" + routeKeyFor(lang, target)} ride={parley.rideLessons} sound={sound} t={t} />;
   const [speaking, setSpeaking] = useState(false);
   const nameAudio = useRef<string | null>(null);
   useEffect(
@@ -845,6 +848,7 @@ function ParleyApp() {
             </p>
             <FirstDayCard city={route.city} routeKey={"parley-" + routeKeyFor(lang, target)} t={t}
               onOpen={() => navigate("open", () => parley.show("day"))} />
+            {quickPhrases}
             {!beforeFirstTest && conversationButton}
             {chapter === "Getting around" && target === "hi" && completed.includes(rideStart) && (
               <VoiceRide t={t} enabled={sound.enabled} stopAudio={sound.stop} />
@@ -951,6 +955,7 @@ function ParleyApp() {
       {screen === "book" && (
         <section className="content">
           <h1>{t("My phrases")}</h1>
+          {quickPhrases}
           <div className="play-preferences" role="group" aria-label={t("Listen")}>
             <button className="chip" aria-pressed={sound.speed !== 1}
               onClick={() => sound.setSpeed(sound.speed === 1 ? 0.75 : 1)}>{t("Listen")} · 0.75×</button>
