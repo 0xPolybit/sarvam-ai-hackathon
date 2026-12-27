@@ -143,13 +143,17 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
             </details>
           )}
           {turns.length > 0 && <p className="coach-message" data-role="user" lang={target} dir="auto">{turns.at(-1)?.reply}</p>}
-          <div className="coach-message" aria-live="polite">
-            <strong lang={target} dir="auto">{reply.line}</strong>
-            <p dir="auto">{reply.meaning}</p>
+          <div className="coach-message" aria-live="polite" aria-atomic="true">
+            <div key={turns.length} className="turn-line">
+              <strong lang={target} dir="auto">{reply.line}</strong>
+              <p dir="auto">{reply.meaning}</p>
+            </div>
           </div>
           <audio ref={player} src={sound && audio ? audio : undefined} autoPlay={!listening && !busy} />
-          {sound && audio && <button type="button" className="key" disabled={listening || busy} onClick={() => {
-            void player.current?.play().catch(() => setAudioFailed(true));
+          {sound && !audioFailed && <button type="button" className="key" disabled={!audio || listening || busy} onClick={() => {
+            void player.current?.play().catch((error) => {
+              if (error.name !== "AbortError") setAudioFailed(true);
+            });
           }}>{t("Listen")}</button>}
           {audioFailed && sound && <p role="status">{t("Audio unavailable")}</p>}
           {(reply.hint || reply.feedback || reply.better) && (

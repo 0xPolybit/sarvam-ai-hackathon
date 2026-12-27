@@ -1212,6 +1212,7 @@ input:focus-visible {
   .step {
     animation: next 0.24s var(--ease-out);
   }
+  .turn-line,
   .swap,
   .dock [role="status"] {
     animation: enter 0.2s var(--ease-out);
