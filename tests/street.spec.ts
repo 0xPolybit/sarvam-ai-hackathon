@@ -133,12 +133,14 @@ test("a challenge that runs out of turns explains why, offers wording, and resta
     await dialog.getByRole("textbox", { name: "Answer" }).fill(`cheaper please ${turn}`);
     await dialog.getByRole("button", { name: "Send", exact: true }).click();
     await expect(dialog.getByText("Reply in Kannada to reach the goal.")).toBeVisible();
-    await expect(dialog.locator(".coach-message[data-role=user]")).toHaveText(`cheaper please ${turn}`);
+    await expect(dialog.locator(".coach-message[data-role=user]:visible")).toHaveText(`cheaper please ${turn}`);
   }
+  await expect(dialog.getByText("Conversation history (4)")).toBeVisible();
   await expect(dialog.getByText("Swalpa kadime maadi")).toBeVisible();
   await expect(dialog.getByRole("textbox")).toHaveCount(0);
   await dialog.getByRole("button", { name: "Try again" }).click();
   await expect(dialog.getByText("A hundred rupees.")).toBeVisible();
   await expect(dialog.getByRole("textbox", { name: "Answer" })).toBeVisible();
+  await expect(dialog.locator(".turn-history")).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem("parley-hi-street-market"))).toBeNull();
 });
