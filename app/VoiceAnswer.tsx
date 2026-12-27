@@ -222,6 +222,9 @@ export function VoiceAnswer({
         if (event.data.size) chunks.current.push(event.data);
       };
       active.onerror = () => {
+        clearTimeout(timer.current);
+        active.onstop = null;
+        recorder.current = null;
         release();
         if (alive.current) {
           setState("idle");
@@ -229,6 +232,7 @@ export function VoiceAnswer({
         }
       };
       active.onstop = () => {
+        clearTimeout(timer.current);
         release();
         const type =
           active.mimeType || chunks.current[0]?.type || "audio/webm";

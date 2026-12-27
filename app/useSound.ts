@@ -1,3 +1,4 @@
+import { browserStorage } from "../lib/browserStorage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SoundEffect } from "../lib/useParley";
 
@@ -19,7 +20,7 @@ export function useSound() {
   }, [clearQueue]);
 
   useEffect(() => {
-    setEnabled(localStorage.getItem(preference) !== "off");
+    setEnabled(browserStorage.getItem(preference) !== "off");
     return stop;
   }, [stop]);
 
@@ -68,7 +69,7 @@ export function useSound() {
 
   const toggle = useCallback(() => {
     if (enabled) stop();
-    localStorage.setItem(preference, enabled ? "off" : "on");
+    browserStorage.setItem(preference, enabled ? "off" : "on");
     setEnabled(!enabled);
   }, [enabled, stop]);
 

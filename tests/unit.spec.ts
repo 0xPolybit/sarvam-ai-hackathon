@@ -71,6 +71,22 @@ async function chooseOneKnownLanguage(page: Page, name: string) {
   await page.getByRole("button", { name: "Continue", exact: true }).click();
 }
 
+test("onboarding and practice work when browser storage is blocked", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() { throw new DOMException("Storage blocked", "SecurityError"); },
+    });
+  });
+  await page.goto("/");
+  await chooseOneKnownLanguage(page, "Hindi");
+  await page.getByText("for Bengaluru").click();
+  await finishOnboarding(page);
+  await page.getByRole("button", { name: "Sound", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Sound", exact: true })).toHaveAttribute("aria-pressed", "false");
+  await page.locator(".primary").click();
+  await expect(page.getByRole("heading", { name: "Meet the phrase" })).toBeVisible();
+});
+
 for (const lang of ["bn", "hi"] as const)
   for (const other of [true, false])
     test(

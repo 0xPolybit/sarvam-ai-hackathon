@@ -1,3 +1,4 @@
+import { browserStorage } from "../lib/browserStorage";
 import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -105,7 +106,7 @@ export function Coach({
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(key) ?? "[]");
+      const saved = JSON.parse(browserStorage.getItem(key) ?? "[]");
       if (Array.isArray(saved))
         setHistory(saved.filter(validCoachMessage).slice(-coachHistoryLimit));
     } catch {
@@ -132,7 +133,7 @@ export function Coach({
   function save(messages: CoachMessage[]) {
     setHistory(messages);
     try {
-      localStorage.setItem(key, JSON.stringify(messages));
+      browserStorage.setItem(key, JSON.stringify(messages));
     } catch {
       // The conversation still works when browser storage is unavailable.
     }

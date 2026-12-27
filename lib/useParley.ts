@@ -1,3 +1,4 @@
+import { browserStorage } from "./browserStorage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   chapters,
@@ -178,7 +179,7 @@ export const listeningStep = 7;
 
 function readKnownLanguages(): Language[] {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(knownLanguagesKey) ?? "[]");
+    const saved: unknown = JSON.parse(browserStorage.getItem(knownLanguagesKey) ?? "[]");
     if (!Array.isArray(saved)) return [];
     const valid = saved.filter((language) => languageOrder.includes(language));
     return [...new Set<Language>(valid)].slice(0, knownLanguageLimit);
@@ -189,7 +190,7 @@ function readKnownLanguages(): Language[] {
 
 function readOnboarding(): OnboardingState | null {
   try {
-    const value = JSON.parse(localStorage.getItem(onboardingKey) || "null");
+    const value = JSON.parse(browserStorage.getItem(onboardingKey) || "null");
     return value && typeof value === "object" ? (value as OnboardingState) : null;
   } catch {
     return null;
@@ -197,8 +198,8 @@ function readOnboarding(): OnboardingState | null {
 }
 
 function writeOnboarding(state: OnboardingState | null) {
-  if (!state) localStorage.removeItem(onboardingKey);
-  else localStorage.setItem(onboardingKey, JSON.stringify(state));
+  if (!state) browserStorage.removeItem(onboardingKey);
+  else browserStorage.setItem(onboardingKey, JSON.stringify(state));
 }
 const lessonTitles = [
   "Say hello",
@@ -229,7 +230,7 @@ function readSavedProgress(
   phraseCount: number,
 ): Partial<typeof empty> & { done?: number } {
   try {
-    const saved = JSON.parse(localStorage.getItem(key) || "{}");
+    const saved = JSON.parse(browserStorage.getItem(key) || "{}");
     const ids = (value: unknown, count = phraseCount) =>
       Array.isArray(value)
         ? [...new Set<number>(value.filter((n) => Number.isInteger(n) && n >= 0 && n < count))]
@@ -420,7 +421,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
   const routeKey = "parley-" + routeKeyFor(lang, target);
   function load(l: Language, target: Target, selected?: Chapter) {
     const base = "parley-" + routeKeyFor(l, target);
-    const saved = localStorage.getItem(base + "-active");
+    const saved = browserStorage.getItem(base + "-active");
     const topic =
       selected !== undefined
         ? selected
@@ -436,7 +437,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
     setProgress(readProgress(base, topic));
   }
   function selectChapter(topic: Chapter) {
-    localStorage.setItem(routeKey + "-active", topic);
+    browserStorage.setItem(routeKey + "-active", topic);
     load(lang, target, topic);
     show("path");
   }
@@ -444,7 +445,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
     return readProgress(routeKey, topic).completed.length;
   }
   useEffect(() => {
-    const savedPreference = localStorage.getItem("parley-app-language");
+    const savedPreference = browserStorage.getItem("parley-app-language");
     const preference =
       savedPreference && appLanguages.includes(savedPreference as AppLanguage)
         ? (savedPreference as AppLanguage)
@@ -476,15 +477,19 @@ export function useParley(play: (effect: SoundEffect) => void) {
         ) {
           load(home, onboarding.target);
           setFreshOnboarding(true);
-          setSampleStep(onboarding.sampleStep ?? 0);
-          setStudentName(onboarding.name ?? "");
+          setSampleStep(
+            onboarding.sampleStep === 1 || onboarding.sampleStep === 2
+              ? onboarding.sampleStep
+              : 0,
+          );
+          setStudentName(typeof onboarding.name === "string" ? onboarding.name : "");
           setNameDone(Boolean(onboarding.nameDone));
           show(onboarding.stage);
           return;
         }
       }
     }
-    const saved = parseRoute(localStorage.getItem("parley"));
+    const saved = parseRoute(browserStorage.getItem("parley"));
     if (saved) {
       if (preference) setAppLanguage(preference);
       setFreshOnboarding(false);
@@ -497,7 +502,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
   }, []);
   function save(data: typeof empty) {
     setProgress(data);
-    localStorage.setItem(routeKey + "-" + chapter, JSON.stringify(data));
+    browserStorage.setItem(routeKey + "-" + chapter, JSON.stringify(data));
   }
   function reset() {
     pick(null);
@@ -703,7 +708,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
       ? knownLanguages.filter((known) => known !== language)
       : [...knownLanguages, language];
     setKnownLanguages(next);
-    if (freshOnboarding) localStorage.setItem(knownLanguagesKey, JSON.stringify(next));
+    if (freshOnboarding) browserStorage.setItem(knownLanguagesKey, JSON.stringify(next));
   }
   function continueToRoutes() {
     if (!knownLanguages.length) return;
@@ -712,7 +717,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
   }
   function chooseAppLanguage(language: AppLanguage) {
     setAppLanguage(language);
-    localStorage.setItem("parley-app-language", language);
+    browserStorage.setItem("parley-app-language", language);
     closeSettings();
   }
   function chooseCity(city: Target) {
@@ -720,8 +725,8 @@ export function useParley(play: (effect: SoundEffect) => void) {
     if (!home) return;
     setSettingsReturn(null);
     load(home, city);
-    localStorage.setItem(knownLanguagesKey, JSON.stringify(knownLanguages));
-    localStorage.setItem("parley", routeKeyFor(home, city));
+    browserStorage.setItem(knownLanguagesKey, JSON.stringify(knownLanguages));
+    browserStorage.setItem("parley", routeKeyFor(home, city));
     if (freshOnboarding) {
       reset();
       setSampleStep(0);
@@ -822,7 +827,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
     if (!clean) return;
     setStudentName(clean);
     setNameDone(true);
-    localStorage.setItem(nameKey, clean);
+    browserStorage.setItem(nameKey, clean);
     writeOnboarding({
       stage: "name",
       home: lang,
@@ -833,7 +838,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
     });
   }
   function finishOnboarding() {
-    localStorage.setItem(
+    browserStorage.setItem(
       "parley-profile",
       JSON.stringify({
         name: studentName,
@@ -844,7 +849,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
         sampleCompletedAt: new Date().toISOString(),
       }),
     );
-    localStorage.setItem("parley-app-language", appLanguage);
+    browserStorage.setItem("parley-app-language", appLanguage);
     writeOnboarding(null);
     setFreshOnboarding(false);
     reset();

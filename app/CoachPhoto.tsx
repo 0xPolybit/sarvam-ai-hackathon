@@ -61,8 +61,10 @@ export function CoachPhoto({
       if (!response.ok) throw new Error("Could not read photo");
       const { lines, partial } = await response.json();
       if (controller.signal.aborted) return;
+      if (!Array.isArray(lines) || !lines.every((line) => typeof line === "string"))
+        throw new Error("Invalid photo response");
       setLines(lines);
-      setPartial(partial);
+      setPartial(partial === true);
     } catch {
       if (!controller.signal.aborted)
         setError("Could not read the photo. Try again.");
