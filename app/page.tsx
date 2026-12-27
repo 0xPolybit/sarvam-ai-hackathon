@@ -145,7 +145,7 @@ function ParleyApp() {
     parley;
   const { phrases, progress, titles, solo, confirmed } = parley;
   const { chapter, moduleId, test, earned } = parley;
-  const quickPhrases = <QuickPhrases key={lang + target + appLanguage} target={target} language={appLanguage}
+  const quickPhrases = <QuickPhrases home={lang} key={lang + target + appLanguage} target={target} language={appLanguage}
     routeKey={"parley-" + routeKeyFor(lang, target)} ride={parley.rideLessons} sound={sound} t={t} />;
   const [speaking, setSpeaking] = useState(false);
   const nameAudio = useRef<string | null>(null);

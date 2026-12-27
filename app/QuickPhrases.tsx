@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
-import { chapters, chapterStops, type Chapter } from "../content/chapters";
-import type { LanguageCode } from "../content/languages";
+import { chapterMeaningLabel, chapters, chapterStops, type Chapter } from "../content/chapters";
+import { validCoachReply } from "../lib/coach";
+import { addRevisits } from "../lib/revisit";
+import { cities, type LanguageCode } from "../content/languages";
 import type { AppLanguage, translate } from "../content/ui";
 import { browserStorage } from "../lib/browserStorage";
 import { readRevisits } from "../lib/revisit";
@@ -17,6 +19,7 @@ import type { PrepPhrase } from "./PhraseCheck";
 import type { useSound } from "./useSound";
 
 type Props = {
+  home: LanguageCode;
   ride: (PrepPhrase & { bridge: string })[];
   language: AppLanguage;
   target: LanguageCode;
@@ -25,13 +28,15 @@ type Props = {
   t: (label: Parameters<typeof translate>[1]) => string;
 };
 
-export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Props) {
+export function QuickPhrases({ home, ride, target, language, routeKey, sound, t }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<PrepPhrase & { bridge: string } | null>(null);
   const [talk, setTalk] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [revealed, setRevealed] = useState("");
+  const translating = useRef<AbortController | null>(null);
+  const [status, setStatus] = useState<"idle" | "waiting" | "failed">("idle");
   const [query, setQuery] = useState("");
   const [onlyStars, setOnlyStars] = useState(false);
   const [topic, setTopic] = useState("");
@@ -42,7 +47,7 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
     ...ride.map(item => ({ ...item, group: t("Getting around") })),
     ...groups.flatMap(group => chapterStops(target, group).map(item => ({
       native: item.phrase, roman: item.roman, group: t(group),
-      meaning: item.meaning?.[language] ?? item.meaning?.en ?? t(item.category),
+      meaning: item.meaning?.[language] ?? item.meaning?.en ?? t(chapterMeaningLabel(item.category)),
       bridge: item.note[language] ?? item.note.en,
     }))),
     ...readRevisits(routeKey).map(item => ({ ...item, native: item.phrase,
@@ -60,6 +65,29 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
     && (!onlyStars || stars.includes(item.native))
     && [item.native, item.roman, item.meaning].some(value =>
       value.normalize().toLowerCase().includes(query.trim().normalize().toLowerCase())));
+
+  async function translateQuery() {
+    const controller = new AbortController();
+    translating.current = controller;
+    setStatus("waiting");
+    try {
+      const response = await fetch("/api/coach", {
+        method: "POST", headers: { "content-type": "application/json" },
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
+        body: JSON.stringify({ home, target, language, history: [
+          { role: "user", text: "Translate " + query.trim() + " into " + cities[target].name },
+        ] }),
+      });
+      const { reply } = await response.json();
+      if (controller.signal.aborted) return;
+      if (!response.ok || !validCoachReply(reply) || reply.kind !== "translation" || reply.language !== target)
+        throw Error();
+      setSelected({ native: reply.text, roman: reply.pronunciation, meaning: query.trim(), bridge: "" });
+      setStatus("idle");
+    } catch {
+      if (!controller.signal.aborted) setStatus("failed");
+    }
+  }
 
   function toggle(native: string) {
     const next = stars.includes(native) ? stars.filter(s => s !== native) : [...stars, native];
@@ -80,7 +108,7 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
       dialog.current?.showModal();
     }}>{t("Quick phrases")}</button>
     <dialog ref={dialog} className="ticket-dialog quick" aria-label={t("Quick phrases")}
-      onClose={() => { sound.stop(); setOpen(false); setReviewing(false); setRevealed(""); setTalk(false); setSelected(null); }}>
+      onClose={() => { translating.current?.abort(); setStatus("idle"); sound.stop(); setOpen(false); setReviewing(false); setRevealed(""); setTalk(false); setSelected(null); }}>
       {open && <>
         <div className="ticket-dialog-head">
           <h2>{t("Quick phrases")}</h2>
@@ -126,6 +154,12 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
             <h3 dir="auto">{selected.meaning}</h3>
             <VoiceAnswer compare language={target} t={t} onResult={() => {}}
               onActiveChange={active => { if (active) sound.stop(); }} />
+            {!all.some(item => item.native === selected.native) &&
+              <button className="key" onClick={() => {
+                addRevisits(routeKey, [{ phrase: selected.native, roman: selected.roman, meaning: selected.meaning }]);
+                setQuery("");
+                setSelected(null);
+              }}>{t("Save lesson")}</button>}
             {selected.bridge && <p dir="auto">{selected.bridge}</p>}
             <button className="key primary" onClick={() => { sound.stop(); setTalk(true); }}>{t("Practise this")}</button>
           </>}
@@ -136,7 +170,15 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
         </details>
         <button className="key" onClick={() => setReviewing(true)}>{t("Daily review")} · {due.length}</button>
         <input type="search" dir="auto" placeholder={t("Search phrases")} aria-label={t("Search phrases")}
-          value={query} onChange={event => setQuery(event.target.value)} />
+          value={query} maxLength={180} onChange={event => {
+            translating.current?.abort();
+            setStatus("idle");
+            setQuery(event.target.value);
+          }} />
+        {query.trim() && <button className="key" disabled={status === "waiting"} onClick={translateQuery}>
+          {status === "waiting" ? t("Checking…") : t("Ask Coach")} · {cities[target].names[language]}
+        </button>}
+        {status === "failed" && <p role="alert">{t("The coach is unavailable right now. Try again shortly.")}</p>}
         <div className="play-preferences">
           <select aria-label={t("Chapters")} value={topic} onChange={event => setTopic(event.target.value)}>
             <option value="">{t("Chapters")}</option>
