@@ -846,7 +846,6 @@ export function useParley(play: (effect: SoundEffect) => void) {
     );
     localStorage.setItem("parley-app-language", appLanguage);
     writeOnboarding(null);
-    localStorage.setItem("parley-onboarded", "1");
     setFreshOnboarding(false);
     reset();
     show("path");
