@@ -48,6 +48,7 @@ import { VoiceAnswer } from "./VoiceAnswer";
 import { VoiceRide } from "./VoiceRide";
 import { ExploreCity } from "./ExploreCity";
 import { FirstDay, FirstDayCard } from "./FirstDay";
+import { CoachPhoto } from "./CoachPhoto";
 import { CultureGuide } from "./CultureGuide";
 import { Revisits } from "./Revisits";
 import { Passport } from "./Passport";
@@ -920,6 +921,12 @@ function ParleyApp() {
               navigate("back", () => parley.selectChapter(topic))
             }
           />
+          <section className="photo-practice" aria-labelledby="photo-practice-title">
+            <h2 id="photo-practice-title">{t("Learn from what you see")}</h2>
+            <p>{t("Photograph a menu or sign, then practise talking about it.")}</p>
+            <CoachPhoto key={lang + target + appLanguage} target={target} language={appLanguage}
+              routeKey={"parley-" + routeKeyFor(lang, target)} sound={sound.enabled} say={sound.say} t={t} />
+          </section>
           <CultureGuide key={target} city={route.city} target={target} language={appLanguage} t={t} />
           <ExploreCity key={lang + target + appLanguage} city={route.city} target={target}
             language={appLanguage} routeKey={"parley-" + routeKeyFor(lang, target)}
@@ -933,6 +940,8 @@ function ParleyApp() {
           home={lang}
           target={target}
           language={appLanguage}
+          routeKey={"parley-" + routeKeyFor(lang, target)}
+          sound={sound.enabled}
           say={sound.say}
         />
       )}

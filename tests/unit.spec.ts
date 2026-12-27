@@ -615,7 +615,7 @@ test("interface language is separate from course explanations and the saved rout
   await page.getByRole("button", { name: "বাংলা", exact: true }).click();
   await expect(page.getByRole("heading", { name: "চলাফেরা" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "bn");
-  await expect(page.getByRole("button", { name: /শুরু করুন/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^শুরু করুন:/ })).toBeVisible();
 });
 
 test("Hindi home shows Hindi once and offers English", async ({ page }) => {

@@ -83,11 +83,15 @@ export function Coach({
   home,
   target,
   language,
+  routeKey,
+  sound,
   say,
 }: {
   home: LanguageCode;
   target: LanguageCode;
   language: AppLanguage;
+  routeKey: string;
+  sound: boolean;
   say: (src: string) => void;
 }) {
   const t = (key: Parameters<typeof translate>[1], values?: Parameters<typeof translate>[2]) =>
@@ -280,6 +284,7 @@ export function Coach({
           <CoachPhoto
             t={t}
             disabled={Boolean(pending)}
+            {...{ target, language, routeKey, sound, say }}
             onAsk={(text) => {
               setDraft(text);
               setFailed(false);

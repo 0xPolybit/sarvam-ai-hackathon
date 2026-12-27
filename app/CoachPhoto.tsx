@@ -1,20 +1,37 @@
 import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon, Image01Icon } from "@hugeicons/core-free-icons";
-import type { translate } from "../content/ui";
+import type { LanguageCode } from "../content/languages";
+import { photoExampleKinds, photoExampleLines, type PhotoExampleKind } from "../content/photoExamples";
+import type { AppLanguage, translate } from "../content/ui";
 import { coachMessageLimit } from "../lib/coach";
+import { isPhotoLesson, photoLessonLines, type PhotoLesson } from "../lib/photoLesson";
+import { addRevisits } from "../lib/revisit";
 import { maxPhotoBytes, photoTypes } from "../lib/readPhoto";
+import { Conversation } from "./Conversation";
+import { SpeakText } from "./Listen";
+import { drawPhotoExample } from "./photoBoard";
 
 type Label = Parameters<typeof translate>[1];
 
 export function CoachPhoto({
   t,
   onAsk,
-  disabled,
+  disabled = false,
+  target,
+  language,
+  routeKey,
+  sound,
+  say,
 }: {
   t: (label: Label, values?: Record<string, string | number>) => string;
-  onAsk: (text: string) => void;
-  disabled: boolean;
+  onAsk?: (text: string) => void;
+  disabled?: boolean;
+  target: LanguageCode;
+  language: AppLanguage;
+  routeKey: string;
+  sound: boolean;
+  say: (src: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const request = useRef<AbortController | null>(null);
@@ -24,8 +41,31 @@ export function CoachPhoto({
   const [partial, setPartial] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Label | null>(null);
+  const [example, setExample] = useState<PhotoExampleKind | null>(null);
+  const [exampleUsed, setExampleUsed] = useState(false);
+  const [lesson, setLesson] = useState<PhotoLesson | null>(null);
+  const [talking, setTalking] = useState(false);
+  const [boards, setBoards] = useState<Partial<Record<PhotoExampleKind, { file: File; url: string }>>>({});
 
   useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => {
+    let live = true;
+    const urls: string[] = [];
+    for (const kind of photoExampleKinds) {
+      drawPhotoExample(target, kind).then((file) => {
+        if (!live) return;
+        const url = URL.createObjectURL(file);
+        urls.push(url);
+        setBoards((current) => ({ ...current, [kind]: { file, url } }));
+      }, () => {
+        // Choosing a photo still works without the examples.
+      });
+    }
+    return () => {
+      live = false;
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [target]);
   useEffect(() => {
     if (!photo) {
       setPreview("");
@@ -40,9 +80,18 @@ export function CoachPhoto({
     request.current?.abort();
     request.current = null;
     setBusy(false);
-    setPhoto(null);
+    choose(null);
+  }
+
+  function choose(file: File | null, kind: PhotoExampleKind | null = null) {
+    setPhoto(file);
+    setExample(kind);
+    setExampleUsed(false);
     setLines(null);
+    setPartial(false);
     setError(null);
+    setLesson(null);
+    setTalking(false);
   }
 
   async function read() {
@@ -66,8 +115,44 @@ export function CoachPhoto({
       setLines(lines);
       setPartial(partial === true);
     } catch {
-      if (!controller.signal.aborted)
+      if (controller.signal.aborted) return;
+      if (example) {
+        setLines(photoExampleLines(target, example));
+        setExampleUsed(true);
+      } else {
         setError("Could not read the photo. Try again.");
+      }
+    } finally {
+      if (request.current === controller) {
+        request.current = null;
+        setBusy(false);
+      }
+    }
+  }
+
+  async function practise(text: string[]) {
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/photo-lesson", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          lines: text.slice(0, photoLessonLines).map((line) => line.slice(0, 300)), target, language,
+        }),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(28_000)]),
+      });
+      if (!response.ok) throw new Error("Lesson unavailable");
+      const { lesson } = await response.json();
+      if (!isPhotoLesson(lesson)) throw new Error("Invalid photo lesson");
+      if (controller.signal.aborted) return;
+      setLesson(lesson);
+      addRevisits(routeKey, lesson.phrases);
+    } catch {
+      if (!controller.signal.aborted) setError("Couldn’t make a lesson. Try again.");
     } finally {
       if (request.current === controller) {
         request.current = null;
@@ -81,7 +166,7 @@ export function CoachPhoto({
     const text =
       prefix + line.slice(0, coachMessageLimit - prefix.length - 1) + "”";
     dialog.current?.close();
-    onAsk(text);
+    onAsk?.(text);
   }
 
   return (
@@ -112,7 +197,10 @@ export function CoachPhoto({
           </button>
         </div>
         {!photo && <p>{t("Try a sign, menu, ticket, notice, or handwritten note.")}</p>}
-        <label className="key coach-file">
+        {!photo && !error && Object.keys(boards).length > 0 && (
+          <PhotoExamples boards={boards} t={t} onChoose={(kind) => choose(boards[kind]?.file ?? null, kind)} />
+        )}
+        {!lesson && <label className="key coach-file">
           {t("Choose a photo")}
           <input
             type="file"
@@ -123,22 +211,20 @@ export function CoachPhoto({
               const file = event.currentTarget.files?.[0];
               event.currentTarget.value = "";
               if (!file) return;
-              setLines(null);
               if (
                 !photoTypes.some((type) => type === file.type) ||
                 !file.size ||
                 file.size > maxPhotoBytes
               ) {
-                setPhoto(null);
+                choose(null);
                 setError("Use a JPG or PNG up to 4 MB.");
               } else {
-                setPhoto(file);
-                setError(null);
+                choose(file);
               }
             }}
           />
-        </label>
-        {preview && (
+        </label>}
+        {preview && !talking && (
           <img
             className="coach-photo-preview"
             src={preview}
@@ -160,9 +246,45 @@ export function CoachPhoto({
             </button>
           </>
         )}
-        {busy && <p role="status">{t("Reading the photo…")}</p>}
+        {busy && <p role="status">{t(lines ? "Making your lesson…" : "Reading the photo…")}</p>}
         {error && <p role="alert">{t(error)}</p>}
-        {lines &&
+        {lesson && (talking ? (
+          <>
+            <p><strong>{t("Your goal")}</strong>: <span dir="auto">{lesson.goal}</span></p>
+            <Conversation scene={{ scene: { name: lesson.place, goal: lesson.goal } }} vehicle="toto" mood="think"
+              {...{ target, language, routeKey, sound, t }}
+              success={<p role="status">{t("Nice work!")}</p>} onSuccess={() => {}} />
+          </>
+        ) : (
+          <div className="ticket-quiz">
+            <h3>{t("What it says")}</h3>
+            <dl className="photo-items">
+              {lesson.items.map((item, index) => (
+                <div key={index}>
+                  <dt lang={target} dir="auto">{item.text}</dt>
+                  <dd dir="auto">{item.meaning}</dd>
+                </div>
+              ))}
+            </dl>
+            <h3>{t("Phrases to try")}</h3>
+            <ul className="prep-phrases">
+              {lesson.phrases.map((phrase) => (
+                <li key={phrase.phrase}>
+                  <div>
+                    <strong lang={target} dir="auto">{phrase.phrase}</strong>
+                    <span dir="auto">{phrase.roman}</span>
+                    <span dir="auto">{phrase.meaning}</span>
+                  </div>
+                  <SpeakText language={target} text={phrase.phrase} label={t("Listen") + ": " + phrase.roman}
+                    unavailable={t("Audio unavailable")} onPlay={say} />
+                </li>
+              ))}
+            </ul>
+            <p role="status">{t("Saved for revision")}</p>
+            <button type="button" className="key primary" onClick={() => setTalking(true)}>{t("Start talking")}</button>
+          </div>
+        ))}
+        {lines && !lesson &&
           (lines.length === 0 ? (
             <p role="status">{t("No readable text found.")}</p>
           ) : (
@@ -170,24 +292,49 @@ export function CoachPhoto({
               {partial && (
                 <p role="status">{t("Some text could not be read.")}</p>
               )}
+              {exampleUsed && (
+                <p role="status">{t("Photo reading is unavailable, so this uses the example’s saved text.")}</p>
+              )}
               <h3>{t("Text from your photo")}</h3>
               <ol className="coach-photo-lines">
                 {lines.map((line, index) => (
                   <li key={index}>
                     <p dir="auto">{line}</p>
-                    <button
-                      className="link"
-                      type="button"
-                      onClick={() => ask(line)}
-                    >
-                      {t("Ask Coach")}
-                    </button>
+                    {onAsk && (
+                      <button
+                        className="link"
+                        type="button"
+                        onClick={() => ask(line)}
+                      >
+                        {t("Ask Coach")}
+                      </button>
+                    )}
                   </li>
                 ))}
               </ol>
+              <button type="button" className="key primary" disabled={busy} onClick={() => void practise(lines)}>
+                {t("Practise this")}
+              </button>
             </>
           ))}
       </dialog>
     </>
+  );
+}
+
+function PhotoExamples({ boards, t, onChoose }: {
+  boards: Partial<Record<PhotoExampleKind, { url: string }>>;
+  t: (label: Label) => string;
+  onChoose: (kind: PhotoExampleKind) => void;
+}) {
+  return (
+    <div className="photo-examples">
+      {photoExampleKinds.map((kind) => boards[kind] && (
+        <button type="button" key={kind} onClick={() => onChoose(kind)}>
+          <img src={boards[kind].url} alt="" />
+          <span>{t(kind)}</span>
+        </button>
+      ))}
+    </div>
   );
 }

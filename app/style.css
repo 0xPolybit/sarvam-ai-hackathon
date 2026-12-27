@@ -2160,3 +2160,54 @@ main.day .sound-toggle {
   min-height: 44px;
   color: var(--greenEdge);
 }
+.photo-practice {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-sm);
+  padding: var(--space-lg) clamp(14px, 4vw, 22px) 0;
+  background: var(--sky);
+}
+.photo-examples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-block: var(--space-md);
+}
+.photo-examples button {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  padding: 0;
+  font: var(--type-label);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.photo-examples img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+.photo-items {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+}
+.photo-items div {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+.photo-items dt {
+  font-weight: 700;
+}
+.photo-items dd {
+  margin: 0;
+}
+.coach-photo .ticket-quiz h3 {
+  margin-block: var(--space-sm) 0;
+}
+.coach-photo-lines + .primary {
+  margin-top: var(--space-md);
+}

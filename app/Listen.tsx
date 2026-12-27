@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { VolumeOffIcon, VolumeUpIcon } from "@hugeicons/core-free-icons";

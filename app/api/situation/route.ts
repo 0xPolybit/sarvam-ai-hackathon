@@ -32,8 +32,12 @@ export async function POST(request: Request) {
     const target = body?.target as LanguageCode;
     if (!languageOrder.includes(target)) return error(400);
     const language = body.language as AppLanguage;
-    const street = body.action === "street" &&
-      typeof body.stop === "string" && Object.hasOwn(stops, body.stop) &&
+    const stop = typeof body.stop === "string" && Object.hasOwn(stops, body.stop)
+      ? stops[body.stop]
+      : shortText(body.scene?.name, 80) && shortText(body.scene?.goal)
+        ? { name: body.scene.name, goal: body.scene.goal }
+        : null;
+    const street = body.action === "street" && stop &&
       (body.earlier === undefined || body.earlier === "" || shortText(body.earlier)) &&
       Object.hasOwn(appLanguageNames, language) && Array.isArray(body.turns) &&
       body.turns.length <= streetTurnLimit && body.turns.every(
@@ -63,7 +67,7 @@ export async function POST(request: Request) {
 
     if (street) {
       const reply = await streetReply(client, {
-        ...stops[body.stop],
+        ...stop,
         earlier: body.earlier,
         target,
         language,
