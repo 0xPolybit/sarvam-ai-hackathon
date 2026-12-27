@@ -311,7 +311,7 @@ export function CoachPhoto({
                     </label>
                     <details>
                       <summary>{t("Edit text")}</summary>
-                      <textarea dir="auto" aria-label={t("Edit text")} maxLength={300} disabled={busy} value={line}
+                      <input type="text" dir="auto" aria-label={t("Edit text")} maxLength={300} disabled={busy} value={line}
                         onChange={event => setLines(lines.map((text, i) => i === index ? event.target.value : text))} />
                     </details>
                     {onAsk && (

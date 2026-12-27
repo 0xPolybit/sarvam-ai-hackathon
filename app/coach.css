@@ -61,7 +61,7 @@ main.coach {
   flex-shrink: 0;
   accent-color: var(--green);
 }
-.coach-photo-lines textarea { width: 100%; font: inherit; }
+.coach-photo-lines input[type="text"] { width: 100%; font: inherit; }
 .coach-photo-lines summary { padding-block: 8px; cursor: pointer; }
 .coach-message {
   align-self: flex-start;
