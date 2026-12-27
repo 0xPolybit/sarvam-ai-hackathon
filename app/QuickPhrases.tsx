@@ -6,6 +6,7 @@ import type { LanguageCode } from "../content/languages";
 import type { AppLanguage, translate } from "../content/ui";
 import { browserStorage } from "../lib/browserStorage";
 import { readRevisits } from "../lib/revisit";
+import { OfflinePack } from "./OfflinePack";
 import { Conversation } from "./Conversation";
 import { SpeakText } from "./Listen";
 import type { PrepPhrase } from "./PhraseCheck";
@@ -104,6 +105,7 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
           </select>
           <button className="chip" aria-pressed={onlyStars} onClick={() => setOnlyStars(!onlyStars)}>★ {t("Favourites")}</button>
         </div>
+        {results.length > 0 && <OfflinePack target={target} t={t} phrases={results} />}
         {!results.length && <p role="status">{t("No matches")}</p>}
         {results.map((item, i) => <article key={item.native + i}>
           <button className="phrase-open" onClick={() => {

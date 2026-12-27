@@ -42,6 +42,7 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Download offline": ["ऑफ़लाइन डाउनलोड करें","অফলাইনে ডাউনলোড করুন"],
   "Quick phrases": ["ज़रूरी वाक्य","দরকারি বাক্য"],
   "Search phrases": ["वाक्य खोजें","বাক্য খুঁজুন"],
   "Favourites": ["पसंदीदा","পছন্দের"],
