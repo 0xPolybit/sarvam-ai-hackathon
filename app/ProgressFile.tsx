@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { readFirstDay } from "../lib/firstDay";
 import { chapters } from "../content/chapters";
 import type { translate } from "../content/ui";
 import { browserStorage } from "../lib/browserStorage";
@@ -11,6 +12,9 @@ export function ProgressFile({ routeKey, t }: {
   const keys = [...Object.keys(chapters), "stars", "reviews", "first-day", "minutes"];
   function download() {
     const progress = Object.fromEntries(keys.map(key => [key, browserStorage.getItem(routeKey + "-" + key)]));
+    const day = readFirstDay(routeKey);
+    for (const result of Object.values(day)) result.last = "";
+    progress["first-day"] = JSON.stringify(day);
     const file = new Blob([JSON.stringify({ version: 1, routeKey, progress })], { type: "application/json" });
     const link = document.createElement("a");
     link.download = routeKey + ".json";
@@ -38,8 +42,11 @@ export function ProgressFile({ routeKey, t }: {
         changes.set(routeKey + "-" + key, value);
       }
       if (!changes.size) throw Error();
-      if (!window.confirm(t("Import progress") + " · " + routeKey + "?")) return;
-      for (const [key, value] of changes) browserStorage.setItem(key, value);
+      if (!window.confirm(t("Replace saved progress for this route?"))) return;
+      for (const [key, value] of changes) {
+        browserStorage.setItem(key, value);
+        if (localStorage.getItem(key) !== value) throw Error();
+      }
       location.reload();
     } catch {
       setFailed(true);

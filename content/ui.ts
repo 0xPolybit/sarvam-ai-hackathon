@@ -42,6 +42,7 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Replace saved progress for this route?": ["इस मार्ग की सहेजी प्रगति बदलें?","এই পথের সংরক্ষিত অগ্রগতি বদলাবেন?"],
   "Save phrase": ["वाक्य सहेजें","বাক্য সংরক্ষণ করুন"],
   "Hint": ["संकेत","ইঙ্গিত"],
   "College": ["कॉलेज","কলেজ"],
