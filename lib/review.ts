@@ -21,6 +21,8 @@ export function reviews(key: string): Map<string, Result> {
 }
 
 export function recordReview(key: string, text: string, correct: boolean) {
+  const day = new Date().toLocaleDateString("sv-SE");
+  browserStorage.setItem(key + "-practice-" + day, "1");
   const saved = reviews(key);
   saved.set(text, schedule(saved.get(text)?.level ?? 0, correct));
   browserStorage.setItem(key + "-reviews", JSON.stringify([...saved]));

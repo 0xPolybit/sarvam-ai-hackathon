@@ -33,6 +33,8 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<PrepPhrase & { bridge: string } | null>(null);
   const [talk, setTalk] = useState(false);
+  const [minutes, setMinutes] = useState(5);
+  const [count, setCount] = useState(0);
   const [reviewing, setReviewing] = useState(false);
   const [revealed, setRevealed] = useState("");
   const translating = useRef<AbortController | null>(null);
@@ -53,14 +55,14 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
     ...readRevisits(routeKey).map(item => ({ ...item, native: item.phrase,
       group: t("Saved for revision"), bridge: item.tip ?? "" })),
   ] : [];
-  const saved = reviews(routeKey);
+  const saved = open ? reviews(routeKey) : new Map();
   const due = [...new Map(all.map(item => [item.native, item])).values()]
     .filter(item => (saved.get(item.native)?.due ?? 0) <= Date.now())
     .sort((a, b) => {
       const rank = (text: string) => saved.has(text) ? 0 : stars.includes(text) ? 1 : 2;
       return rank(a.native) - rank(b.native);
     });
-  const current = due[0];
+  const current = count < minutes ? due[0] : undefined;
   const results = all.filter(item => (!topic || item.group === topic)
     && (!onlyStars || stars.includes(item.native))
     && [item.native, item.roman, item.meaning].some(value =>
@@ -104,6 +106,8 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
       } catch {
         setStars([]);
       }
+      const preferred = Number(browserStorage.getItem(routeKey + "-minutes"));
+      setMinutes([5, 10, 15].includes(preferred) ? preferred : 5);
       setOpen(true);
       dialog.current?.showModal();
     }}>{t("Quick phrases")}</button>
@@ -118,10 +122,10 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
         </div>
         {reviewing ? <>
           <button className="link" onClick={() => { setReviewing(false); setRevealed(""); }}>{t("Back")}</button>
-          <h3>{t("Daily review")} · {due.length}</h3>
+          <h3>{t("Daily review")} · {count}/{Math.min(minutes, count + due.length)}</h3>
           {revealed ? <>
             <strong lang={target} dir="auto">{revealed}</strong>
-            <button className="key" onClick={() => setRevealed("")}>{t("Continue")}</button>
+            <button className="key" onClick={() => { setCount(count + 1); setRevealed(""); }}>{t("Continue")}</button>
           </> : current ? <Recall key={current.native} item={{ ...current, phrase: current.native }}
             target={target} t={t}
             onRight={() => {
@@ -168,7 +172,17 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
           <summary>{t("Skill check")}</summary>
           <SkillCheck {...{ ride, target, language, routeKey, t }} />
         </details>
-        <button className="key" onClick={() => setReviewing(true)}>{t("Daily review")} · {due.length}</button>
+        <div className="play-preferences">
+          <button className="key" onClick={() => { setCount(0); setReviewing(true); }}>
+            {t("Daily review")} · {Math.min(minutes, due.length)}
+          </button>
+          <select aria-label={t("Minutes")} value={minutes} onChange={event => {
+            setMinutes(Number(event.target.value));
+            browserStorage.setItem(routeKey + "-minutes", event.target.value);
+          }}>
+            {[5, 10, 15].map(n => <option key={n} value={n}>{n} {t("Minutes")}</option>)}
+          </select>
+        </div>
         <input type="search" dir="auto" placeholder={t("Search phrases")} aria-label={t("Search phrases")}
           value={query} maxLength={180} onChange={event => {
             translating.current?.abort();
@@ -190,6 +204,8 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
         {!results.length && <p role="status">{t("No matches")}</p>}
         {results.map((item, i) => <article key={item.native + i}>
           <button className="phrase-open" onClick={() => {
+            translating.current?.abort();
+            setStatus("idle");
             setSelected(item);
             dialog.current?.scrollTo(0, 0);
           }}>

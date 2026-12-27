@@ -6,6 +6,7 @@ import type { AppLanguage, translate } from "../content/ui";
 import { browserStorage } from "../lib/browserStorage";
 import { firstDayDone, readFirstDay } from "../lib/firstDay";
 import { dailyStreetStop, streetDay, streetStops, type StreetStop } from "../lib/street";
+import { reviews } from "../lib/review";
 import { Pom } from "./Pom";
 import { StreetChallenge } from "./StreetChallenge";
 
@@ -43,6 +44,11 @@ function PassportPages({ city, target, language, routeKey, chapterDone, sound, t
     streak++;
     date.setDate(date.getDate() - 1);
   }
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date();
+    date.setDate(date.getDate() - 6 + i);
+    return { date, active: earnedOn(streetDay(date)) || browserStorage.getItem(routeKey + "-practice-" + streetDay(date)) === "1" };
+  });
   const achievements = [
     ...(firstDayDone(readFirstDay(routeKey)) ? ["First day complete" as const] : []),
     ...(tickets.includes("market") ? ["Bargaining Master" as const] : []),
@@ -89,6 +95,17 @@ function PassportPages({ city, target, language, routeKey, chapterDone, sound, t
       <div className="passport-heading">
         <h2>{city}</h2>
         <Pom size={68} mood="cheer" />
+      </div>
+      <div className="passport-record">
+        <h3>{t("Daily review")} · {week.filter(day => day.active).length}/7</h3>
+        <div className="practice-week">
+          {week.map(({ date, active }) => <span key={streetDay(date)} data-active={active}
+            aria-label={date.toLocaleDateString(language) + (active ? " ✓" : " —")}>
+            {date.getDate()}{active && "✓"}
+          </span>)}
+        </div>
+        <p>{t("Say from memory")} · {[...reviews(routeKey).values()].filter(r => r.level > 0).length}</p>
+        <p>{t("Conversations finished")} · {Object.values(readFirstDay(routeKey)).filter(item => item.talked).length}/5</p>
       </div>
       <div className="passport-record">
         <h3>{t("Chapter stamps")} · {stamps.length}/{Object.keys(chapters).length}</h3>
