@@ -808,6 +808,8 @@ function ParleyApp() {
             )}
           </section>
           <div className="dock">
+            {!parley.nameDone && <button className="link" disabled={speaking}
+              onClick={() => navigate("forward", () => parley.finishOnboarding(true))}>{t("Skip for now")}</button>}
             {!parley.nameDone ? (
               <button
                 className="key primary"

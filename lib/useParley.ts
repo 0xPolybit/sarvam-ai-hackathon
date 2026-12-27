@@ -841,11 +841,12 @@ export function useParley(play: (effect: SoundEffect) => void) {
       nameDone: true,
     });
   }
-  function finishOnboarding() {
+  function finishOnboarding(skipName = false) {
+    if (skipName) setStudentName("");
     browserStorage.setItem(
       "parley-profile",
       JSON.stringify({
-        name: studentName,
+        name: skipName ? "" : studentName,
         home: lang,
         appLanguage,
         target,
