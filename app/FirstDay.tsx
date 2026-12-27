@@ -28,7 +28,7 @@ export function FirstDayCard({ city, routeKey, t, onOpen }: {
         <strong>{t("Your first day in {city}", { city })}</strong>
         <span>{t(done ? "{done} of {total} complete" : "Start", { done, total: missionOrder.length })}</span>
       </span>
-      <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2.4} />
+      <HugeiconsIcon className="mirror" icon={ArrowRight01Icon} strokeWidth={2.4} />
     </button>
   );
 }

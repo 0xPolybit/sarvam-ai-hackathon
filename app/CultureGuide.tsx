@@ -123,7 +123,7 @@ function PlaceCard({ place, target, language, ratingsEnabled, t }: {
       <div className="culture-place-links">
         <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
           {t("Map and reviews")}
-          <HugeiconsIcon icon={ArrowRight01Icon} size={16} />
+          <HugeiconsIcon className="mirror" icon={ArrowRight01Icon} size={16} />
         </a>
         <a href={place.source} target="_blank" rel="noopener noreferrer">{t("About this place")}</a>
       </div>

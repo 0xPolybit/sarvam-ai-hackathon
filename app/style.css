@@ -87,10 +87,10 @@ header {
 }
 header .app-language,
 main:is(.path, .book, .culture) .chip {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 header .sound-toggle {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 .launch {
   position: fixed;
@@ -159,7 +159,7 @@ header .sound-toggle {
   color: var(--greenEdge);
   font-weight: 800;
   line-height: 1;
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 .icon {
   width: 48px;
@@ -186,7 +186,7 @@ header .sound-toggle {
 .dots {
   display: flex;
   gap: 6px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .dots span {
   width: 8px;
@@ -225,7 +225,7 @@ header .sound-toggle {
   background: var(--surface);
   font: var(--type-body);
   font-weight: 650;
-  text-align: left;
+  text-align: start;
 }
 .key:active:enabled {
   transform: translateY(var(--edge));
@@ -271,7 +271,7 @@ input[data-right="true"] {
   min-height: 76px;
 }
 .choice > svg:last-child {
-  margin-left: auto;
+  margin-inline-start: auto;
   flex: none;
 }
 .choice .city {
@@ -450,7 +450,7 @@ main:is(.home, .interface, .city, .sample, .name) [lang]:not([lang="en"]) {
   line-height: 1.2;
 }
 .language-grid .choice svg:last-child {
-  margin-left: auto;
+  margin-inline-start: auto;
   flex: none;
 }
 .bubble {
@@ -1707,7 +1707,7 @@ input:focus-visible {
 .chapter-card {
   display: flex;
   flex-direction: column;
-  text-align: left;
+  text-align: start;
   background: var(--surface);
   padding: 0;
   border-radius: 22px;
@@ -2027,7 +2027,7 @@ main.day header {
   background: var(--sky);
 }
 main.day .sound-toggle {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .day-stops button {
   display: flex;
@@ -2220,4 +2220,17 @@ main.day .sound-toggle {
 }
 .coach-photo-lines + .primary {
   margin-top: var(--space-md);
+}
+/* Urdu reads right to left. The drawn road and its milestones keep their fixed positions. */
+[dir="rtl"] :is(.mirror, .track) {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .map {
+  direction: ltr;
+}
+[dir="rtl"] .stop-text {
+  direction: rtl;
+}
+[dir="rtl"] .hello [data-at] {
+  direction: ltr;
 }

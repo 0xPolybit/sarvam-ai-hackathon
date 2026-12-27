@@ -190,6 +190,7 @@ function ParleyApp() {
   }, [screen, step, id, chapter]);
   useEffect(() => {
     document.documentElement.lang = appLanguage;
+    document.documentElement.dir = appLanguage === "ur" ? "rtl" : "ltr";
   }, [appLanguage]);
 
   const setup =
@@ -451,7 +452,7 @@ function ParleyApp() {
             aria-label={t("Back")}
             onClick={() => navigate("back", parley.goBack)}
           >
-            <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2.4} />
+            <HugeiconsIcon className="mirror" icon={ArrowLeft01Icon} strokeWidth={2.4} />
           </button>
         )}
         {welcome && <Logo size={22} />}
@@ -486,6 +487,7 @@ function ParleyApp() {
           >
             <span lang={lang}>{cities[lang].label}</span>
             <HugeiconsIcon
+              className="mirror"
               icon={ArrowRight01Icon}
               size={16}
               strokeWidth={2.6}
@@ -594,7 +596,7 @@ function ParleyApp() {
                   }
                 >
                   <strong lang={language}>{appLanguageNames[language]}</strong>
-                  <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2.4} />
+                  <HugeiconsIcon className="mirror" icon={ArrowRight01Icon} strokeWidth={2.4} />
                 </button>
               ))}
             {screen === "home" && (
@@ -633,7 +635,7 @@ function ParleyApp() {
                     <strong>{cities[city].names[appLanguage]}</strong>
                     <span>{t("for {city}", { city: cities[city].city })}</span>
                   </span>
-                  <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2.4} />
+                  <HugeiconsIcon className="mirror" icon={ArrowRight01Icon} strokeWidth={2.4} />
                 </button>
               ))}
           </section>

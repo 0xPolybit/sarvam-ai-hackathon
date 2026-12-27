@@ -16,6 +16,7 @@ for (const home of languageOrder)
       }, { route, home });
       await page.reload();
       await expect(page.locator("html"), route).toHaveAttribute("lang", home);
+      await expect(page.locator("html"), route).toHaveAttribute("dir", home === "ur" ? "rtl" : "ltr");
       await page.locator(".dock .primary").click();
       await expect(page.locator(`[lang="${target}"]`).first(), route).toBeVisible();
 
