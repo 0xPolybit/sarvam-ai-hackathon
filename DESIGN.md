@@ -49,7 +49,7 @@ Animate only position, scale, opacity and clipping. Keep anything that repeats u
 
 ## Moving to React Native
 
-There is no native app yet. The web app is built so the screens can be rewritten part by part without redesigning them. Layout is flex only, with no CSS grid, gradients or drawn pseudo-elements.
+There is no native app yet. The web app is built so the screens can be rewritten part by part without redesigning them. Layout is mostly flex, with no drawn pseudo-elements. React Native has no CSS grid, so rewrite the grids as flex: most only stack or center their children, and the language, chapter and ticket grids become wrapping rows. The small ticket notches use radial gradients, so draw them with `react-native-svg`.
 
 | Here | In React Native |
 | --- | --- |
@@ -61,6 +61,6 @@ There is no native app yet. The web app is built so the screens can be rewritten
 | `.key` | `Pressable` with `borderBottomWidth` that changes while pressed |
 | `.dock`, `nav` | Fixed footer `View` and a bottom tab navigator |
 | `@hugeicons/react` | `@hugeicons/react-native`, with the same `core-free-icons` |
-| Baloo from Fontsource | `@expo-google-fonts/baloo-2`, `baloo-da-2`, `baloo-tamma-2` |
+| Baloo from Fontsource | `@expo-google-fonts/baloo-2`, `baloo-da-2`, `baloo-tamma-2`, `baloo-bhai-2`, `baloo-bhaina-2`, `baloo-bhaijaan-2`, `baloo-chettan-2`, `baloo-tammudu-2`, `baloo-thambi-2` |
 
 React Native has no font fallback list, so choose the font from the text's language using `font` in the tokens.
