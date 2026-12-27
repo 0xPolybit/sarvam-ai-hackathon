@@ -37,6 +37,8 @@ export function CoachPhoto({
   const dialog = useRef<HTMLDialogElement>(null);
   const request = useRef<AbortController | null>(null);
   const [photo, setPhoto] = useState<File | null>(null);
+  const [crop, setCrop] = useState([0, 0, 0, 0]);
+  const image = useRef<HTMLImageElement>(null);
   const [preview, setPreview] = useState("");
   const [lines, setLines] = useState<string[] | null>(null);
   const [excluded, setExcluded] = useState<number[]>([]);
@@ -100,6 +102,7 @@ export function CoachPhoto({
   }
 
   function choose(file: File | null, kind: PhotoExampleKind | null = null) {
+    setCrop([0, 0, 0, 0]);
     setPhoto(file);
     setExample(kind);
     setExampleUsed(false);
@@ -118,10 +121,26 @@ export function CoachPhoto({
     setBusy(true);
     setError(null);
     try {
+      let body: Blob = photo;
+      if (crop.some(Boolean) && image.current) {
+        const source = image.current;
+        const [top, right, bottom, left] = crop;
+        const w = source.naturalWidth / 100;
+        const h = source.naturalHeight / 100;
+        const width = w * (100 - left - right);
+        const height = h * (100 - top - bottom);
+        const scale = Math.min(1, 1800 / Math.max(width, height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
+        canvas.getContext("2d")!.drawImage(source, left * w, top * h, width, height, 0, 0, canvas.width, canvas.height);
+        body = await new Promise<Blob>((resolve, reject) =>
+          canvas.toBlob(blob => blob ? resolve(blob) : reject(), "image/jpeg", 0.9));
+      }
       const response = await fetch("/api/read-photo", {
         method: "POST",
-        headers: { "content-type": photo.type },
-        body: photo,
+        headers: { "content-type": body.type },
+        body,
         signal: controller.signal,
       });
       if (!response.ok) throw new Error("Could not read photo");
@@ -249,11 +268,22 @@ export function CoachPhoto({
         </label>}
         {preview && !talking && (
           <img
+            ref={image}
+            style={{ clipPath: "inset(" + crop.join("% ") + "%)" }}
             className="coach-photo-preview"
             src={preview}
             alt={t("Selected photo")}
           />
         )}
+        {preview && !example && !lines && <details className="local-tip">
+          <summary>{t("Crop photo")}</summary>
+          {["↑", "→", "↓", "←"].map((side, i) => <label key={side} className="photo-line" dir="ltr">
+            {side}
+            <input type="range" min={0} max={45} step={1} disabled={busy} value={crop[i]}
+              onChange={event => setCrop(crop.map((v, j) => i === j ? Number(event.target.value) : v))} />
+            {crop[i]}%
+          </label>)}
+        </details>}
         {!lines && !lesson && (
           <>
             <p className="coach-photo-note">
