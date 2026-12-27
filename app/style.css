@@ -2040,6 +2040,14 @@ input:focus-visible {
 }
 .practice-week span { border-radius: 8px; padding-block: 8px; background: var(--soft); }
 .practice-week [data-active="true"] { background: var(--greenSoft); }
+.route-preview {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: var(--space-sm);
+  gap: var(--space-sm);
+  overflow-wrap: anywhere;
+}
 .quick-actions {
   display: flex;
   gap: var(--space-sm);

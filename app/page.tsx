@@ -624,6 +624,20 @@ function ParleyApp() {
                 })}
               </div>
             )}
+            {screen === "city" && <details className="local-tip">
+              <summary>{t("Suggested from languages you know")}</summary>
+              {[...parley.availableRoutes].map(([city, home]) => (
+                <div className="route-preview" key={city}>
+                  <div>
+                    <strong>{cities[home].names[appLanguage]} → {cities[city].names[appLanguage]}</strong>
+                    <p lang={city} dir="auto">{cities[city].morning.native}</p>
+                    <p>{cities[city].morning.roman}</p>
+                  </div>
+                  <Listen language={city} text={cities[city].morning.native}
+                    label={t("Listen") + ": " + cities[city].names[appLanguage]} onPlay={sound.replay} />
+                </div>
+              ))}
+            </details>}
             {screen === "city" &&
               [...parley.availableRoutes.keys()].map((city) => (
                 <button
