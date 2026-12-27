@@ -54,6 +54,30 @@ test("a preferred mission can be started without completing the previous stops",
   await expect(page.getByRole("dialog")).toContainText("Order breakfast");
 });
 
+test("street mode sends a challenge, keeps hints optional and saves a local line", async ({ page }) => {
+  await page.route("**/api/speak", route => route.abort());
+  await page.route("**/api/situation", route => {
+    const body = route.request().postDataJSON();
+    if (body.turns.length) expect(body.challenge).toBe(true);
+    return route.fulfill({ json: { reply: {
+      line: "ಹೇಗಿದ್ದೀರಿ?", meaning: "How are you?", roman: "Hegiddiri?", clue: "Say how you feel.",
+      outcome: body.turns.length ? "success" : "continue", feedback: "",
+    } } });
+  });
+  const dialog = page.getByRole("dialog");
+  await dialog.locator(".phrase-open").first().click();
+  await dialog.getByText("Practise this").click();
+  await dialog.getByText("Street level").click();
+  await expect(dialog.getByText("How are you?")).not.toBeVisible();
+  await dialog.getByText("Hint", { exact: true }).click();
+  await expect(dialog.getByText("Say how you feel.")).toBeVisible();
+  await dialog.getByText("Save phrase").click();
+  await dialog.getByLabel("Answer").fill("ಚೆನ್ನಾಗಿದ್ದೇನೆ");
+  await dialog.getByRole("button", { name: "Send" }).click();
+  await expect(dialog.getByText("Continue")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("parley-hi-revisit"))).toContain("Hegiddiri?");
+});
+
 test("free text becomes a reusable translated phrase", async ({ page }) => {
   await page.route("**/api/coach", route => route.fulfill({ json: {
     reply: { kind: "translation", language: "kn", text: "ನೀರು ಬೇಕು", pronunciation: "Neeru beku" },
