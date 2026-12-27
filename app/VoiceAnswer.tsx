@@ -26,11 +26,13 @@ export function VoiceAnswer({
   disabled = false,
   onResult,
   retryGoal,
+  onActiveChange,
   t,
 }: {
   language: string;
   disabled?: boolean;
   onResult: (transcript: string) => boolean | void;
+  onActiveChange?: (active: boolean) => void;
   retryGoal?: { native: string; meaning: string };
   t: (
     message: Parameters<typeof translate>[1],
@@ -38,6 +40,9 @@ export function VoiceAnswer({
   ) => string;
 }) {
   const [state, setState] = useState<VoiceState>("idle");
+  useEffect(() => {
+    onActiveChange?.(state !== "idle");
+  }, [state, onActiveChange]);
   const [hint, setHint] = useState("");
   const speechRequest = useRef<AbortController | null>(null);
   const hintRequest = useRef<AbortController | null>(null);

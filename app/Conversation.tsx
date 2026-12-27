@@ -30,10 +30,14 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
   const [turns, setTurns] = useState<StreetTurn[]>([]);
   const [reply, setReply] = useState<StreetReply | null>(null);
   const [draft, setDraft] = useState("");
+  const [listening, setListening] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [audio, setAudio] = useState("");
   const [audioFailed, setAudioFailed] = useState(false);
+  useEffect(() => {
+    if (listening || busy) player.current?.pause();
+  }, [listening, busy]);
   const succeeded = reply?.outcome === "success";
   const outOfTurns = !succeeded && turns.length === streetTurnLimit;
 
@@ -132,8 +136,8 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
             <strong lang={target} dir="auto">{reply.line}</strong>
             <p dir="auto">{reply.meaning}</p>
           </div>
-          <audio ref={player} src={sound && audio ? audio : undefined} autoPlay />
-          {sound && audio && <button type="button" className="key" onClick={() => {
+          <audio ref={player} src={sound && audio ? audio : undefined} autoPlay={!listening && !busy} />
+          {sound && audio && <button type="button" className="key" disabled={listening || busy} onClick={() => {
             void player.current?.play().catch(() => setAudioFailed(true));
           }}>{t("Listen")}</button>}
           {audioFailed && sound && <p role="status">{t("Audio unavailable")}</p>}
@@ -168,14 +172,14 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
       )}
       {reply && !succeeded && !outOfTurns && (
         <>
-          <VoiceAnswer key={turns.length} language={target} disabled={busy} t={t} onResult={send} />
+          <VoiceAnswer key={turns.length} language={target} disabled={busy} t={t} onActiveChange={setListening} onResult={send} />
           <form onSubmit={(event) => {
             event.preventDefault();
-            send(draft);
+            if (!listening) send(draft);
           }}>
             <input value={draft} maxLength={300} dir="auto" lang={target} aria-label={t("Answer")}
-              disabled={busy} onChange={(event) => setDraft(event.target.value)} />
-            <button className="key" disabled={busy || !draft.trim()}>{t("Send")}</button>
+              disabled={busy || listening} onChange={(event) => setDraft(event.target.value)} />
+            <button className="key" disabled={busy || listening || !draft.trim()}>{t("Send")}</button>
           </form>
         </>
       )}

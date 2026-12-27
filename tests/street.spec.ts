@@ -29,6 +29,27 @@ test("Street Challenge reacts to an open reply and saves a ticket", async ({ pag
   expect(await page.evaluate(() => localStorage.getItem("parley-hi-street-market"))).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });
 
+test("Street Challenge keeps typing and recording separate", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("parley", "hi"));
+  await page.route("**/api/speak", route => route.abort());
+  await page.route("**/api/stt", route => route.abort());
+  await page.route("**/api/situation", route => route.fulfill({ json: { reply: {
+    line: "ಸರಿ?", meaning: "Okay?", feedback: "", outcome: "continue",
+  } } }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Chapters", exact: true }).click();
+  await page.getByRole("button", { name: "Street Challenge", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Street Challenge" });
+  const answer = dialog.getByRole("textbox");
+  await answer.fill("ಸರಿ");
+  await dialog.locator(".voice-button").click();
+  await expect(answer).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "Send", exact: true })).toBeDisabled();
+  await dialog.getByRole("button", { name: "Tap to stop" }).click();
+  await expect(answer).toBeEnabled();
+  await expect(answer).toHaveValue("ಸರಿ");
+});
+
 test("Explore switches the destination and opens its own challenge", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("parley", "hi"));
   await page.route("**/api/situation", (route) => {
