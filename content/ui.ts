@@ -42,6 +42,9 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Phrases to revisit": ["दोहराने के लिए वाक्यांश", "আবার দেখার বাক্যাংশ"],
+  "You said": ["आपने कहा", "আপনি বলেছিলেন"],
+  "Show the phrase": ["वाक्यांश दिखाएँ", "বাক্যাংশটি দেখান"],
   "Your first day in {city}": ["{city} में आपका पहला दिन", "{city}-এ আপনার প্রথম দিন"],
   "Handle five everyday moments in {language}.": ["रोज़मर्रा के पाँच मौके {language} में सँभालें।", "রোজকার পাঁচটি মুহূর্ত {language} ভাষায় সামলান।"],
   "Find an auto": ["ऑटो ढूँढें", "অটো খুঁজুন"],

@@ -2105,3 +2105,41 @@ main.day .sound-toggle {
   flex: 1;
   min-width: 0;
 }
+.revisits,
+.revisits ul {
+  display: grid;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.revisits li {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+.revisits li > .key {
+  justify-content: center;
+}
+.revisit-phrase {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.revisit-phrase > div {
+  display: grid;
+  min-width: 0;
+}
+.revisit-phrase strong {
+  font: var(--type-heading);
+}
+.revisits .listen {
+  background: var(--surface);
+}
+.revisits .link {
+  justify-self: center;
+}

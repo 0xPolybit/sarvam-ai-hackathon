@@ -49,6 +49,7 @@ import { VoiceRide } from "./VoiceRide";
 import { ExploreCity } from "./ExploreCity";
 import { FirstDay, FirstDayCard } from "./FirstDay";
 import { CultureGuide } from "./CultureGuide";
+import { Revisits } from "./Revisits";
 import { Passport } from "./Passport";
 
 const greetings = {
@@ -942,6 +943,8 @@ function ParleyApp() {
           <Passport key={lang + target + appLanguage} city={route.city} target={target}
             language={appLanguage} routeKey={"parley-" + routeKeyFor(lang, target)}
             chapterDone={parley.chapterDone} sound={sound.enabled} t={t} />
+          <Revisits key={"revisits-" + lang + target} target={target} routeKey={"parley-" + routeKeyFor(lang, target)}
+            say={sound.say} play={sound.play} t={t} />
           {earned.length === 0 && (
             <div className="empty">
               <Pom size={132} mood="think" />

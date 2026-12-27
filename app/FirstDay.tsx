@@ -5,6 +5,7 @@ import { chapterStops, type Chapter } from "../content/chapters";
 import type { LanguageCode, RouteInfo } from "../content/languages";
 import type { AppLanguage, translate } from "../content/ui";
 import { firstDayDone, missionOrder, missions, readFirstDay, saveMission, type Mission, type MissionResult } from "../lib/firstDay";
+import { readRevisits } from "../lib/revisit";
 import { Conversation } from "./Conversation";
 import { Listen } from "./Listen";
 import { PhraseCheck, type PrepPhrase } from "./PhraseCheck";
@@ -97,6 +98,10 @@ export function FirstDay({ route, target, language, routeKey, ride, sound, say, 
                 <dd>{missionOrder.reduce((sum, item) => sum + (day[item]?.replies ?? 0), 0)}</dd>
                 <dt>{t("Replies you gave")}</dt>
               </div>
+              <div>
+                <dd>{readRevisits(routeKey).length}</dd>
+                <dt>{t("Phrases to revisit")}</dt>
+              </div>
             </dl>
           </div>
         ) : (
@@ -168,7 +173,7 @@ export function FirstDay({ route, target, language, routeKey, ride, sound, say, 
             {(stage === "talk" || stage === "talked") && (
               <Conversation key={mission} vehicle={place.vehicle} mood={place.mood}
                 scene={{ stop: mission, earlier: (previous && day[previous]?.last) || "" }}
-                {...{ target, language, sound, t }}
+                {...{ target, language, routeKey, sound, t }}
                 success={nextButton}
                 failure={(
                   <button type="button" className="key" onClick={() => setStage("check")}>

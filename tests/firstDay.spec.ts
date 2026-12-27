@@ -45,7 +45,7 @@ test("a first day connects five conversations, remembers them, and stamps the pa
   expect(seen.map((call) => call.stop)).toEqual(["arrive", "auto", "fare", "breakfast", "room"]);
   expect(seen.map((call) => call.earlier)).toEqual(["", "ಉತ್ತರ 0", "ಉತ್ತರ 1", "ಉತ್ತರ 2", "ಉತ್ತರ 3"]);
   await expect(page.getByRole("heading", { name: "You got through your first day in Bengaluru!" })).toBeVisible();
-  await expect(page.locator(".day-summary dd")).toHaveText(["5/5", "5"]);
+  await expect(page.locator(".day-summary dd")).toHaveText(["5/5", "5", "0"]);
   await page.getByRole("button", { name: "Back to lessons" }).last().click();
   await page.getByRole("button", { name: "My phrases", exact: true }).click();
   await page.getByText("Parley Passport", { exact: true }).click();

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cities, type LanguageCode } from "../content/languages";
 import type { AppLanguage, translate } from "../content/ui";
+import { addRevisits } from "../lib/revisit";
 import { isStreetReply, streetTurnLimit, type StreetReply, type StreetTurn } from "../lib/street";
 import { Pom } from "./Pom";
 import { VoiceAnswer } from "./VoiceAnswer";
@@ -11,12 +12,13 @@ type Translate = (
 ) => string;
 
 /** One goal-driven exchange. It starts when mounted, so give it a new key to start over. */
-export function Conversation({ scene, vehicle, mood, target, language, sound, t, success, failure, onSuccess }: {
+export function Conversation({ scene, vehicle, mood, target, language, routeKey, sound, t, success, failure, onSuccess }: {
   scene: Record<string, unknown>;
   vehicle: Parameters<typeof Pom>[0]["vehicle"];
   mood: Parameters<typeof Pom>[0]["mood"];
   target: LanguageCode;
   language: AppLanguage;
+  routeKey: string;
   sound: boolean;
   t: Translate;
   success: React.ReactNode;
@@ -93,6 +95,8 @@ export function Conversation({ scene, vehicle, mood, target, language, sound, t,
       setTurns(next);
       setReply(reply);
       setDraft("");
+      if (reply.better)
+        addRevisits(routeKey, [{ ...reply.better, said: next.at(-1)?.reply, tip: reply.feedback }]);
       if (reply.outcome === "success") onSuccess(next);
     } catch {
       if (!controller.signal.aborted) setFailed(true);

@@ -36,7 +36,7 @@ export function StreetChallenge({ stop, target, language, routeKey, sound, t, on
             </div>
             <p><strong>{t("Your goal")}</strong> · {t(place.goal)}</p>
             <Conversation scene={{ stop }} vehicle={place.vehicle} mood={place.mood}
-              {...{ target, language, sound, t }}
+              {...{ target, language, routeKey, sound, t }}
               success={<p role="status">{t("Street ticket earned!")}</p>}
               onSuccess={() => {
                 const day = streetDay();

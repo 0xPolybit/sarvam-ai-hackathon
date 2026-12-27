@@ -1,5 +1,6 @@
+import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { VolumeUpIcon } from "@hugeicons/core-free-icons";
+import { VolumeOffIcon, VolumeUpIcon } from "@hugeicons/core-free-icons";
 import { phraseAudio } from "../lib/audio";
 
 export function Listen({
@@ -26,6 +27,56 @@ export function Listen({
       }}
     >
       <HugeiconsIcon icon={VolumeUpIcon} size={20} strokeWidth={2.2} />
+    </button>
+  );
+}
+
+/** For wording with no saved recording. Generates the clip once, on the first tap. */
+export function SpeakText({ language, text, label, unavailable, onPlay }: {
+  language: string;
+  text: string;
+  label: string;
+  unavailable: string;
+  onPlay: (src: string) => void;
+}) {
+  const [state, setState] = useState<"idle" | "loading" | "failed">("idle");
+  const clip = useRef("");
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => {
+    request.current?.abort();
+    if (clip.current) URL.revokeObjectURL(clip.current);
+  }, []);
+
+  if (phraseAudio(language, text)) return <Listen {...{ language, text, label, onPlay }} />;
+
+  async function play() {
+    if (clip.current) return onPlay(clip.current);
+    const controller = new AbortController();
+    request.current = controller;
+    setState("loading");
+    try {
+      const response = await fetch("/api/speak", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text, language }),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12_000)]),
+      });
+      if (!response.ok) throw new Error("Audio unavailable");
+      const blob = await response.blob();
+      if (controller.signal.aborted) return;
+      clip.current = URL.createObjectURL(blob);
+      setState("idle");
+      onPlay(clip.current);
+    } catch {
+      if (!controller.signal.aborted) setState("failed");
+    }
+  }
+
+  return (
+    <button type="button" className="listen" disabled={state === "loading"}
+      aria-label={state === "failed" ? unavailable : label} title={state === "failed" ? unavailable : undefined}
+      onClick={() => void play()}>
+      <HugeiconsIcon icon={state === "failed" ? VolumeOffIcon : VolumeUpIcon} size={20} strokeWidth={2.2} />
     </button>
   );
 }
