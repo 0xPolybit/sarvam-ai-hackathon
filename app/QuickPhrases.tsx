@@ -118,7 +118,16 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
       setOpen(true);
       dialog.current?.showModal();
     }}>{t("Quick phrases")}</button>
-    <dialog ref={dialog} className="ticket-dialog quick" aria-label={t("Quick phrases")}
+    <dialog ref={dialog} onKeyDown={event => {
+      if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey &&
+          !(event.target instanceof HTMLInputElement)) {
+        const search = dialog.current?.querySelector<HTMLInputElement>("input[type=search]");
+        if (search) {
+          event.preventDefault();
+          search.focus();
+        }
+      }
+    }} className="ticket-dialog quick" aria-label={t("Quick phrases")}
       onClose={() => { translating.current?.abort(); setStatus("idle"); sound.stop(); setOpen(false); setChecking(false); setReviewing(false); setRevealed(""); setTalk(false); setSelected(null); }}>
       {open && <>
         <div className="ticket-dialog-head">
@@ -183,6 +192,12 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
               </div>
             )}
             {selected.bridge && <p dir="auto">{selected.bridge}</p>}
+            {all.some(item => item.native === selected.native && item.group !== t("Saved for revision")) &&
+              <a className="link" target="_blank" rel="noreferrer"
+                href={"https://github.com/0xPolybit/sarvam-ai-hackathon/issues/new?" + new URLSearchParams({
+                  title: "Translation review · " + target + " / " + language,
+                  body: [selected.native, selected.roman, selected.meaning].join("\n"),
+                })}>{t("Report a translation")} ↗ GitHub</a>}
             <button className="key primary" onClick={() => { sound.stop(); setTalk(true); }}>{t("Practise this")}</button>
           </>}
         </> : <>
