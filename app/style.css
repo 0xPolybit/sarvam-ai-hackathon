@@ -2184,6 +2184,29 @@ main.day .sound-toggle {
   padding-block: var(--space-sm);
   border-bottom: 1px solid var(--soft);
 }
+.phrase-open {
+  text-align: start;
+  padding: 4px 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.show-phrase {
+  padding: 24px 16px;
+  border-radius: var(--radius-md);
+  background: var(--greenSoft);
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.show-phrase strong { font-size: clamp(30px, 9vw, 46px); line-height: 1.35; }
+@media (prefers-reduced-motion: no-preference) {
+  .show-phrase { animation: enter 200ms var(--ease-out); }
+}
 .quick article strong { font: var(--type-heading); }
 .quick article .icon { font-size: 24px; }
 .play-preferences {

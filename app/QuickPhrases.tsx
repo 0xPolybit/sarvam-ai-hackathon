@@ -6,6 +6,7 @@ import type { LanguageCode } from "../content/languages";
 import type { AppLanguage, translate } from "../content/ui";
 import { browserStorage } from "../lib/browserStorage";
 import { readRevisits } from "../lib/revisit";
+import { Conversation } from "./Conversation";
 import { SpeakText } from "./Listen";
 import type { PrepPhrase } from "./PhraseCheck";
 import type { useSound } from "./useSound";
@@ -22,6 +23,8 @@ type Props = {
 export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<PrepPhrase & { bridge: string } | null>(null);
+  const [talk, setTalk] = useState(false);
   const [query, setQuery] = useState("");
   const [onlyStars, setOnlyStars] = useState(false);
   const [topic, setTopic] = useState("");
@@ -62,7 +65,7 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
       dialog.current?.showModal();
     }}>{t("Quick phrases")}</button>
     <dialog ref={dialog} className="ticket-dialog quick" aria-label={t("Quick phrases")}
-      onClose={() => { sound.stop(); setOpen(false); }}>
+      onClose={() => { sound.stop(); setOpen(false); setTalk(false); setSelected(null); }}>
       {open && <>
         <div className="ticket-dialog-head">
           <h2>{t("Quick phrases")}</h2>
@@ -70,6 +73,28 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
             <HugeiconsIcon icon={Cancel01Icon} />
           </button>
         </div>
+        {selected ? <>
+          <button className="link" onClick={() => {
+            sound.stop();
+            if (talk) setTalk(false);
+            else setSelected(null);
+          }}>{t("Back")}</button>
+          {talk ? <Conversation scene={{ scene: { name: "Everyday conversation", goal: selected.meaning.slice(0, 180) } }}
+            target={target} language={language} routeKey={routeKey} t={t} sound={sound.enabled}
+            vehicle="auto" mood="happy" onSuccess={() => {}}
+            success={<button className="key primary" onClick={() => setTalk(false)}>{t("Continue")}</button>} />
+          : <>
+            <div className="show-phrase">
+              <strong lang={target} dir="auto">{selected.native}</strong>
+              <p dir="auto">{selected.roman}</p>
+              <SpeakText language={target} text={selected.native} label={t("Listen")}
+                unavailable={t("Audio unavailable")} onPlay={sound.replay} />
+            </div>
+            <h3 dir="auto">{selected.meaning}</h3>
+            {selected.bridge && <p dir="auto">{selected.bridge}</p>}
+            <button className="key primary" onClick={() => { sound.stop(); setTalk(true); }}>{t("Practise this")}</button>
+          </>}
+        </> : <>
         <input type="search" dir="auto" placeholder={t("Search phrases")} aria-label={t("Search phrases")}
           value={query} onChange={event => setQuery(event.target.value)} />
         <div className="play-preferences">
@@ -81,11 +106,14 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
         </div>
         {!results.length && <p role="status">{t("No matches")}</p>}
         {results.map((item, i) => <article key={item.native + i}>
-          <div>
+          <button className="phrase-open" onClick={() => {
+            setSelected(item);
+            dialog.current?.scrollTo(0, 0);
+          }}>
             <strong lang={target} dir="auto">{item.native}</strong>
             <p dir="auto">{item.roman}</p>
             <p dir="auto">{item.meaning}</p>
-          </div>
+          </button>
           <button className="icon" aria-label={t("Favourites") + ": " + item.roman}
             aria-pressed={stars.includes(item.native)} onClick={() => toggle(item.native)}>
             {stars.includes(item.native) ? "★" : "☆"}
@@ -93,6 +121,7 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
           <SpeakText language={target} text={item.native} label={t("Listen") + ": " + item.roman}
             unavailable={t("Audio unavailable")} onPlay={sound.replay} />
         </article>)}
+        </>}
       </>}
     </dialog>
   </>;
