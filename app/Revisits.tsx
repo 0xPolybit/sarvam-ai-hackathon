@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { LanguageCode } from "../content/languages";
 import type { translate } from "../content/ui";
 import { matchesAnswer, matchesSpeech } from "../lib/learning";
+import { recordReview } from "../lib/review";
 import { readRevisits, removeRevisit, type Revisit } from "../lib/revisit";
 import type { SoundEffect } from "../lib/useParley";
 import { SpeakText } from "./Listen";
@@ -22,6 +23,7 @@ export function Revisits({ target, routeKey, say, play, t }: {
   if (!items.length && !praise) return null;
 
   function finish(item: Revisit) {
+    recordReview(routeKey, item.phrase, true);
     play("correct");
     setItems(removeRevisit(routeKey, item.phrase));
     setPractising("");
@@ -62,7 +64,7 @@ export function Revisits({ target, routeKey, say, play, t }: {
   );
 }
 
-function Recall({ item, target, t, onRight, onMiss, onShow }: {
+export function Recall({ item, target, t, onRight, onMiss, onShow }: {
   item: Revisit;
   target: LanguageCode;
   t: T;

@@ -6,6 +6,8 @@ import type { LanguageCode } from "../content/languages";
 import type { AppLanguage, translate } from "../content/ui";
 import { browserStorage } from "../lib/browserStorage";
 import { readRevisits } from "../lib/revisit";
+import { recordReview, reviews } from "../lib/review";
+import { Recall } from "./Revisits";
 import { OfflinePack } from "./OfflinePack";
 import { Conversation } from "./Conversation";
 import { SpeakText } from "./Listen";
@@ -26,6 +28,8 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<PrepPhrase & { bridge: string } | null>(null);
   const [talk, setTalk] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+  const [revealed, setRevealed] = useState("");
   const [query, setQuery] = useState("");
   const [onlyStars, setOnlyStars] = useState(false);
   const [topic, setTopic] = useState("");
@@ -42,6 +46,14 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
     ...readRevisits(routeKey).map(item => ({ ...item, native: item.phrase,
       group: t("Saved for revision"), bridge: item.tip ?? "" })),
   ] : [];
+  const saved = reviews(routeKey);
+  const due = [...new Map(all.map(item => [item.native, item])).values()]
+    .filter(item => (saved.get(item.native)?.due ?? 0) <= Date.now())
+    .sort((a, b) => {
+      const rank = (text: string) => saved.has(text) ? 0 : stars.includes(text) ? 1 : 2;
+      return rank(a.native) - rank(b.native);
+    });
+  const current = due[0];
   const results = all.filter(item => (!topic || item.group === topic)
     && (!onlyStars || stars.includes(item.native))
     && [item.native, item.roman, item.meaning].some(value =>
@@ -66,7 +78,7 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
       dialog.current?.showModal();
     }}>{t("Quick phrases")}</button>
     <dialog ref={dialog} className="ticket-dialog quick" aria-label={t("Quick phrases")}
-      onClose={() => { sound.stop(); setOpen(false); setTalk(false); setSelected(null); }}>
+      onClose={() => { sound.stop(); setOpen(false); setReviewing(false); setRevealed(""); setTalk(false); setSelected(null); }}>
       {open && <>
         <div className="ticket-dialog-head">
           <h2>{t("Quick phrases")}</h2>
@@ -74,7 +86,25 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
             <HugeiconsIcon icon={Cancel01Icon} />
           </button>
         </div>
-        {selected ? <>
+        {reviewing ? <>
+          <button className="link" onClick={() => { setReviewing(false); setRevealed(""); }}>{t("Back")}</button>
+          <h3>{t("Daily review")} · {due.length}</h3>
+          {revealed ? <>
+            <strong lang={target} dir="auto">{revealed}</strong>
+            <button className="key" onClick={() => setRevealed("")}>{t("Continue")}</button>
+          </> : current ? <Recall key={current.native} item={{ ...current, phrase: current.native }}
+            target={target} t={t}
+            onRight={() => {
+              recordReview(routeKey, current.native, true);
+              setRevealed(current.native);
+              sound.play("correct");
+            }}
+            onMiss={() => { recordReview(routeKey, current.native, false); sound.play("retry"); }}
+            onShow={() => {
+              recordReview(routeKey, current.native, false);
+              setRevealed(current.native);
+            }} /> : <p role="status">{t("Nice work!")}</p>}
+        </> : selected ? <>
           <button className="link" onClick={() => {
             sound.stop();
             if (talk) setTalk(false);
@@ -96,6 +126,7 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
             <button className="key primary" onClick={() => { sound.stop(); setTalk(true); }}>{t("Practise this")}</button>
           </>}
         </> : <>
+        <button className="key" onClick={() => setReviewing(true)}>{t("Daily review")} · {due.length}</button>
         <input type="search" dir="auto" placeholder={t("Search phrases")} aria-label={t("Search phrases")}
           value={query} onChange={event => setQuery(event.target.value)} />
         <div className="play-preferences">
