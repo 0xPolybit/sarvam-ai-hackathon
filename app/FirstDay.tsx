@@ -77,7 +77,7 @@ export function FirstDay({ route, target, language, routeKey, ride, sound, say, 
     setDay(saveMission(routeKey, mission, result));
     setStage(result.talked ? "talked" : "checked");
   }
-  const previous = mission && missionOrder[missionOrder.indexOf(mission) - 1];
+  const previous = mission && missionOrder.slice(0, missionOrder.indexOf(mission)).reverse().find(item => day[item]?.last);
   const nextButton = (
     <button type="button" className="key primary" onClick={() => next ? open(next) : dialog.current?.close()}>
       {next ? `${t("Continue")}: ${t(missions[next].name)}` : t("Continue")}
@@ -112,6 +112,14 @@ export function FirstDay({ route, target, language, routeKey, ride, sound, say, 
             <p>{t("Handle five everyday moments in {language}.", { language: route.names[language] })}</p>
           </>
         )}
+        <details className="local-tip">
+          <summary>{t("Choose a mission")}</summary>
+          <div className="ticket-quiz">
+            {missionOrder.map(item => <button key={item} className="key" onClick={() => open(item)}>
+              {t(missions[item].goal)}
+            </button>)}
+          </div>
+        </details>
         <ol className="day-stops">
           {missionOrder.map((item, index) => {
             const state = day[item] ? "done" : item === next ? "now" : "locked";
