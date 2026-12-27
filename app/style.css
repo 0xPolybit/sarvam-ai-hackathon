@@ -2138,6 +2138,19 @@ main.day .sound-toggle {
 .conversation .coach-message[data-role="user"] {
   justify-self: end;
 }
+.turn-history summary {
+  padding-block: var(--space-md);
+  cursor: pointer;
+  font-weight: 700;
+}
+.turn-history > div {
+  display: grid;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-md);
+}
+.turn-history[open] + .coach-message[data-role="user"] {
+  display: none;
+}
 .conversation form {
   display: flex;
   flex-wrap: wrap;

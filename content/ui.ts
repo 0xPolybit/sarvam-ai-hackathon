@@ -292,6 +292,7 @@ export const messages = {
   ],
   "Next piece": ["अगला हिस्सा", "পরের অংশ"],
   "Starts with": ["इससे शुरू होता है", "এটি দিয়ে শুরু"],
+  "Conversation history": ["बातचीत का इतिहास", "কথোপকথনের ইতিহাস"],
   Answer: ["जवाब", "উত্তর"],
   "Latin letters or": ["रोमन लिपि या", "রোমান হরফ বা"],
   "I used this today": ["आज मैंने यह कहा", "আজ এটি বলেছি"],

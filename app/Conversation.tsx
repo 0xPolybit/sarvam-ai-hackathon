@@ -131,6 +131,17 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
       <Pom vehicle={vehicle} mood={succeeded ? "cheer" : outOfTurns ? "oops" : mood} size={72} />
       {reply && (
         <>
+          {turns.length > 0 && (
+            <details className="turn-history" key={turns.length}>
+              <summary>{t("Conversation history")} ({turns.length})</summary>
+              {turns.map((turn, index) => (
+                <div key={index} lang={target}>
+                  <p className="coach-message" dir="auto">{turn.line}</p>
+                  <p className="coach-message" data-role="user" dir="auto">{turn.reply}</p>
+                </div>
+              ))}
+            </details>
+          )}
           {turns.length > 0 && <p className="coach-message" data-role="user" lang={target} dir="auto">{turns.at(-1)?.reply}</p>}
           <div className="coach-message" aria-live="polite">
             <strong lang={target} dir="auto">{reply.line}</strong>

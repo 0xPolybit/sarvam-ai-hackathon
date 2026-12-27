@@ -26,6 +26,9 @@ test("Street Challenge reacts to an open reply and saves a ticket", async ({ pag
   await dialog.getByRole("textbox", { name: "Answer" }).fill("ಸ್ವಲ್ಪ ಕಡಿಮೆ ಮಾಡಿ");
   await dialog.getByRole("button", { name: "Send", exact: true }).click();
   await expect(dialog.getByText("Street ticket earned!")).toBeVisible();
+  await dialog.getByText("Conversation history (1)").click();
+  await expect(dialog.locator(".turn-history")).toContainText("ಇದು ನೂರು ರೂಪಾಯಿ.");
+  await expect(dialog.locator(".turn-history")).toContainText("ಸ್ವಲ್ಪ ಕಡಿಮೆ ಮಾಡಿ");
   expect(await page.evaluate(() => localStorage.getItem("parley-hi-street-market"))).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });
 
