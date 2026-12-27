@@ -42,6 +42,8 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Export progress": ["प्रगति निर्यात करें","অগ্রগতি রপ্তানি করুন"],
+  "Import progress": ["प्रगति आयात करें","অগ্রগতি আমদানি করুন"],
   "Minutes": ["मिनट","মিনিট"],
   "Crop photo": ["फ़ोटो काटें","ছবি কাটুন"],
   "Save lesson": ["पाठ सहेजें","পাঠ সংরক্ষণ করুন"],

@@ -7,6 +7,7 @@ import { browserStorage } from "../lib/browserStorage";
 import { firstDayDone, readFirstDay } from "../lib/firstDay";
 import { dailyStreetStop, streetDay, streetStops, type StreetStop } from "../lib/street";
 import { reviews } from "../lib/review";
+import { ProgressFile } from "./ProgressFile";
 import { Pom } from "./Pom";
 import { StreetChallenge } from "./StreetChallenge";
 
@@ -118,6 +119,7 @@ function PassportPages({ city, target, language, routeKey, chapterDone, sound, t
           : <p>{t("Reach a Street Challenge goal to earn a ticket.")}</p>}
         {achievements.length > 0 && <ul>{achievements.map((achievement) => <li key={achievement}>{t(achievement)}</li>)}</ul>}
       </div>
+      <ProgressFile {...{ routeKey, t }} />
       <div className="passport-record">
         <h3>{t("Daily challenge")} · {t(streetStops[stop].name)}</h3>
         <p>{t("Daily streak")} · {streak}</p>
