@@ -31,6 +31,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
   const [turns, setTurns] = useState<StreetTurn[]>([]);
   const [reply, setReply] = useState<StreetReply | null>(null);
   const [draft, setDraft] = useState("");
+  const [savedLine, setSavedLine] = useState("");
   const [listening, setListening] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -151,6 +152,11 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
                 <details><summary>{t("Show meaning")}</summary><p dir="auto">{reply.meaning}</p></details>}
             </div>
           </div>
+          {reply.roman && <button type="button" className="link" disabled={savedLine === reply.line}
+            onClick={() => {
+              addRevisits(routeKey, [{ phrase: reply.line, roman: reply.roman!, meaning: reply.meaning }]);
+              setSavedLine(reply.line);
+            }}>{t(savedLine === reply.line ? "Saved for revision" : "Save phrase")}</button>}
           <audio ref={player} src={sound && audio ? audio : undefined} autoPlay={!listening && !busy} />
           {sound && !audioFailed && <div className="play-preferences"><button type="button" className="key" disabled={!audio || listening || busy} onClick={() => {
             if (player.current) {
@@ -206,6 +212,10 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
               <button type="button" key={mode} className="chip" aria-pressed={level === mode}
                 disabled={busy || listening} onClick={() => setLevel(mode)}>{t(mode)}</button>)}
           </div>
+          {reply.clue && <details key={"hint-" + turns.length} className="local-tip">
+            <summary>{t("Hint")}</summary>
+            <p dir="auto">{reply.clue}</p>
+          </details>}
           <VoiceAnswer key={turns.length} language={target} disabled={busy} t={t} onActiveChange={setListening} onResult={send} />
           <form onSubmit={(event) => {
             event.preventDefault();

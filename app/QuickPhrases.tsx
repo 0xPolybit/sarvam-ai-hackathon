@@ -173,7 +173,7 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
                 addRevisits(routeKey, [{ phrase: selected.native, roman: selected.roman, meaning: selected.meaning }]);
                 setQuery("");
                 setSelected(null);
-              }}>{t("Save lesson")}</button>}
+              }}>{t("Save phrase")}</button>}
             {known && words && selected.native === words.join(" ") && (
               <div className="word-pairs">
                 {words.map((word, i) => <details key={word}>

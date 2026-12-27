@@ -62,6 +62,6 @@ test("free text becomes a reusable translated phrase", async ({ page }) => {
   await dialog.getByRole("searchbox").fill("I need water");
   await dialog.getByRole("button", { name: /Ask Coach/ }).click();
   await expect(dialog.locator(".show-phrase")).toContainText("ನೀರು ಬೇಕು");
-  await dialog.getByText("Save lesson").click();
+  await dialog.getByText("Save phrase").click();
   await expect(dialog.locator(".phrase-open").filter({ hasText: "Neeru beku" })).toHaveCount(1);
 });

@@ -31,6 +31,8 @@ export type StreetReply = {
   line: string;
   meaning: string;
   feedback: string;
+  roman?: string;
+  clue?: string;
   better?: Suggestion | null;
   hint?: StreetHint | null;
   outcome: "continue" | "success";
@@ -47,6 +49,8 @@ export function isStreetReply(value: unknown): value is StreetReply {
   const reply = value as Partial<StreetReply>;
   return shortText(reply.line) && shortText(reply.meaning) &&
     typeof reply.feedback === "string" && reply.feedback.length <= 300 &&
+    (reply.roman === undefined || shortText(reply.roman)) &&
+    (reply.clue === undefined || shortText(reply.clue)) &&
     (reply.better == null || isSuggestion(reply.better)) &&
     (reply.outcome === "continue" || reply.outcome === "success");
 }
