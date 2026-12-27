@@ -850,7 +850,11 @@ function ParleyApp() {
             </p>
             <FirstDayCard city={route.city} routeKey={"parley-" + routeKeyFor(lang, target)} t={t}
               onOpen={() => navigate("open", () => parley.show("day"))} />
-            {quickPhrases}
+            <div className="quick-actions">
+              {quickPhrases}
+              <CoachPhoto key={lang + target + appLanguage} target={target} language={appLanguage}
+                routeKey={"parley-" + routeKeyFor(lang, target)} sound={sound.enabled} say={sound.say} t={t} />
+            </div>
             {!beforeFirstTest && conversationButton}
             {chapter === "Getting around" && target === "hi" && completed.includes(rideStart) && (
               <VoiceRide t={t} enabled={sound.enabled} stopAudio={sound.stop} />

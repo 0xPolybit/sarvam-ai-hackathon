@@ -2030,6 +2030,24 @@ input:focus-visible {
   margin-top: var(--space-sm);
 }
 
+.quick-actions {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  margin-top: var(--space-md);
+}
+.quick-actions > .key {
+  flex: 1 1 120px;
+  font: var(--type-label);
+  padding-inline: 8px;
+  min-height: 48px;
+}
+main:is(.path, .book, .culture) .play-preferences .chip {
+  margin-inline-start: 0;
+  height: auto;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
 .hero > .day-card {
   width: 100%;
   margin-top: var(--space-md);
