@@ -820,6 +820,7 @@ nav [aria-current] svg {
   color: #fff;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .listen[aria-busy="true"] svg,
   .voice-button[data-state="checking"] svg {
     animation: spin 0.9s linear infinite;
   }

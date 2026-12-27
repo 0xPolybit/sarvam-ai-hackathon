@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { VolumeOffIcon, VolumeUpIcon } from "@hugeicons/core-free-icons";
+import { Loading03Icon, VolumeOffIcon, VolumeUpIcon } from "@hugeicons/core-free-icons";
 import { phraseAudio } from "../lib/audio";
 
 export function Listen({
@@ -44,10 +44,14 @@ export function SpeakText({ language, text, label, unavailable, onPlay }: {
   const [state, setState] = useState<"idle" | "loading" | "failed">("idle");
   const clip = useRef("");
   const request = useRef<AbortController | null>(null);
-  useEffect(() => () => {
-    request.current?.abort();
-    if (clip.current) URL.revokeObjectURL(clip.current);
-  }, []);
+  useEffect(() => {
+    setState("idle");
+    return () => {
+      request.current?.abort();
+      if (clip.current) URL.revokeObjectURL(clip.current);
+      clip.current = "";
+    };
+  }, [language, text]);
 
   if (phraseAudio(language, text)) return <Listen {...{ language, text, label, onPlay }} />;
 
@@ -75,10 +79,10 @@ export function SpeakText({ language, text, label, unavailable, onPlay }: {
   }
 
   return (
-    <button type="button" className="listen" disabled={state === "loading"}
+    <button type="button" className="listen" aria-busy={state === "loading"} disabled={state === "loading"}
       aria-label={state === "failed" ? unavailable : label} title={state === "failed" ? unavailable : undefined}
       onClick={() => void play()}>
-      <HugeiconsIcon icon={state === "failed" ? VolumeOffIcon : VolumeUpIcon} size={20} strokeWidth={2.2} />
+      <HugeiconsIcon icon={state === "loading" ? Loading03Icon : state === "failed" ? VolumeOffIcon : VolumeUpIcon} size={20} strokeWidth={2.2} />
     </button>
   );
 }
