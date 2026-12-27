@@ -42,6 +42,11 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "College": ["कॉलेज","কলেজ"],
+  "Work": ["काम","কাজ"],
+  "Travel": ["यात्रा","ভ্রমণ"],
+  "Moving here": ["यहाँ बसना","এখানে থাকা"],
+  "Visiting family": ["परिवार से मिलना","পরিবারের সঙ্গে দেখা"],
   "Suggested from languages you know": ["आपकी भाषाओं के आधार पर सुझाव","আপনার জানা ভাষার ভিত্তিতে পরামর্শ"],
   "Export progress": ["प्रगति निर्यात करें","অগ্রগতি রপ্তানি করুন"],
   "Import progress": ["प्रगति आयात करें","অগ্রগতি আমদানি করুন"],

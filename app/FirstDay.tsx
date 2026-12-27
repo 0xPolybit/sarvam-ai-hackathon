@@ -5,6 +5,7 @@ import { chapterStops, type Chapter } from "../content/chapters";
 import type { LanguageCode, RouteInfo } from "../content/languages";
 import type { AppLanguage, translate } from "../content/ui";
 import { firstDayDone, missionOrder, missions, readFirstDay, saveMission, type Mission, type MissionResult } from "../lib/firstDay";
+import { browserStorage } from "../lib/browserStorage";
 import { readRevisits } from "../lib/revisit";
 import { Conversation } from "./Conversation";
 import { Listen } from "./Listen";
@@ -49,7 +50,14 @@ export function FirstDay({ route, target, language, routeKey, ride, sound, say, 
   const [day, setDay] = useState(() => readFirstDay(routeKey));
   const [mission, setMission] = useState<Mission | null>(null);
   const [stage, setStage] = useState<"prepare" | "talk" | "talked" | "check" | "checked">("prepare");
-  const next = missionOrder.find((item) => !day[item]);
+  const priorities: Record<string, Mission[]> = {
+    College: ["room", "breakfast"], Work: ["auto", "room"], Travel: ["arrive", "fare"],
+    "Moving here": ["room", "auto"], "Visiting family": ["breakfast", "arrive"],
+  };
+  const planKey = routeKey + "-purpose";
+  const [purpose, setPurpose] = useState(() => browserStorage.getItem(planKey) ?? "");
+  const order = [...new Set([...(Object.hasOwn(priorities, purpose) ? priorities[purpose] : []), ...missionOrder])];
+  const next = order.find((item) => !day[item]);
   const finished = firstDayDone(day);
   const place = mission && missions[mission];
 
@@ -77,7 +85,7 @@ export function FirstDay({ route, target, language, routeKey, ride, sound, say, 
     setDay(saveMission(routeKey, mission, result));
     setStage(result.talked ? "talked" : "checked");
   }
-  const previous = mission && missionOrder.slice(0, missionOrder.indexOf(mission)).reverse().find(item => day[item]?.last);
+  const previous = mission && order.slice(0, order.indexOf(mission)).reverse().find(item => day[item]?.last);
   const nextButton = (
     <button type="button" className="key primary" onClick={() => next ? open(next) : dialog.current?.close()}>
       {next ? `${t("Continue")}: ${t(missions[next].name)}` : t("Continue")}
@@ -114,14 +122,22 @@ export function FirstDay({ route, target, language, routeKey, ride, sound, say, 
         )}
         <details className="local-tip">
           <summary>{t("Choose a mission")}</summary>
+          <div className="play-preferences">
+            {(["College", "Work", "Travel", "Moving here", "Visiting family"] as const).map(label =>
+              <button key={label} className="chip" aria-pressed={purpose === label} onClick={() => {
+                const choice = purpose === label ? "" : label;
+                setPurpose(choice);
+                browserStorage.setItem(planKey, choice);
+              }}>{t(label)}</button>)}
+          </div>
           <div className="ticket-quiz">
-            {missionOrder.map(item => <button key={item} className="key" onClick={() => open(item)}>
+            {order.map(item => <button key={item} className="key" onClick={() => open(item)}>
               {t(missions[item].goal)}
             </button>)}
           </div>
         </details>
         <ol className="day-stops">
-          {missionOrder.map((item, index) => {
+          {order.map((item, index) => {
             const state = day[item] ? "done" : item === next ? "now" : "locked";
             return (
               <li key={item}>
@@ -145,7 +161,7 @@ export function FirstDay({ route, target, language, routeKey, ride, sound, say, 
       </section>
       <div className="dock">
         <button type="button" className="key primary" onClick={() => next ? open(next) : onExit()}>
-          {next ? `${t(next === missionOrder[0] ? "Start" : "Continue")}: ${t(missions[next].name)}` : t("Back to lessons")}
+          {next ? `${t(next === order[0] ? "Start" : "Continue")}: ${t(missions[next].name)}` : t("Back to lessons")}
         </button>
       </div>
       <dialog className="ticket-dialog" ref={dialog} aria-label={place ? t(place.name) : undefined}
