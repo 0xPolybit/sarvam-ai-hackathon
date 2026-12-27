@@ -27,11 +27,13 @@ export function VoiceAnswer({
   onResult,
   retryGoal,
   onActiveChange,
+  compare = false,
   t,
 }: {
   language: string;
   disabled?: boolean;
   onResult: (transcript: string) => boolean | void;
+  compare?: boolean;
   onActiveChange?: (active: boolean) => void;
   retryGoal?: { native: string; meaning: string };
   t: (
@@ -43,6 +45,11 @@ export function VoiceAnswer({
   useEffect(() => {
     onActiveChange?.(state !== "idle");
   }, [state, onActiveChange]);
+  const level = useRef<HTMLMeterElement>(null);
+  const [recording, setRecording] = useState("");
+  useEffect(() => () => {
+    if (recording) URL.revokeObjectURL(recording);
+  }, [recording]);
   const [hint, setHint] = useState("");
   const speechRequest = useRef<AbortController | null>(null);
   const hintRequest = useRef<AbortController | null>(null);
@@ -109,6 +116,7 @@ export function VoiceAnswer({
         let sum = 0;
         for (const sample of samples) sum += sample * sample;
         const rms = Math.sqrt(sum / samples.length);
+        if (level.current) level.current.value = Math.min(1, rms * 8);
         const now = performance.now();
         const threshold = Math.max(0.015, noiseFloor * 3);
         if (rms > threshold) {
@@ -132,6 +140,11 @@ export function VoiceAnswer({
     if (!blob.size) {
       setState("idle");
       setMessage(t("Couldn't hear that. Try again."));
+      return;
+    }
+    if (compare) {
+      setRecording(URL.createObjectURL(blob));
+      setState("idle");
       return;
     }
     const extension = type.includes("mp4")
@@ -197,6 +210,7 @@ export function VoiceAnswer({
   }
 
   async function start() {
+    setRecording("");
     hintRequest.current?.abort();
     setHint("");
     setMessage("");
@@ -301,6 +315,8 @@ export function VoiceAnswer({
         />
         <span>{label}</span>
       </button>
+      {state === "recording" && <meter ref={level} min={0} max={1} aria-label={label} />}
+      {recording && <audio controls src={recording} aria-label={t("Listen")} />}
       {heard && (
         <p className="voice-heard" lang={language} aria-live="polite">
           <span>{t("Heard")}:</span> <b>{heard}</b>

@@ -10,6 +10,7 @@ import { recordReview, reviews } from "../lib/review";
 import { Recall } from "./Revisits";
 import { SkillCheck } from "./SkillCheck";
 import { OfflinePack } from "./OfflinePack";
+import { VoiceAnswer } from "./VoiceAnswer";
 import { Conversation } from "./Conversation";
 import { SpeakText } from "./Listen";
 import type { PrepPhrase } from "./PhraseCheck";
@@ -123,6 +124,8 @@ export function QuickPhrases({ ride, target, language, routeKey, sound, t }: Pro
                 unavailable={t("Audio unavailable")} onPlay={sound.replay} />
             </div>
             <h3 dir="auto">{selected.meaning}</h3>
+            <VoiceAnswer compare language={target} t={t} onResult={() => {}}
+              onActiveChange={active => { if (active) sound.stop(); }} />
             {selected.bridge && <p dir="auto">{selected.bridge}</p>}
             <button className="key primary" onClick={() => { sound.stop(); setTalk(true); }}>{t("Practise this")}</button>
           </>}

@@ -2153,6 +2153,16 @@ main.day .sound-toggle {
 .turn-history[open] + .coach-message[data-role="user"] {
   display: none;
 }
+.voice-answer meter {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--green);
+}
+.voice-answer audio {
+  display: block;
+  max-width: 100%;
+  margin: 8px auto;
+}
 .quick[open] {
   display: flex;
   flex-direction: column;
