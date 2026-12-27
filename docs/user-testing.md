@@ -22,6 +22,10 @@ Five people who have moved, or are about to move, to a city whose language they 
    3. Turn the example menu into a lesson and order something.
 4. **After (2 min).** Put the phone away. Ask the same 3 phrases again. Then ask "What annoyed you?" and "Would you use this before a real trip?"
 
+## Optional follow-up
+
+Ask the learner to find a fare phrase in Quick phrases, play it slowly, then say it without looking. Record whether they found the search and audio controls without a hint. The next day, ask for a lower fare in a different situation before reopening the app. Record delayed recall separately from the five-item in-app skill check. Keep automated walkthroughs separate from participant recordings.
+
 ## Results
 
 | # | Known → learning | Phone | Understood the purpose unaided | Setup time | Tasks finished alone | Phrases before → after | Where they got stuck | In their words |

@@ -23,12 +23,26 @@ Parley helps Indians practise real conversations in a new city's language, using
 
 The demo shows real app screens. The characters' replies were scripted for the recording, so it does not measure live model quality.
 
+[Watch the 20-second Quick phrases walkthrough](docs/video/quick-phrases.mp4). It shows a Hindi speaker finding a Kannada fare request and uncovering what each word means.
+
 ## Try Parley in 60 seconds
 
 1. [Open Parley](https://parley.swastikbiswas962.workers.dev/). It needs no account. Tap the language icon if you'd rather not use English.
 2. Pick a language you know, such as Hindi, then **Kannada for Bengaluru**. Follow the short “Good morning” lesson.
 3. On **Learn**, open **Your first day in Bengaluru** and start talking. Ask the way to the auto stand by voice or by typing.
-4. Open **Chapters → Read a photo → Menu → Read text → Practise this** to turn a menu into a conversation.
+4. Open **Learn → Read a photo → Menu → Read text → Practise this** to turn a menu into a conversation.
+
+## When you need a phrase right now
+
+Open **Quick phrases** from Learn or My phrases. Search for *Swalpa* or *Please lower it a little*. Tap the star to keep a favourite. Tap the phrase to show it in large type, hear the recording or practise with a character. On desktop, press `/` to focus search. If you need a new line, type your request and choose **Ask Coach**. Only this explicit action sends the search to Coach.
+
+- **Compare speech.** The microphone on the large phrase card records a local take for playback. Leaving that card releases it. Graded speaking exercises send audio to Sarvam. Slow playback and three-repeat preferences for course recordings are in My phrases.
+- **Pack for a trip.** Filter by topic or favourites and choose **Download offline**. Open the downloaded HTML file in a browser. It includes text and available course recordings. Generated lines without recorded clips are text only. The live app and AI still need a connection.
+- **Choose a goal.** Open First Day → Choose a mission. Pick a reason for travelling to change the order, or jump directly to an individual scene. Guided mode shows the meaning. Independent mode hides it until requested. Street level asks the character for a more challenging follow-up on the next turn.
+- **Make a photo lesson.** Crop your own upload before sending it. Correct the extracted text, select relevant lines and save a generated lesson locally. Reopen Read a photo to practise it again or delete it. The revision list keeps its own copy of suggested phrases.
+- **Review.** Quick phrases → Daily review prioritises due items and favourites. Choose a 5, 10 or 15 minute target, estimated at one phrase per minute. Correct recall schedules the phrase in 1, 3, 7, 14 and then 30 days. A missed or revealed answer becomes eligible again after a minute.
+- **Check your recall.** Skill check compares first and latest completed attempts on the same five ride prompts. Revealing the answer counts as a miss. This is a practice score, not a measure of fluency.
+- **Move progress.** In My phrases → Parley Passport, export a JSON file and import it on the same language route. Import replaces matching chapter, first-day, favourites, review and session-length records. The file excludes conversation transcripts, saved photos, street tickets and weekly activity. Keep it private because it contains learning history.
 
 ![The first-day map, a wording suggestion during fare bargaining, a lesson made from a menu, and the finished day](docs/screenshots/first-day.png)
 
@@ -153,13 +167,17 @@ Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](h
 
 Sarvam responses are mocked in these tests. They check what Parley does with a reply, not how good a live reply is.
 
+### Live checks on 28 December 2026
+
+Using the server functions and public examples, a Kannada fare request received a lower offer. An unrelated coffee request initially made the driver ask for a discount. After clarifying character roles, the driver repeated the fare and the conversation stayed open. Document AI read both lines of a synthetic English menu. A separate Kannada menu produced a lesson, and a synthesised Kannada request transcribed back with punctuation. These are individual checks, not learner results. One bus-stop translation had a questionable transliteration, so pronunciation text still needs review.
+
 ## Limitations
 
 - **Languages.** Many interface strings and some course explanations were drafted by machine. The [language review sheet](docs/language-review.md) tracks which languages a fluent speaker has checked. City notes and recipes are in English.
 - **Live replies.** A conversation can still contain an unnatural line. Treat it as practice, not as an authority on the language.
 - **Speech.** Recognition depends on the microphone, background noise, and accent. Typing works for every conversation.
 - **Urdu recordings** use a Hindi Bulbul voice with Hindi pronunciation text.
-- **Progress** lives in one browser and doesn't sync.
+- **Progress** stays in this browser unless you manually transfer a progress file. There is no automatic sync.
 - **Example photos** are drawn by the app. If Document AI can't read one, Parley says so and uses its saved text.
 
 ## Feature guide
