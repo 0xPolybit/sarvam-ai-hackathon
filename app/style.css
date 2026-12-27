@@ -2153,6 +2153,15 @@ main.day .sound-toggle {
 .turn-history[open] + .coach-message[data-role="user"] {
   display: none;
 }
+.play-preferences {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.play-preferences .chip[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
 .conversation form {
   display: flex;
   flex-wrap: wrap;

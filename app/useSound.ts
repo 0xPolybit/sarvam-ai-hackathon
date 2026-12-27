@@ -6,6 +6,8 @@ const preference = "parley-sound";
 
 export function useSound() {
   const [enabled, setEnabled] = useState(true);
+  const [speed, setSpeed] = useState(1);
+  const [repeat, setRepeat] = useState(false);
   const clips = useRef(new Map<string, HTMLAudioElement>());
   const current = useRef<HTMLAudioElement | null>(null);
   const queued = useRef<{ src: string; controller: AbortController } | null>(null);
@@ -34,10 +36,17 @@ export function useSound() {
     }
     current.current?.pause();
     current.current = clip;
+    const speech = !src.startsWith("/sounds/");
+    clip.playbackRate = speech ? speed : 1;
+    let remaining = speech && repeat ? 2 : 0;
+    clip.onended = () => {
+      if (current.current === clip && remaining-- > 0)
+        void clip.play().catch(() => { /* Playback can be interrupted by navigation. */ });
+    };
     clip.currentTime = 0;
     // A blocked or interrupted sound must never interrupt practice.
     void clip.play().catch(() => {});
-  }, [clearQueue]);
+  }, [clearQueue, speed, repeat]);
 
   const play = useCallback(
     (effect: SoundEffect) => {
@@ -73,5 +82,5 @@ export function useSound() {
     setEnabled(!enabled);
   }, [enabled, stop]);
 
-  return { enabled, toggle, play, say, replay: start, stop };
+  return { speed, setSpeed, repeat, setRepeat, enabled, toggle, play, say, replay: start, stop };
 }

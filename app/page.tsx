@@ -951,6 +951,12 @@ function ParleyApp() {
       {screen === "book" && (
         <section className="content">
           <h1>{t("My phrases")}</h1>
+          <div className="play-preferences" role="group" aria-label={t("Listen")}>
+            <button className="chip" aria-pressed={sound.speed !== 1}
+              onClick={() => sound.setSpeed(sound.speed === 1 ? 0.75 : 1)}>{t("Listen")} · 0.75×</button>
+            <button className="chip" aria-pressed={sound.repeat}
+              onClick={() => sound.setRepeat(!sound.repeat)}>↻ 3×</button>
+          </div>
           <Passport key={lang + target + appLanguage} city={route.city} target={target}
             language={appLanguage} routeKey={"parley-" + routeKeyFor(lang, target)}
             chapterDone={parley.chapterDone} sound={sound.enabled} t={t} />
