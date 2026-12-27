@@ -30,7 +30,7 @@ export function ExploreCity({ city, target, language, routeKey, sound, say, t }:
   const entries = chapterStops(target, prep.chapter);
 
   return (
-    <section className="chapter-library city-explore" aria-labelledby="explore-title">
+    <section className="city-explore" aria-labelledby="explore-title">
       <h2 id="explore-title">{t("Explore the City")}</h2>
       <p>{city}</p>
       <div className="city-stops" role="group" aria-label={t("Explore the City")}>

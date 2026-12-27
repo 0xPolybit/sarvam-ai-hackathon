@@ -11,6 +11,16 @@ export const streetStops = {
 export type StreetStop = keyof typeof streetStops;
 export const streetTurnLimit = 4;
 
+export function streetDay(date = new Date()) {
+  return date.toLocaleDateString("sv-SE");
+}
+
+export function dailyStreetStop(day = streetDay()): StreetStop {
+  const stops = Object.keys(streetStops) as StreetStop[];
+  const dayNumber = Date.parse(day) / 86_400_000;
+  return stops[dayNumber % stops.length];
+}
+
 export type StreetReply = {
   line: string;
   meaning: string;

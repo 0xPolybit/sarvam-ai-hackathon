@@ -42,6 +42,19 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Parley Passport": ["पार्ले पासपोर्ट", "পার্লে পাসপোর্ট"],
+  "Chapter stamps": ["अध्याय की मुहरें", "অধ্যায়ের সিল"],
+  "Street tickets": ["चुनौती के टिकट", "চ্যালেঞ্জের টিকিট"],
+  "Daily challenge": ["आज की चुनौती", "আজকের চ্যালেঞ্জ"],
+  "Daily streak": ["लगातार दिन", "টানা দিনের হিসাব"],
+  "Daily challenge complete": ["आज की चुनौती पूरी हुई", "আজকের চ্যালেঞ্জ সম্পূর্ণ"],
+  "Finish a chapter to earn your first stamp.": ["पहली मुहर के लिए एक अध्याय पूरा करें।", "প্রথম সিল পেতে একটি অধ্যায় শেষ করুন।"],
+  "Reach a Street Challenge goal to earn a ticket.": ["टिकट पाने के लिए चुनौती का लक्ष्य पूरा करें।", "টিকিট পেতে চ্যালেঞ্জের লক্ষ্য পূরণ করুন।"],
+  "Bargaining Master": ["मोलभाव के उस्ताद", "দরদামের ওস্তাদ"],
+  "Local Regular": ["शहर के जानकार", "শহরের চেনা মুখ"],
+  "Found My Way": ["रास्ता मिल गया", "পথ খুঁজে পেলাম"],
+  "Download passport card": ["पासपोर्ट कार्ड डाउनलोड करें", "পাসপোর্ট কার্ড ডাউনলোড করুন"],
+  "Couldn’t create the passport card.": ["पासपोर्ट कार्ड नहीं बन सका।", "পাসপোর্ট কার্ড তৈরি করা যায়নি।"],
   "Explore the City": ["शहर घूमें", "শহর ঘুরে দেখুন"],
   "Phrases to try": ["काम के वाक्य", "কাজের বাক্য"],
   "Street Challenge": ["बाज़ार की चुनौती", "পথের চ্যালেঞ্জ"],

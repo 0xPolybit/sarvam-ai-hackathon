@@ -46,3 +46,42 @@ test("Explore switches the destination and opens its own challenge", async ({ pa
   await page.getByRole("button", { name: "Street Challenge", exact: true }).click();
   await expect(page.getByText("Do you have a ticket?")).toBeVisible();
 });
+
+test("Passport shows chapter stamps and keeps a daily streak after reload", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("parley", "hi");
+    localStorage.setItem("parley-sound", "off");
+    localStorage.setItem("parley-hi-Customs", JSON.stringify({ completed: Array.from({ length: 12 }, (_, i) => i) }));
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    localStorage.setItem("parley-hi-street-day-" + yesterday.toLocaleDateString("sv-SE"), "1");
+  });
+  await page.route("**/api/situation", (route) => {
+    const { turns } = route.request().postDataJSON();
+    return route.fulfill({ json: { reply: {
+      line: "ಸರಿ!", meaning: "All right!", feedback: turns.length ? "A clear reply." : "",
+      outcome: turns.length ? "success" : "continue",
+    } } });
+  });
+  await page.goto("/");
+  const openPassport = async () => {
+    await page.getByRole("button", { name: "My phrases", exact: true }).click();
+    await page.getByText("Parley Passport", { exact: true }).click();
+  };
+  await openPassport();
+  await expect(page.getByText("Chapter stamps · 1/4")).toBeVisible();
+  await expect(page.getByText("Daily streak · 1")).toBeVisible();
+  await page.getByRole("button", { name: "Street Challenge", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Street Challenge" });
+  await dialog.getByRole("textbox", { name: "Answer" }).fill("ಧನ್ಯವಾದಗಳು");
+  await dialog.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(dialog.getByText("Street ticket earned!")).toBeVisible();
+  await page.reload();
+  await openPassport();
+  await expect(page.getByText("Street tickets · 1/4")).toBeVisible();
+  await expect(page.getByText("Daily streak · 2")).toBeVisible();
+  await expect(page.getByText("Daily challenge complete", { exact: true })).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download passport card" }).click();
+  expect((await download).suggestedFilename()).toBe("parley-passport.png");
+});

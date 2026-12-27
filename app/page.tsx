@@ -47,6 +47,7 @@ import { Listen } from "./Listen";
 import { VoiceAnswer } from "./VoiceAnswer";
 import { VoiceRide } from "./VoiceRide";
 import { ExploreCity } from "./ExploreCity";
+import { Passport } from "./Passport";
 
 const greetings = {
   bn: "নমস্কার!",
@@ -922,6 +923,9 @@ function ParleyApp() {
       {screen === "book" && (
         <section className="content">
           <h1>{t("My phrases")}</h1>
+          <Passport key={lang + target + appLanguage} city={route.city} target={target}
+            language={appLanguage} routeKey={"parley-" + routeKeyFor(lang, target)}
+            chapterDone={parley.chapterDone} sound={sound.enabled} t={t} />
           {earned.length === 0 && (
             <div className="empty">
               <Pom size={132} mood="think" />

@@ -3,20 +3,21 @@ import { useEffect, useRef, useState } from "react";
 import type { AppLanguage, translate } from "../content/ui";
 import type { LanguageCode } from "../content/languages";
 import { browserStorage } from "../lib/browserStorage";
-import { isStreetReply, streetStops, streetTurnLimit, type StreetReply, type StreetStop } from "../lib/street";
+import { dailyStreetStop, isStreetReply, streetDay, streetStops, streetTurnLimit, type StreetReply, type StreetStop } from "../lib/street";
 import { Pom } from "./Pom";
 import { VoiceAnswer } from "./VoiceAnswer";
 
 type Turn = { line: string; reply: string };
 type Translate = (label: Parameters<typeof translate>[1]) => string;
 
-export function StreetChallenge({ stop, target, language, routeKey, sound, t }: {
+export function StreetChallenge({ stop, target, language, routeKey, sound, t, onEarn }: {
   stop: StreetStop;
   target: LanguageCode;
   language: AppLanguage;
   routeKey: string;
   sound: boolean;
   t: Translate;
+  onEarn?: () => void;
 }) {
   const place = streetStops[stop];
   const dialog = useRef<HTMLDialogElement>(null);
@@ -85,9 +86,10 @@ export function StreetChallenge({ stop, target, language, routeKey, sound, t }: 
       setScene(reply);
       setDraft("");
       if (reply.outcome === "success") {
-        const day = new Date().toLocaleDateString("sv-SE");
+        const day = streetDay();
         browserStorage.setItem(`${routeKey}-street-${stop}`, day);
-        browserStorage.setItem(`${routeKey}-street-day-${day}`, "1");
+        if (dailyStreetStop(day) === stop) browserStorage.setItem(`${routeKey}-street-day-${day}`, "1");
+        onEarn?.();
       }
     } catch {
       if (!controller.signal.aborted) setFailed(true);

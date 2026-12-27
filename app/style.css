@@ -982,6 +982,45 @@ input:focus-visible {
 .book h1 {
   font: var(--type-display);
 }
+.passport {
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-lg);
+  background: var(--yellowSoft);
+}
+.passport > summary {
+  cursor: pointer;
+  font: var(--type-heading);
+  padding-block: var(--space-xs);
+}
+.passport-pages {
+  display: grid;
+  gap: var(--space-md);
+}
+.passport-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+}
+.passport-record {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.passport-record ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: 0;
+  list-style: none;
+}
+.passport-record li {
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--greenSoft);
+}
 .empty {
   flex: 1;
   display: flex;
@@ -1481,7 +1520,8 @@ input:focus-visible {
   }
 }
 
-.chapter-library {
+.chapter-library,
+.city-explore {
   background: var(--sky);
   padding: 10px clamp(14px, 4vw, 22px) 28px;
   flex: 1;
@@ -1767,7 +1807,8 @@ input:focus-visible {
   .chapter-card strong {
     padding-top: 10px;
   }
-  .chapter-library {
+  .chapter-library,
+  .city-explore {
     padding-bottom: 20px;
   }
   .stop-test {
