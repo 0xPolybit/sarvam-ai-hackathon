@@ -433,6 +433,35 @@ main:is(.home, .interface, .city, .sample, .name) [lang]:not([lang="en"]) {
   padding: 8px 12px;
   gap: var(--space-xs);
 }
+@media (max-height: 900px) {
+  .pitch + .hello {
+    min-height: 128px;
+  }
+  .pitch + .hello .pom {
+    width: 100px;
+    height: 100px;
+  }
+  .pitch + .hello .bubble {
+    padding: 5px 10px;
+    font: var(--type-body);
+    font-weight: 700;
+  }
+  .pitch + .hello :is([data-at="hi"], [data-at="kn"]) {
+    bottom: 68px;
+  }
+  .pitch + .hello [data-at="bn"] {
+    bottom: 96px;
+  }
+  .sheet:has(.language-grid) {
+    padding-block: 20px 12px;
+    gap: var(--space-sm);
+  }
+  .language-grid .choice {
+    min-height: 56px;
+    padding-block: 5px;
+    scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+}
 .language-grid .choice[aria-pressed="true"] {
   background: var(--greenSoft);
   border-color: var(--green);
