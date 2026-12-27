@@ -42,6 +42,8 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Explore the City": ["शहर घूमें", "শহর ঘুরে দেখুন"],
+  "Phrases to try": ["काम के वाक्य", "কাজের বাক্য"],
   "Street Challenge": ["बाज़ार की चुनौती", "পথের চ্যালেঞ্জ"],
   "Chai stall": ["चाय की दुकान", "চায়ের দোকান"],
   "Local market": ["स्थानीय बाज़ार", "স্থানীয় বাজার"],

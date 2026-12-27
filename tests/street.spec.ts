@@ -28,3 +28,21 @@ test("Street Challenge reacts to an open reply and saves a ticket", async ({ pag
   await expect(dialog.getByText("Street ticket earned!")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("parley-hi-street-market"))).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });
+
+test("Explore switches the destination and opens its own challenge", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("parley", "hi"));
+  await page.route("**/api/situation", (route) => {
+    expect(route.request().postDataJSON().stop).toBe("station");
+    return route.fulfill({ json: { reply: {
+      line: "ಟಿಕೆಟ್ ಇದೆಯೇ?", meaning: "Do you have a ticket?", feedback: "", outcome: "continue",
+    } } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Chapters", exact: true }).click();
+  await page.getByRole("button", { name: "Railway station", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Railway station", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByText("Phrases to try", { exact: true }).click();
+  await expect(page.locator(".city-stop-detail li")).toHaveCount(2);
+  await page.getByRole("button", { name: "Street Challenge", exact: true }).click();
+  await expect(page.getByText("Do you have a ticket?")).toBeVisible();
+});

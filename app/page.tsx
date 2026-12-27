@@ -46,7 +46,7 @@ import { Ticket } from "./Ticket";
 import { Listen } from "./Listen";
 import { VoiceAnswer } from "./VoiceAnswer";
 import { VoiceRide } from "./VoiceRide";
-import { StreetChallenge } from "./StreetChallenge";
+import { ExploreCity } from "./ExploreCity";
 
 const greetings = {
   bn: "নমস্কার!",
@@ -896,18 +896,16 @@ function ParleyApp() {
 
       {screen === "culture" && (
         <>
-        <ChapterGrid
-          chapterDone={parley.chapterDone}
-          t={t}
-          onSelect={(topic) =>
-            navigate("back", () => parley.selectChapter(topic))
-          }
-        />
-        <section className="content">
-          <StreetChallenge key={lang + target + appLanguage} stop="market" target={target}
+          <ChapterGrid
+            chapterDone={parley.chapterDone}
+            t={t}
+            onSelect={(topic) =>
+              navigate("back", () => parley.selectChapter(topic))
+            }
+          />
+          <ExploreCity key={lang + target + appLanguage} city={route.city} target={target}
             language={appLanguage} routeKey={"parley-" + routeKeyFor(lang, target)}
-            sound={sound.enabled} t={t} />
-        </section>
+            sound={sound.enabled} say={sound.say} t={t} />
         </>
       )}
 
