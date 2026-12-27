@@ -68,6 +68,7 @@ export async function POST(request: Request) {
     if (street) {
       const reply = await streetReply(client, {
         ...stop,
+        challenge: body.challenge === true,
         earlier: body.earlier,
         target,
         language,

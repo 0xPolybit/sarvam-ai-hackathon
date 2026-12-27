@@ -27,6 +27,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
 }) {
   const request = useRef<AbortController | null>(null);
   const player = useRef<HTMLAudioElement>(null);
+  const [level, setLevel] = useState<"Guided" | "Independent" | "Street level">("Guided");
   const [turns, setTurns] = useState<StreetTurn[]>([]);
   const [reply, setReply] = useState<StreetReply | null>(null);
   const [draft, setDraft] = useState("");
@@ -87,7 +88,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
       const response = await fetch("/api/situation", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "street", ...scene, target, language, turns: next }),
+        body: JSON.stringify({ action: "street", ...scene, target, language, turns: next, ...(level === "Street level" && { challenge: true }) }),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(28_000)]),
       });
       if (!response.ok) throw new Error("Challenge unavailable");
@@ -146,15 +147,28 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
           <div className="coach-message" aria-live="polite" aria-atomic="true">
             <div key={turns.length} className="turn-line">
               <strong lang={target} dir="auto">{reply.line}</strong>
-              <p dir="auto">{reply.meaning}</p>
+              {level === "Guided" ? <p dir="auto">{reply.meaning}</p> :
+                <details><summary>{t("Show meaning")}</summary><p dir="auto">{reply.meaning}</p></details>}
             </div>
           </div>
           <audio ref={player} src={sound && audio ? audio : undefined} autoPlay={!listening && !busy} />
-          {sound && !audioFailed && <button type="button" className="key" disabled={!audio || listening || busy} onClick={() => {
+          {sound && !audioFailed && <div className="play-preferences"><button type="button" className="key" disabled={!audio || listening || busy} onClick={() => {
+            if (player.current) {
+              player.current.playbackRate = 1;
+              player.current.currentTime = 0;
+            }
             void player.current?.play().catch((error) => {
               if (error.name !== "AbortError") setAudioFailed(true);
             });
-          }}>{t("Listen")}</button>}
+          }}>{t("Listen")}</button>
+          <button type="button" className="key" disabled={!audio || listening || busy} onClick={() => {
+            if (!player.current) return;
+            player.current.playbackRate = 0.75;
+            player.current.currentTime = 0;
+            void player.current.play().catch(error => {
+              if (error.name !== "AbortError") setAudioFailed(true);
+            });
+          }}>0.75×</button></div>}
           {audioFailed && sound && <p role="status">{t("Audio unavailable")}</p>}
           {(reply.hint || reply.feedback || reply.better) && (
             <div className="ticket-quiz-result" data-right={succeeded} role="status">
@@ -187,6 +201,11 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
       )}
       {reply && !succeeded && !outOfTurns && (
         <>
+          <div className="play-preferences">
+            {(["Guided", "Independent", "Street level"] as const).map(mode =>
+              <button type="button" key={mode} className="chip" aria-pressed={level === mode}
+                disabled={busy || listening} onClick={() => setLevel(mode)}>{t(mode)}</button>)}
+          </div>
           <VoiceAnswer key={turns.length} language={target} disabled={busy} t={t} onActiveChange={setListening} onResult={send} />
           <form onSubmit={(event) => {
             event.preventDefault();

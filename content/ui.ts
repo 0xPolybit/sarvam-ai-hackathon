@@ -42,6 +42,10 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Guided": ["मदद के साथ","সহায়তা নিয়ে"],
+  "Independent": ["अपने दम पर","নিজে নিজে"],
+  "Street level": ["असली बातचीत","বাস্তব কথোপকথন"],
+  "Show meaning": ["अर्थ दिखाएँ","অর্থ দেখুন"],
   "Edit text": ["टेक्स्ट बदलें","লেখা সম্পাদনা করুন"],
   "Skill check": ["कौशल जाँच","দক্ষতা যাচাই"],
   "First attempt": ["पहली कोशिश","প্রথম চেষ্টা"],
