@@ -54,6 +54,18 @@ const formats = {
 
 type Draft = Exclude<CoachReply, { kind: "answer" }>;
 
+function explicitEnglishTranslation(message: string, allowed: AppLanguage[]) {
+  const match = /^(?:how (?:do|can|should) i say|translate)\s+(.+?)\s+(?:in|into|to)\s+([a-z]+)[?.!]?$/i.exec(message.trim());
+  if (!match) return null;
+  const phrase = match[1].replace(/^["“‘']|["”’']$/g, "").trim();
+  if (!/^[a-z][a-z '\u2019,-]{0,119}[?.!]?$/i.test(phrase)) return null;
+  const requested = match[2].toLowerCase();
+  const output = allowed.find((code) =>
+    code !== "en" && cities[code].name.toLowerCase() === requested
+  );
+  return output ? { text: "", phrase, source: "en", language: output } : null;
+}
+
 export async function answerCoach(
   client: Pick<ReturnType<typeof createSarvamClient>, "coachIntent" | "chat" | "translate" | "transliterate">,
   history: CoachMessage[],
@@ -61,7 +73,7 @@ export async function answerCoach(
   target: LanguageCode,
   language: AppLanguage,
 ) {
-  const allowed = [home, target, language, "en"];
+  const allowed: AppLanguage[] = [home, target, language, "en"];
   const context = JSON.stringify({
     history: history.map(({ role, text }) => ({ role, text })),
     home: { code: home, name: cities[home].name },
@@ -70,10 +82,12 @@ export async function answerCoach(
     replyLanguage: language,
     allowedLanguageCodes: [...new Set(allowed)],
   });
-  const intent = await client.coachIntent(context);
+  // For explicit requests the target and copied phrase are already known.
+  const direct = explicitEnglishTranslation(history.at(-1)?.text ?? "", allowed);
+  const intent = direct ? "translation" : await client.coachIntent(context);
   if (intent === "unrelated") return null;
 
-  const generated = JSON.parse(
+  const generated = (direct ?? JSON.parse(
     await client.chat(
       scope + ` Return only JSON. For off-topic or mixed requests return {"refuse":true}. ` +
         "Use two-letter language codes, including or for Odia. No markdown, labels, or pronunciation in the text. " +
@@ -82,18 +96,18 @@ export async function answerCoach(
       480,
       true,
     ),
-  ) as { text?: unknown; language?: unknown; gloss?: unknown; phrase?: unknown; source?: unknown; refuse?: unknown } | null;
+  )) as { text?: unknown; language?: unknown; gloss?: unknown; phrase?: unknown; source?: unknown; refuse?: unknown } | null;
   if (!generated || generated.refuse === true) return null;
 
   const output = generated.language;
-  if (typeof output !== "string" || !allowed.includes(output)) return null;
+  if (typeof output !== "string" || !allowed.some((code) => code === output)) return null;
   let text = typeof generated.text === "string" ? generated.text.trim() : "";
   if (intent === "translation") {
     const { phrase, source } = generated;
     if (
       typeof phrase !== "string" || !phrase.trim() ||
       !history.some((message) => message.role === "user" && message.text.includes(phrase)) ||
-      typeof source !== "string" || !allowed.includes(source) || source === output
+      typeof source !== "string" || !allowed.some((code) => code === source) || source === output
     ) return null;
 
     // Keep the phrase-only translator available when the LLM supplies a source

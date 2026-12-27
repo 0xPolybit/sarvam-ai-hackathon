@@ -88,3 +88,28 @@ test("Coach refuses unrelated requests and withholds rejected or invalid drafts"
     assert.equal(replies.length, 0);
   }
 });
+
+test("explicit English translation uses the copied phrase and still requires review", async () => {
+  const translated = "ಧನ್ಯವಾದಗಳು";
+  for (const decision of ["ALLOW", "REFUSE"]) {
+    const result = await answerCoach({
+      coachIntent: async () => assert.fail("Explicit requests need no intent model"),
+      translate: async (...args) => {
+        assert.deepEqual(args, ["thank you", "en-IN", "kn-IN"]);
+        return translated;
+      },
+      chat: async (prompt, input) => {
+        assert.match(prompt, /Independently check BOTH/);
+        assert.equal(JSON.parse(input).candidate.text, translated);
+        return decision;
+      },
+      transliterate: async () => {
+        assert.equal(decision, "ALLOW");
+        return "Dhanyavadagalu";
+      },
+    }, history("How do I say “thank you” in Kannada?"), "hi", "kn", "en");
+    assert.deepEqual(result, decision === "ALLOW" ? {
+      kind: "translation", text: translated, pronunciation: "Dhanyavadagalu", language: "kn",
+    } : null);
+  }
+});
