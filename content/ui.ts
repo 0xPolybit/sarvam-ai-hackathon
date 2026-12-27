@@ -42,6 +42,12 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Servings": ["परोसने की मात्रा","পরিবেশনের পরিমাণ"],
+  "min": ["मिनट","মিনিট"],
+  "View recipe": ["विधि देखें","রেসিপি দেখুন"],
+  "Ingredients": ["सामग्री","উপকরণ"],
+  "Method": ["बनाने की विधि","রান্নার পদ্ধতি"],
+  "Recipe source": ["विधि का स्रोत","রেসিপির উৎস"],
   "City guide": ["शहर की सैर","শহরের গাইড"],
   "What do you want to visit?": ["आप कहाँ जाना चाहते हैं?","আপনি কোথায় যেতে চান?"],
   "All places": ["सभी जगहें","সব জায়গা"],

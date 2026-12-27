@@ -9,10 +9,17 @@ test("the city guide filters Bengaluru places and links to reviews", async ({ pa
   await expect(guide.getByRole("article")).toHaveCount(3);
   await guide.getByRole("button", { name: "Local food" }).click();
   await expect(guide.getByRole("heading", { name: "Mavalli Tiffin Rooms" })).toBeVisible();
-  await expect(guide.getByRole("article")).toHaveCount(1);
+  await expect(guide.getByRole("article")).toHaveCount(2);
   await expect(guide.getByRole("link", { name: "Map and reviews" }))
     .toHaveAttribute("href", /google\.com\/maps\/search\/\?api=1&query=Mavalli\+Tiffin\+Rooms.*Bengaluru/);
+  const recipe = guide.getByRole("article").filter({ has: page.getByRole("heading", { name: "Masala dosa" }) });
+  await expect(recipe.getByRole("img")).toBeVisible();
+  await expect.poll(() => recipe.getByRole("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await recipe.getByText("View recipe", { exact: true }).click();
+  await expect(recipe.getByRole("heading", { name: "Ingredients" })).toBeVisible();
+  await expect(recipe.getByRole("heading", { name: "Method" })).toBeVisible();
   await guide.getByRole("button", { name: "Architecture" }).click();
+  await expect(guide.getByRole("heading", { name: "Masala dosa" })).toHaveCount(0);
   await expect(guide.getByRole("heading", { name: "Bangalore Palace" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Street Challenge", exact: true })).toBeVisible();
 });

@@ -1547,6 +1547,48 @@ input:focus-visible {
   align-items: center;
   gap: var(--space-sm);
 }
+.culture-recipe-cover {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+}
+.culture-recipe-cover img {
+  flex-shrink: 0;
+  width: clamp(100px, 32%, 142px);
+  height: auto;
+  border-radius: var(--radius-md);
+  background: var(--yellowSoft);
+}
+.culture-recipe details {
+  width: 100%;
+}
+.culture-recipe summary {
+  padding-block: var(--space-sm);
+  color: var(--greenEdge);
+  font-weight: 700;
+  cursor: pointer;
+}
+.culture-recipe-method {
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+.culture-recipe-method h4,
+.culture-recipe-method ul,
+.culture-recipe-method ol {
+  margin: 0;
+}
+.culture-recipe-method ol {
+  list-style: decimal;
+  padding-inline-start: var(--space-xl);
+}
+.culture-recipe-method ol li + li {
+  margin-top: var(--space-xs);
+}
+.culture-recipe-method a {
+  color: var(--greenEdge);
+}
 .culture-guide-heading {
   justify-content: space-between;
 }

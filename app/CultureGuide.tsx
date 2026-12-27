@@ -5,6 +5,7 @@ import { ArrowRight01Icon, Location01Icon } from "@hugeicons/core-free-icons";
 import { cultureInterests, cultureMapsUrl, culturePlaces, type CultureInterest, type CulturePlace } from "../content/culture";
 import type { LanguageCode } from "../content/languages";
 import type { AppLanguage, translate } from "../content/ui";
+import { recipes } from "../content/recipes";
 
 type Translate = (message: Parameters<typeof translate>[1]) => string;
 
@@ -44,7 +45,37 @@ export function CultureGuide({ target, city, language, t }: {
       <div className="culture-places">
         {places.map((place) => <PlaceCard key={place.id} {...{ place, target, language, ratingsEnabled, t }} />)}
       </div>
+      {interest === "food" && <RecipeCard target={target} language={language} t={t} />}
     </section>
+  );
+}
+
+function RecipeCard({ target, language, t }: { target: LanguageCode; language: AppLanguage; t: Translate }) {
+  const recipe = recipes[target];
+  const numbers = new Intl.NumberFormat(language);
+
+  return (
+    <article className="culture-place culture-recipe">
+      <div className="culture-recipe-cover">
+        <img src={`/recipes/${recipe.id}.webp`} alt={recipe.alt} lang="en"
+          loading="lazy" width="640" height="640" />
+        <div className="culture-place-main">
+          <h3 lang="en">{recipe.name}</h3>
+          <p>{t("Servings")} {numbers.format(recipe.servings)} · {numbers.format(recipe.minutes)} {t("min")}</p>
+        </div>
+      </div>
+      <p lang="en">{recipe.context}</p>
+      <details>
+        <summary>{t("View recipe")}</summary>
+        <div className="culture-recipe-method">
+          <h4>{t("Ingredients")}</h4>
+          <ul lang="en">{recipe.ingredients.map((ingredient) => <li key={ingredient}>{ingredient}</li>)}</ul>
+          <h4>{t("Method")}</h4>
+          <ol lang="en">{recipe.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+          <a href={recipe.source} target="_blank" rel="noopener noreferrer">{t("Recipe source")}</a>
+        </div>
+      </details>
+    </article>
   );
 }
 
