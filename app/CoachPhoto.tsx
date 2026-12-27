@@ -63,10 +63,12 @@ export function CoachPhoto({
     setSaved(items);
   }
   const [talking, setTalking] = useState(false);
+  const [open, setOpen] = useState(false);
   const [boards, setBoards] = useState<Partial<Record<PhotoExampleKind, { file: File; url: string }>>>({});
 
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => {
+    if (!open) return;
     let live = true;
     const urls: string[] = [];
     for (const kind of photoExampleKinds) {
@@ -83,7 +85,7 @@ export function CoachPhoto({
       live = false;
       urls.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, [target]);
+  }, [target, open]);
   useEffect(() => {
     if (!photo) {
       setPreview("");
@@ -95,6 +97,8 @@ export function CoachPhoto({
   }, [photo]);
 
   function close() {
+    setOpen(false);
+    setBoards({});
     request.current?.abort();
     request.current = null;
     setBusy(false);
@@ -211,7 +215,7 @@ export function CoachPhoto({
         className="key coach-photo-open"
         type="button"
         disabled={disabled}
-        onClick={() => { setSaved(loadSaved()); dialog.current?.showModal(); }}
+        onClick={() => { setSaved(loadSaved()); setOpen(true); dialog.current?.showModal(); }}
       >
         <HugeiconsIcon icon={Image01Icon} size={20} />
         {t("Read a photo")}
@@ -222,6 +226,7 @@ export function CoachPhoto({
         onClose={close}
         aria-labelledby="read-photo-title"
       >
+        {open && <>
         <div className="ticket-dialog-head">
           <h2 id="read-photo-title">{t("Read a photo")}</h2>
           <button
@@ -382,6 +387,7 @@ export function CoachPhoto({
               </button>
             </>
           ))}
+        </>}
       </dialog>
     </>
   );
