@@ -3,11 +3,10 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { chapterMeaningLabel, chapters, chapterStops, type Chapter } from "../content/chapters";
 import { validCoachReply } from "../lib/coach";
-import { addRevisits } from "../lib/revisit";
 import { cities, type LanguageCode } from "../content/languages";
 import type { AppLanguage, translate } from "../content/ui";
 import { browserStorage } from "../lib/browserStorage";
-import { readRevisits } from "../lib/revisit";
+import { addRevisits, readRevisits } from "../lib/revisit";
 import { recordReview, reviews } from "../lib/review";
 import { Recall } from "./Revisits";
 import { SkillCheck } from "./SkillCheck";
@@ -29,6 +28,13 @@ type Props = {
 };
 
 export function QuickPhrases({ home, ride, target, language, routeKey, sound, t }: Props) {
+  const priceWords: Partial<Record<LanguageCode, string[]>> = {
+    hi: ["थोड़ा", "कम", "कीजिए"],
+    bn: ["একটু", "কম", "করুন"],
+    kn: ["ಸ್ವಲ್ಪ", "ಕಮ್ಮಿ", "ಮಾಡಿ"],
+  };
+  const words = priceWords[target];
+  const known = priceWords[home];
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<PrepPhrase & { bridge: string } | null>(null);
@@ -164,6 +170,14 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
                 setQuery("");
                 setSelected(null);
               }}>{t("Save lesson")}</button>}
+            {known && words && selected.native === words.join(" ") && (
+              <div className="word-pairs">
+                {words.map((word, i) => <details key={word}>
+                  <summary lang={target}>{word}</summary>
+                  <bdi lang={home}>{known[i]}</bdi>
+                </details>)}
+              </div>
+            )}
             {selected.bridge && <p dir="auto">{selected.bridge}</p>}
             <button className="key primary" onClick={() => { sound.stop(); setTalk(true); }}>{t("Practise this")}</button>
           </>}

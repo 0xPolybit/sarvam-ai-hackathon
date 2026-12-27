@@ -2222,6 +2222,18 @@ main.day .sound-toggle {
   padding-block: var(--space-sm);
   border-bottom: 1px solid var(--soft);
 }
+.word-pairs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.word-pairs details {
+  flex: auto;
+  padding: 12px;
+  background: var(--yellowSoft);
+  border-radius: 14px;
+}
+.word-pairs summary { cursor: pointer; font-weight: 700; }
 .phrase-open {
   text-align: start;
   padding: 4px 0;
