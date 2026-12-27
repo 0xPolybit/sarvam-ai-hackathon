@@ -22,7 +22,7 @@ export function ExploreCity({ city, target, language, routeKey, sound, say, t }:
   routeKey: string;
   sound: boolean;
   say: (src: string) => void;
-  t: (label: Parameters<typeof translate>[1]) => string;
+  t: (label: Parameters<typeof translate>[1], values?: Parameters<typeof translate>[2]) => string;
 }) {
   const [stop, setStop] = useState<StreetStop>("market");
   const place = streetStops[stop];

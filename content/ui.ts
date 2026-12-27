@@ -42,6 +42,9 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Try saying": ["ऐसे कहकर देखें", "এভাবে বলে দেখুন"],
+  "Reply in {language} to reach the goal.": ["लक्ष्य पाने के लिए {language} में जवाब दें।", "লক্ষ্যে পৌঁছাতে {language} ভাষায় উত্তর দিন।"],
+  "Say something new to move on.": ["आगे बढ़ने के लिए कुछ नया कहें।", "এগোতে নতুন কিছু বলুন।"],
   "Servings": ["परोसने की मात्रा","পরিবেশনের পরিমাণ"],
   "min": ["मिनट","মিনিট"],
   "View recipe": ["विधि देखें","রেসিপি দেখুন"],

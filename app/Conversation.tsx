@@ -1,0 +1,180 @@
+import { useEffect, useRef, useState } from "react";
+import { cities, type LanguageCode } from "../content/languages";
+import type { AppLanguage, translate } from "../content/ui";
+import { isStreetReply, streetTurnLimit, type StreetReply, type StreetTurn } from "../lib/street";
+import { Pom } from "./Pom";
+import { VoiceAnswer } from "./VoiceAnswer";
+
+type Translate = (
+  label: Parameters<typeof translate>[1],
+  values?: Parameters<typeof translate>[2],
+) => string;
+
+/** One goal-driven exchange. It starts when mounted, so give it a new key to start over. */
+export function Conversation({ scene, vehicle, mood, target, language, sound, t, success, failure, onSuccess }: {
+  scene: Record<string, unknown>;
+  vehicle: Parameters<typeof Pom>[0]["vehicle"];
+  mood: Parameters<typeof Pom>[0]["mood"];
+  target: LanguageCode;
+  language: AppLanguage;
+  sound: boolean;
+  t: Translate;
+  success: React.ReactNode;
+  failure?: React.ReactNode;
+  onSuccess: (turns: StreetTurn[]) => void;
+}) {
+  const request = useRef<AbortController | null>(null);
+  const player = useRef<HTMLAudioElement>(null);
+  const [turns, setTurns] = useState<StreetTurn[]>([]);
+  const [reply, setReply] = useState<StreetReply | null>(null);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [audio, setAudio] = useState("");
+  const [audioFailed, setAudioFailed] = useState(false);
+  const succeeded = reply?.outcome === "success";
+  const outOfTurns = !succeeded && turns.length === streetTurnLimit;
+
+  useEffect(() => {
+    void advance([]);
+    return () => {
+      request.current?.abort();
+      request.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    if (!reply || !sound) return;
+    const controller = new AbortController();
+    let url = "";
+    void (async () => {
+      try {
+        const response = await fetch("/api/speak", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ text: reply.line, language: target }),
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12_000)]),
+        });
+        if (!response.ok) throw new Error("Audio unavailable");
+        const clip = await response.blob();
+        if (controller.signal.aborted) return;
+        url = URL.createObjectURL(clip);
+        setAudio(url);
+      } catch {
+        if (!controller.signal.aborted) setAudioFailed(true);
+      }
+    })();
+    const element = player.current;
+    return () => {
+      controller.abort();
+      element?.pause();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [reply, sound, target]);
+
+  async function advance(next: StreetTurn[]) {
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setBusy(true);
+    setFailed(false);
+    try {
+      const response = await fetch("/api/situation", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "street", ...scene, target, language, turns: next }),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(28_000)]),
+      });
+      if (!response.ok) throw new Error("Challenge unavailable");
+      const { reply } = await response.json();
+      if (!isStreetReply(reply)) throw new Error("Invalid challenge reply");
+      if (controller.signal.aborted) return;
+      setAudio("");
+      setAudioFailed(false);
+      setTurns(next);
+      setReply(reply);
+      setDraft("");
+      if (reply.outcome === "success") onSuccess(next);
+    } catch {
+      if (!controller.signal.aborted) setFailed(true);
+    } finally {
+      if (request.current === controller) {
+        request.current = null;
+        setBusy(false);
+      }
+    }
+  }
+
+  function send(text: string) {
+    const said = text.trim().slice(0, 300);
+    if (said && reply && !succeeded && !outOfTurns) {
+      setDraft(said);
+      void advance([...turns, { line: reply.line, reply: said }]);
+    }
+  }
+
+  function restart() {
+    setReply(null);
+    setTurns([]);
+    void advance([]);
+  }
+
+  return (
+    <div className="ticket-quiz">
+      <Pom vehicle={vehicle} mood={succeeded ? "cheer" : outOfTurns ? "oops" : mood} size={72} />
+      {reply && (
+        <>
+          {turns.length > 0 && <p className="coach-message" data-role="user" lang={target} dir="auto">{turns.at(-1)?.reply}</p>}
+          <div className="coach-message" aria-live="polite">
+            <strong lang={target} dir="auto">{reply.line}</strong>
+            <p dir="auto">{reply.meaning}</p>
+          </div>
+          <audio ref={player} src={sound && audio ? audio : undefined} autoPlay />
+          {sound && audio && <button type="button" className="key" onClick={() => {
+            void player.current?.play().catch(() => setAudioFailed(true));
+          }}>{t("Listen")}</button>}
+          {audioFailed && sound && <p role="status">{t("Audio unavailable")}</p>}
+          {(reply.hint || reply.feedback || reply.better) && (
+            <div className="ticket-quiz-result" data-right={succeeded} role="status">
+              {reply.hint && <p>{reply.hint === "language"
+                ? t("Reply in {language} to reach the goal.", { language: cities[target].names[language] })
+                : t("Say something new to move on.")}</p>}
+              {reply.feedback && <p dir="auto">{reply.feedback}</p>}
+              {reply.better && (
+                <p className="better-reply">
+                  <span>{t("Try saying")}</span>
+                  <strong lang={target} dir="auto">{reply.better.phrase}</strong>
+                  <span dir="auto">{reply.better.roman}</span>
+                  <span dir="auto">{reply.better.meaning}</span>
+                </p>
+              )}
+            </div>
+          )}
+        </>
+      )}
+      {busy && <p role="status">{t("Checking…")}</p>}
+      {failed && <p role="alert">{t("Couldn’t load the challenge. Try again.")}</p>}
+      {failed && !reply && <button type="button" className="key" onClick={() => void advance([])}>{t("Try again")}</button>}
+      {failed && failure}
+      {succeeded && success}
+      {outOfTurns && (
+        <>
+          <p role="status">{t("Challenge finished. Try again to reach your goal.")}</p>
+          <button type="button" className="key primary" onClick={restart}>{t("Try again")}</button>
+        </>
+      )}
+      {reply && !succeeded && !outOfTurns && (
+        <>
+          <VoiceAnswer key={turns.length} language={target} disabled={busy} t={t} onResult={send} />
+          <form className="ticket-quiz" onSubmit={(event) => {
+            event.preventDefault();
+            send(draft);
+          }}>
+            <input value={draft} maxLength={300} dir="auto" lang={target} aria-label={t("Answer")}
+              disabled={busy} onChange={(event) => setDraft(event.target.value)} />
+            <button className="key" disabled={busy || !draft.trim()}>{t("Send")}</button>
+          </form>
+        </>
+      )}
+    </div>
+  );
+}

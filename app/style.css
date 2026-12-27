@@ -1980,3 +1980,13 @@ input:focus-visible {
   gap: var(--space-xs);
   padding-block: var(--space-xs);
 }
+.better-reply {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.better-reply strong {
+  font: var(--type-heading);
+}
+.ticket-quiz-result > p + p {
+  margin-top: var(--space-sm);
+}

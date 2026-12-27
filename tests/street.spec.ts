@@ -85,3 +85,36 @@ test("Passport shows chapter stamps and keeps a daily streak after reload", asyn
   await page.getByRole("button", { name: "Download passport card" }).click();
   expect((await download).suggestedFilename()).toBe("parley-passport.png");
 });
+
+test("a challenge that runs out of turns explains why, offers wording, and restarts without a ticket", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("parley", "hi");
+    localStorage.setItem("parley-sound", "off");
+  });
+  await page.route("**/api/situation", (route) => {
+    const { turns } = route.request().postDataJSON();
+    return route.fulfill({ json: { reply: {
+      line: "ಏನು?", meaning: turns.length ? "Sorry, what?" : "A hundred rupees.", feedback: "",
+      hint: turns.length ? "language" : null,
+      better: turns.length ? { phrase: "ಸ್ವಲ್ಪ ಕಡಿಮೆ ಮಾಡಿ", roman: "Swalpa kadime maadi", meaning: "Please lower it a little" } : null,
+      outcome: "continue",
+    } } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Chapters", exact: true }).click();
+  await page.getByRole("button", { name: "Street Challenge", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Street Challenge" });
+  await expect(dialog.getByText("A hundred rupees.")).toBeVisible();
+  for (let turn = 0; turn < 4; turn++) {
+    await dialog.getByRole("textbox", { name: "Answer" }).fill(`cheaper please ${turn}`);
+    await dialog.getByRole("button", { name: "Send", exact: true }).click();
+    await expect(dialog.getByText("Reply in Kannada to reach the goal.")).toBeVisible();
+    await expect(dialog.locator(".coach-message[data-role=user]")).toHaveText(`cheaper please ${turn}`);
+  }
+  await expect(dialog.getByText("Swalpa kadime maadi")).toBeVisible();
+  await expect(dialog.getByRole("textbox")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Try again" }).click();
+  await expect(dialog.getByText("A hundred rupees.")).toBeVisible();
+  await expect(dialog.getByRole("textbox", { name: "Answer" })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("parley-hi-street-market"))).toBeNull();
+});

@@ -15,7 +15,7 @@ export function Passport({ city, target, language, routeKey, chapterDone, sound,
   routeKey: string;
   chapterDone: (chapter: Chapter) => number;
   sound: boolean;
-  t: (label: Parameters<typeof translate>[1]) => string;
+  t: (label: Parameters<typeof translate>[1], values?: Parameters<typeof translate>[2]) => string;
 }) {
   const [open, setOpen] = useState(false);
   return (
