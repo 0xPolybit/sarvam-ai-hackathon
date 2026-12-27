@@ -38,6 +38,8 @@ export function CoachPhoto({
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [lines, setLines] = useState<string[] | null>(null);
+  const [excluded, setExcluded] = useState<number[]>([]);
+  const selected = lines?.filter((line, i) => line.trim() && !excluded.includes(i)) ?? [];
   const [partial, setPartial] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Label | null>(null);
@@ -88,6 +90,7 @@ export function CoachPhoto({
     setExample(kind);
     setExampleUsed(false);
     setLines(null);
+    setExcluded([]);
     setPartial(false);
     setError(null);
     setLesson(null);
@@ -296,10 +299,21 @@ export function CoachPhoto({
                 <p role="status">{t("Photo reading is unavailable, so this uses the example’s saved text.")}</p>
               )}
               <h3>{t("Text from your photo")}</h3>
+              <p role="status">{selected.length} / {photoLessonLines}</p>
               <ol className="coach-photo-lines">
                 {lines.map((line, index) => (
                   <li key={index}>
-                    <p dir="auto">{line}</p>
+                    <label className="photo-line">
+                      <input type="checkbox" checked={!excluded.includes(index)} disabled={busy}
+                        onChange={event => setExcluded(event.target.checked
+                          ? excluded.filter(i => i !== index) : [...excluded, index])} />
+                      <span dir="auto">{line}</span>
+                    </label>
+                    <details>
+                      <summary>{t("Edit text")}</summary>
+                      <textarea dir="auto" aria-label={t("Edit text")} maxLength={300} disabled={busy} value={line}
+                        onChange={event => setLines(lines.map((text, i) => i === index ? event.target.value : text))} />
+                    </details>
                     {onAsk && (
                       <button
                         className="link"
@@ -312,7 +326,7 @@ export function CoachPhoto({
                   </li>
                 ))}
               </ol>
-              <button type="button" className="key primary" disabled={busy} onClick={() => void practise(lines)}>
+              <button type="button" className="key primary" disabled={busy || !selected.length || selected.length > photoLessonLines} onClick={() => void practise(selected)}>
                 {t("Practise this")}
               </button>
             </>

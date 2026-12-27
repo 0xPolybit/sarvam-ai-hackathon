@@ -48,6 +48,21 @@ main.coach {
   border-radius: var(--radius-md);
   background: var(--greenSoft);
 }
+.photo-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.photo-line input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  flex-shrink: 0;
+  accent-color: var(--green);
+}
+.coach-photo-lines textarea { width: 100%; font: inherit; }
+.coach-photo-lines summary { padding-block: 8px; cursor: pointer; }
 .coach-message {
   align-self: flex-start;
   max-width: 92%;

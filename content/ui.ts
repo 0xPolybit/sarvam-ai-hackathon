@@ -42,6 +42,7 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Edit text": ["टेक्स्ट बदलें","লেখা সম্পাদনা করুন"],
   "Skill check": ["कौशल जाँच","দক্ষতা যাচাই"],
   "First attempt": ["पहली कोशिश","প্রথম চেষ্টা"],
   "Latest attempt": ["हाल की कोशिश","সাম্প্রতিক চেষ্টা"],
