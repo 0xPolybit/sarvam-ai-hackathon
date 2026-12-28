@@ -80,6 +80,8 @@ const english = new Set(
 const words = (text: string) =>
   text.normalize("NFC").toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [];
 
+export const sameWords = (a: string, b: string) => words(a).join(" ") === words(b).join(" ");
+
 export function replyHint(turns: StreetTurn[], target: LanguageCode): StreetHint | null {
   const last = turns.at(-1);
   if (!last) return null;

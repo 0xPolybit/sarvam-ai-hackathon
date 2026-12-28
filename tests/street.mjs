@@ -25,7 +25,7 @@ test("romanized, code-mixed, short, and numeric replies are left to the judge", 
     assert.equal(replyHint([turn(cities[target].morning.native, "150")], target), null, target);
 });
 
-function fixture({ choice = "met", probability = 0.9, prism = 200, speakers = [] } = {}) {
+function fixture({ better = { phrase: "missing the rest" }, choice = "met", probability = 0.9, prism = 200, speakers = [] } = {}) {
   const calls = [];
   const client = createSarvamClient("fixture-key", async (url, request) => {
     const body = JSON.parse(request.body);
@@ -39,9 +39,14 @@ function fixture({ choice = "met", probability = 0.9, prism = 200, speakers = []
       if (prism !== 200) return new Response("", { status: prism });
       return Response.json({ answers: { goal: { type: "choice", choice, probabilities: { [choice]: probability } } } });
     }
-    calls.push({ kind: "chat", ...JSON.parse(body.messages[1].content) });
+    const input = JSON.parse(body.messages[1].content);
+    if (!("status" in input)) {
+      if (!better) return new Response("", { status: 503 });
+      return Response.json({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify(better) } }] });
+    }
+    calls.push({ kind: "chat", ...input });
     return Response.json({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({
-      line: "ಸರಿ", meaning: "Okay", feedback: "", outcome: "success", better: { phrase: "missing the rest" },
+      line: "ಸರಿ", meaning: "Okay", feedback: "", outcome: "success",
     }) } }] });
   });
   const run = (turns, extra) => streetReply(client, {
@@ -85,6 +90,14 @@ test("only drivers are told a fare and destination", async () => {
   assert.equal("fare" in calls[0] || "destination" in calls[0], false);
   assert.deepEqual(calls[1].fare, { opening: 250, lowest: 170 });
   assert.equal(calls[1].destination, cities.kn.place);
+});
+
+test("a suggestion that repeats the learner's own words is dropped", async () => {
+  const better = { phrase: "ಸ್ವಲ್ಪ ಕಮ್ಮಿ ಮಾಡಿ.", roman: "x", meaning: "Please lower it a little" };
+  assert.equal((await fixture({ better }).run([turn("ಸ್ವಲ್ಪ ಕಮ್ಮಿ ಮಾಡಿ")])).better, null);
+  assert.deepEqual((await fixture({ better }).run([turn("ಕಮ್ಮಿ ಮಾಡಿ")])).better, { ...better, roman: "Swalpa kammi maadi." });
+  const failed = await fixture({ better: null }).run([turn("ಕಮ್ಮಿ ಮಾಡಿ")]);
+  assert.deepEqual([failed.line, failed.better], ["ಸರಿ", null]);
 });
 
 test("a line that speaks for the learner is written once more", async () => {
