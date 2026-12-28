@@ -1,3 +1,4 @@
+import { withinQuota } from "../../../server/quota";
 import { appLanguages, type AppLanguage } from "../../../content/ui";
 import { apiPassed } from "../../../lib/entry";
 import { createSarvamClient, type SpeechLanguage } from "../../../server/sarvam";
@@ -61,6 +62,7 @@ export async function POST(request: Request) {
   }
   if (calls >= 60) return failure(429);
   calls++;
+  if (!(await withinQuota(request, "playback"))) return Response.json({ error: true }, { status: 429 });
 
   try {
     const voice = voices[language as AppLanguage];

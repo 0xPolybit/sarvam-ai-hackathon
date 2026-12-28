@@ -1,3 +1,4 @@
+import { withinQuota } from "../../../server/quota";
 import { apiPassed } from "../../../lib/entry";
 import { maxPhotoBytes, photoTypes } from "../../../lib/readPhoto";
 import { readSarvamPhoto } from "../../../server/document";
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
     }
     if (jobs >= 10) return error(429);
     jobs++;
+    if (!(await withinQuota(request, "photo"))) return Response.json({ error: true }, { status: 429 });
     const result = await readSarvamPhoto(
       key,
       new File([data], type === "image/png" ? "photo.png" : "photo.jpg", {

@@ -1,3 +1,4 @@
+import { withinQuota } from "../../../server/quota";
 import { appLanguages } from "../../../content/ui";
 import { coachMessageLimit } from "../../../lib/coach";
 import { apiPassed } from "../../../lib/entry";
@@ -51,6 +52,7 @@ export async function POST(request: Request) {
     }
     if (calls >= 30) return error(429);
     calls++;
+    if (!(await withinQuota(request, "voice"))) return Response.json({ error: true }, { status: 429 });
 
     const file = new File(
       [new Uint8Array(Buffer.concat(chunks))],

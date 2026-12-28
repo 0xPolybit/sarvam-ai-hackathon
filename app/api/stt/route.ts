@@ -1,3 +1,4 @@
+import { withinQuota } from "../../../server/quota";
 import { languageOrder, type LanguageCode } from "../../../content/languages";
 import { apiPassed } from "../../../lib/entry";
 import { createSarvamClient, maxClipBytes, type SpeechLanguage } from "../../../server/sarvam";
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
   }
   if (calls >= 60) return failure(429);
   calls++;
+  if (!(await withinQuota(request, "voice"))) return Response.json({ error: true }, { status: 429 });
 
   try {
     const transcript = await createSarvamClient(key).transcribe(

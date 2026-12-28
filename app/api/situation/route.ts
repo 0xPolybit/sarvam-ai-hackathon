@@ -1,3 +1,4 @@
+import { withinQuota } from "../../../server/quota";
 import { appLanguageNames, type AppLanguage } from "../../../content/ui";
 import {
   cities,
@@ -63,6 +64,7 @@ export async function POST(request: Request) {
     }
     if (calls >= 40) return error(429);
     calls++;
+    if (!body.turns?.length && !(await withinQuota(request, "conversation"))) return Response.json({ error: true }, { status: 429 });
     const client = createSarvamClient(key);
 
     if (street) {

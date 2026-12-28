@@ -1,3 +1,4 @@
+import { withinQuota } from "../../../server/quota";
 import { languageOrder } from "../../../content/languages";
 import { appLanguageNames } from "../../../content/ui";
 import { apiPassed } from "../../../lib/entry";
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
     }
     if (calls >= 10) return error(429);
     calls++;
+    if (!(await withinQuota(request, "lesson"))) return Response.json({ error: true }, { status: 429 });
     const lesson = await photoLesson(createSarvamClient(key), {
       lines, target, language: language as keyof typeof appLanguageNames,
     });

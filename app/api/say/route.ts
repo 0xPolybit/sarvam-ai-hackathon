@@ -1,3 +1,4 @@
+import { withinQuota } from "../../../server/quota";
 import { spokenNameGreeting } from "../../../content/greetings";
 import { appLanguages, type AppLanguage } from "../../../content/ui";
 import { apiPassed } from "../../../lib/entry";
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
   if (calls >= 20)
     return Response.json({ error: "Too many requests." }, { status: 429 });
   calls++;
+  if (!(await withinQuota(request, "playback"))) return Response.json({ error: true }, { status: 429 });
 
   try {
     const voice = voices[language as AppLanguage];

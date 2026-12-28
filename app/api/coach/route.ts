@@ -1,3 +1,4 @@
+import { withinQuota } from "../../../server/quota";
 import { appLanguages, type AppLanguage } from "../../../content/ui";
 import {
   languageOrder,
@@ -71,6 +72,7 @@ export async function POST(request: Request) {
   // Bound paid calls per server instance without storing client identifiers.
   if (calls >= 30) return failure(429);
   calls++;
+  if (!(await withinQuota(request, "conversation"))) return Response.json({ error: true }, { status: 429 });
 
   try {
     const reply = await answerCoach(
