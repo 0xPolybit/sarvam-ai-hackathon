@@ -137,6 +137,8 @@ test("Coach shows translation, dictionary, and suggested reply cards and restore
   await expect(definition.getByText("ನಮಸ್ಕಾರ", { exact: true })).toBeVisible();
   await expect(definition.getByText("namaskara", { exact: true })).toBeVisible();
   await expect(definition.getByText("A polite greeting meaning hello.")).toBeVisible();
+  await definition.getByRole("button", { name: "Save phrase" }).click();
+  await expect(definition.getByRole("button", { name: "Saved for revision" })).toBeDisabled();
   await definition.getByRole("button", { name: "Listen: ನಮಸ್ಕಾರ" }).click();
   await expect.poll(() => spoken.length).toBe(2);
   expect(spoken[1]).toEqual({ text: "ನಮಸ್ಕಾರ", language: "kn" });

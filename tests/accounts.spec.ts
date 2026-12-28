@@ -33,6 +33,8 @@ test("the name greeting offers Google or guest and guest keeps the selected rout
   await page.getByRole("button", { name: "Profile" }).click();
   await expect(page.getByRole("heading", { name: "Meera" })).toBeVisible();
   await expect(page.getByText("Guest", { exact: true })).toBeVisible();
+  await page.getByRole("combobox", { name: "Minutes" }).selectOption("10");
+  expect(await page.evaluate(() => localStorage.getItem("parley-hi-minutes"))).toBe("10");
   const avatar = () => page.evaluate(() => localStorage.getItem("parley-avatar"));
   await expect.poll(avatar).not.toBeNull();
   const first = await avatar();
