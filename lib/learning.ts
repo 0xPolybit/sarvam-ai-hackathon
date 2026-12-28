@@ -45,6 +45,9 @@ function distance(a: string, b: string) {
   return previous[b.length];
 }
 
+export const similarity = (a: string, b: string) =>
+  1 - distance(a, b) / Math.max(a.length, b.length, 1);
+
 /** Only triggers the spelling hint. A close answer still counts as wrong. */
 export function isCloseAnswer(answer: string, phrase: Phrase) {
   const given = normalize(answer.trim());

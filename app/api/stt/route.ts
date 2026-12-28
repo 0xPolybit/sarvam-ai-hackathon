@@ -1,20 +1,8 @@
 import { withinQuota } from "../../../server/quota";
 import { languageOrder, type LanguageCode } from "../../../content/languages";
 import { apiPassed } from "../../../lib/entry";
-import { createSarvamClient, maxClipBytes, type SpeechLanguage } from "../../../server/sarvam";
-
-const speechCodes: Record<LanguageCode, SpeechLanguage> = {
-  hi: "hi-IN",
-  bn: "bn-IN",
-  mr: "mr-IN",
-  te: "te-IN",
-  ta: "ta-IN",
-  gu: "gu-IN",
-  ur: "ur-IN",
-  kn: "kn-IN",
-  or: "od-IN",
-  ml: "ml-IN",
-};
+import { hear } from "../../../server/hear";
+import { createSarvamClient, maxClipBytes } from "../../../server/sarvam";
 
 export const maxDuration = 30;
 let windowStart = 0;
@@ -57,9 +45,10 @@ export async function POST(request: Request) {
   if (!(await withinQuota(request, "voice"))) return Response.json({ error: "daily" }, { status: 429 });
 
   try {
-    const transcript = await createSarvamClient(key).transcribe(
+    const transcript = await hear(
+      createSarvamClient(key),
       file,
-      speechCodes[language as LanguageCode],
+      language as LanguageCode,
     );
     return Response.json(
       { transcript },

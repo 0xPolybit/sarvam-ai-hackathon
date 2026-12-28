@@ -46,6 +46,31 @@ export function createSarvamClient(
     return response.json();
   }
 
+  async function recognize(file: File, language: SpeechLanguage | "unknown", timeout?: number) {
+    if (!file.size || file.size > maxClipBytes) {
+      throw new Error("Provide an audio file between 1 byte and 2 MiB.");
+    }
+    const type = file.type.split(";")[0].trim().toLowerCase();
+    const body = new FormData();
+    body.set(
+      "file",
+      new File([file], file.name, { type: type || "application/octet-stream" }),
+    );
+    body.set("model", "saaras:v4");
+    body.set("language_code", language);
+    body.set("mode", "transcribe");
+
+    const data = (await post("speech-to-text", body, timeout)) as {
+      transcript?: unknown;
+      language_code?: unknown;
+      language_probability?: unknown;
+    } | null;
+    if (typeof data?.transcript !== "string") {
+      throw new Error("Sarvam returned an invalid transcription.");
+    }
+    return { transcript: data.transcript.trim(), data };
+  }
+
   return {
     async speechRetry(transcript: string, expected: string, meaning: string) {
       const data = (await post("v2/systemone", JSON.stringify({
@@ -185,26 +210,16 @@ export function createSarvamClient(
       return data.translated_text.trim();
     },
     async transcribe(file: File, language: SpeechLanguage) {
-      if (!file.size || file.size > maxClipBytes) {
-        throw new Error("Provide an audio file between 1 byte and 2 MiB.");
-      }
-      const type = file.type.split(";")[0].trim().toLowerCase();
-      const body = new FormData();
-      body.set(
-        "file",
-        new File([file], file.name, { type: type || "application/octet-stream" }),
-      );
-      body.set("model", "saaras:v4");
-      body.set("language_code", language);
-      body.set("mode", "transcribe");
+      return (await recognize(file, language)).transcript;
+    },
 
-      const data = (await post("speech-to-text", body)) as {
-        transcript?: unknown;
-      } | null;
-      if (typeof data?.transcript !== "string") {
-        throw new Error("Sarvam returned an invalid transcription.");
-      }
-      return data.transcript.trim();
+    async detectSpeech(file: File) {
+      const { transcript, data } = await recognize(file, "unknown", 8_000);
+      return {
+        transcript,
+        language: data.language_code,
+        probability: Number(data.language_probability ?? 0),
+      };
     },
 
     async dictate(file: File, language: string, signal?: AbortSignal) {
