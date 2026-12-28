@@ -3,6 +3,7 @@ import { cities, type LanguageCode } from "../content/languages";
 import type { AppLanguage, translate } from "../content/ui";
 import { addRevisits } from "../lib/revisit";
 import { isStreetReply, streetTurnLimit, type StreetReply, type StreetTurn } from "../lib/street";
+import { SpeakText } from "./Listen";
 import { Pom } from "./Pom";
 import { VoiceAnswer } from "./VoiceAnswer";
 
@@ -198,7 +199,27 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
       {failed && <p role="alert">{t("Couldn’t load the challenge. Try again.")}</p>}
       {failed && !reply && <button type="button" className="key" onClick={() => void advance([])}>{t("Try again")}</button>}
       {failed && failure}
-      {succeeded && success}
+      {succeeded && <>
+        <div className="mission-summary">
+          <strong>{t("Nice work!")}</strong>
+          <p>{t("Replies you gave")} · {turns.length}</p>
+          {turns.length > 0 && <details>
+            <summary>{t("Listen to a conversation")}</summary>
+            {turns.flatMap(turn => [turn.line, turn.reply]).concat(reply.line).map((line, i) =>
+              <div key={i} className="mission-line">
+                <span dir="auto">{line}</span>
+                <SpeakText language={target} text={line} label={t("Listen") + ": " + line}
+                  unavailable={t("Audio unavailable")} onPlay={src => {
+                    if (player.current) {
+                      player.current.src = src;
+                      void player.current.play().catch(() => setAudioFailed(true));
+                    }
+                  }} />
+              </div>)}
+          </details>}
+        </div>
+        {success}
+      </>}
       {outOfTurns && (
         <>
           <p role="status">{t("Challenge finished. Try again to reach your goal.")}</p>
@@ -221,7 +242,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
             event.preventDefault();
             if (!listening) send(draft);
           }}>
-            <input value={draft} maxLength={300} dir="auto" lang={target} aria-label={t("Answer")}
+            <input placeholder={t("Answer")} enterKeyHint="send" value={draft} maxLength={300} dir="auto" lang={target} aria-label={t("Answer")}
               disabled={busy || listening} onChange={(event) => setDraft(event.target.value)} />
             <button className="key" disabled={busy || listening || !draft.trim()}>{t("Send")}</button>
           </form>

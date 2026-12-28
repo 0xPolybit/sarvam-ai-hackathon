@@ -2489,6 +2489,14 @@ main.day .sound-toggle {
   background: var(--green);
   color: white;
 }
+.mission-summary {
+  padding: 16px;
+  background: var(--greenSoft);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+.mission-summary summary { padding-block: 10px; cursor: pointer; }
+.mission-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .conversation form {
   display: flex;
   flex-wrap: wrap;
