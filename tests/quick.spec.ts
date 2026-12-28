@@ -25,8 +25,13 @@ test("find, star, show and download a recorded phrase without a remote dependenc
   expect(html).not.toContain("http://");
   await dialog.locator(".phrase-open").click();
   await expect(dialog.locator(".show-phrase")).toContainText("ನಮಸ್ಕಾರ");
+  await dialog.getByRole("button", { name: "Show the phrase", exact: true }).click();
+  await expect(dialog.locator(".rescue-display strong")).toHaveText("ನಮಸ್ಕಾರ");
+  await dialog.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(dialog.locator(".show-phrase")).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: "Quick phrases" }).click();
+  await expect(dialog.locator(".recent-phrases")).toContainText("Namaskara");
   await expect(dialog.locator("article .icon").first()).toHaveAttribute("aria-pressed", "true");
 });
 
