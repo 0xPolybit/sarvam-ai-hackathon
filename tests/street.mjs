@@ -69,7 +69,9 @@ test("only a confident Prism decision earns success, whatever the character clai
 
 test("the opening and hinted replies never ask for a decision", async () => {
   const { calls, run } = fixture();
-  assert.equal((await run([])).outcome, "continue");
+  const opening = await run([]);
+  assert.equal(opening.outcome, "continue");
+  assert.equal(opening.roman, "Sari");
   const reply = await run([turn("lower price please")]);
   assert.equal(reply.outcome, "continue");
   assert.equal(reply.hint, "language");

@@ -105,3 +105,15 @@ test("explicit English translation uses the copied phrase and still requires rev
     } : null);
   }
 });
+
+test("Urdu is spelled from a word-for-word Devanagari copy", async () => {
+  const urdu = JSON.stringify({ text: "شکریہ", language: "ur", phrase: "thank you", source: "en" });
+  for (const [copy, language, pronunciation] of [["शुक्रिया", "en", "Shukriyaa"], ["शुक्रिया", "hi", "शुक्रिया"], ["Shukriya means thanks", "en", ""]]) {
+    const replies = [urdu, "ALLOW", copy];
+    const result = await answerCoach({
+      coachIntent: async () => "translation",
+      chat: async () => replies.shift(),
+    }, history("thank you"), "hi", "ur", language);
+    assert.equal(result.pronunciation, pronunciation);
+  }
+});

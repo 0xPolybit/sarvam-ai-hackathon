@@ -25,7 +25,8 @@ const run = (content) => photoLesson(
 );
 
 test("a photo becomes a lesson only when every part is usable", async () => {
-  assert.deepEqual(await run(lesson), lesson);
+  const spelled = { ...phrase, roman: "Ondu kaafi kodi" };
+  assert.deepEqual(await run(lesson), { ...lesson, phrases: [spelled, spelled, spelled] });
   assert.equal(await run({ ...lesson, phrases: [phrase] }), null);
   assert.equal(await run({ ...lesson, items: [] }), null);
   assert.equal(await run({ ...lesson, goal: "" }), null);

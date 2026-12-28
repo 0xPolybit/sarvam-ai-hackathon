@@ -1,6 +1,7 @@
 import { cities, type LanguageCode } from "../content/languages.ts";
 import { appLanguageNames, type AppLanguage } from "../content/ui.ts";
 import { isPhotoLesson, type PhotoLesson } from "../lib/photoLesson.ts";
+import { pronounce } from "../lib/pronounce.ts";
 import type { createSarvamClient } from "./sarvam.ts";
 
 export async function photoLesson(
@@ -18,5 +19,9 @@ export async function photoLesson(
     1200,
     true,
   ));
-  return isPhotoLesson(lesson) ? lesson : null;
+  if (!isPhotoLesson(lesson)) return null;
+  return {
+    ...lesson,
+    phrases: lesson.phrases.map((item) => ({ ...item, roman: (pronounce(item.phrase, target, "en") ?? item.roman).slice(0, 300) })),
+  };
 }

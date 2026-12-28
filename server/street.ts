@@ -1,6 +1,7 @@
 import { cities, type LanguageCode } from "../content/languages.ts";
 import { appLanguageNames, type AppLanguage } from "../content/ui.ts";
 import { isStreetReply, isSuggestion, replyHint, type StreetReply, type StreetTurn } from "../lib/street.ts";
+import { pronounce } from "../lib/pronounce.ts";
 import type { createSarvamClient } from "./sarvam.ts";
 
 export async function streetReply(
@@ -47,13 +48,16 @@ export async function streetReply(
   // The model sometimes orders or asks on the learner's behalf. A failed check must not cost the turn.
   if (typeof draft?.line === "string" && await client.speaksForLearner({ character: person, goal, line: draft.line }).catch(() => false))
     draft = await write(draft.line);
+  const line = typeof draft?.line === "string" ? draft.line : "";
+  const roman = pronounce(line, target, "en") ?? draft?.roman;
+  const better = isSuggestion(draft?.better) ? draft.better : null;
   const reply = {
     line: draft?.line,
     meaning: draft?.meaning,
     feedback: draft?.feedback,
-    ...(typeof draft?.roman === "string" && draft.roman.trim() && draft.roman.length <= 300 ? { roman: draft.roman } : {}),
+    ...(typeof roman === "string" && roman.trim() && roman.length <= 300 ? { roman } : {}),
     ...(typeof draft?.clue === "string" && draft.clue.trim() && draft.clue.length <= 300 ? { clue: draft.clue } : {}),
-    better: turns.length && isSuggestion(draft?.better) ? draft.better : null,
+    better: turns.length && better ? { ...better, roman: (pronounce(better.phrase, target, "en") ?? better.roman).slice(0, 300) } : null,
     hint,
     outcome: reached ? "success" : "continue",
   };

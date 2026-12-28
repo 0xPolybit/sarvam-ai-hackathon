@@ -312,7 +312,7 @@ Server-side checks keep replies focused on practical language learning.
 
 Up to 12 recent messages are saved in this browser for each route and interface language. **New chat** clears that conversation. Parley sends recent messages to Sarvam when you ask for a reply.
 
-Set `SARVAM_API_KEY` on the Next.js server to enable the coach. Sarvam 105B writes the replies and checks their scope. Mayura is available as a translation fallback, with Sarvam Translate used for Urdu. Coach pronunciations are spelled out from the phrase by rules in `lib/pronounce.ts`; Urdu phrases use Sarvam 105B, because their script leaves out vowels. Listen buttons use Bulbul through `/api/speak`. Chat needs an internet connection and uses live Sarvam credits. The endpoint limits requests per server instance. Use a deployment-level rate limit or provider budget for public hosting.
+Set `SARVAM_API_KEY` on the Next.js server to enable the coach. Sarvam 105B writes the replies and checks their scope. Mayura is available as a translation fallback, with Sarvam Translate used for Urdu. Coach pronunciations are spelled out from the phrase by rules in `lib/pronounce.ts`; for Urdu, whose script leaves out vowels, Sarvam 105B first writes the phrase in Devanagari. Character lines and photo phrases use the same rules, except in Urdu. Listen buttons use Bulbul through `/api/speak`. Chat needs an internet connection and uses live Sarvam credits. The endpoint limits requests per server instance. Use a deployment-level rate limit or provider budget for public hosting.
 
 #### Read a photo
 

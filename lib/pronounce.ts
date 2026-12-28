@@ -61,7 +61,7 @@ function romanWord(word: string, language: AppLanguage) {
       // Bengali doubles the consonant before a joined য.
       if (language === "bn" && code === 0x2f && last && last.code > 0x14 && !last.vowel) onset = last.onset.slice(0, 1) === "s" ? "sh" : last.onset;
       if (language === "bn" && code === 0x2c && last?.code === 0x38 && !last.vowel) onset = "";
-      if (language === "gu" && code === 0x2b) onset = "f";
+      if (["gu", "kn", "te"].includes(language) && code === 0x2b) onset = "f";
       if (code === 0x35 && last?.code === 0x38 && !last.vowel) onset = "w";
       sounds.push({ code, onset, vowel: code === offset ? inherent : "", inherent: code === offset });
     } else if (vowels[offset]) sounds.push({
