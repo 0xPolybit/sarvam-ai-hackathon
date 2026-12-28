@@ -43,6 +43,7 @@ test("an example photo is read, explained, practised, and saved for revision", a
   await dialog.getByRole("textbox", { name: "Answer" }).fill("ಒಂದು ಕಾಫಿ ಕೊಡಿ");
   await dialog.getByRole("button", { name: "Send", exact: true }).click();
   await expect(dialog.getByText("Nice work!")).toBeVisible();
+  await expect(dialog.locator(".mission-summary")).toContainText("Replies you gave · 1");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "My phrases", exact: true }).click();
   await expect(page.locator(".revisits li")).toHaveCount(3);

@@ -33,6 +33,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
   const [reply, setReply] = useState<StreetReply | null>(null);
   const [draft, setDraft] = useState("");
   const [savedLine, setSavedLine] = useState("");
+  const [editSpeech, setEditSpeech] = useState(false);
   const [listening, setListening] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -201,8 +202,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
       {failed && failure}
       {succeeded && <>
         <div className="mission-summary">
-          <strong>{t("Nice work!")}</strong>
-          <p>{t("Replies you gave")} · {turns.length}</p>
+          <strong>{t("Replies you gave")} · {turns.length}</strong>
           {turns.length > 0 && <details>
             <summary>{t("Listen to a conversation")}</summary>
             {turns.flatMap(turn => [turn.line, turn.reply]).concat(reply.line).map((line, i) =>
@@ -237,7 +237,13 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
             <summary>{t("Hint")}</summary>
             <p dir="auto">{reply.clue}</p>
           </details>}
-          <VoiceAnswer key={turns.length} language={target} disabled={busy} t={t} onActiveChange={setListening} onResult={send} />
+          <VoiceAnswer key={turns.length} language={target} disabled={busy} t={t} onActiveChange={setListening}
+            onResult={text => editSpeech ? setDraft(text.slice(0, 300)) : send(text)} />
+          <label className="photo-line">
+            <input type="checkbox" checked={editSpeech} disabled={listening || busy}
+              onChange={event => setEditSpeech(event.target.checked)} />
+            {t("Edit text")} · {t("Tap to speak")}
+          </label>
           <form onSubmit={(event) => {
             event.preventDefault();
             if (!listening) send(draft);
