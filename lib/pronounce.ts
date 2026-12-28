@@ -1,4 +1,5 @@
 import type { AppLanguage } from "../content/ui.ts";
+import { similarity } from "./learning.ts";
 
 // Unicode lays these scripts out in parallel, so a letter sits at the same offset in every block.
 const blocks: Partial<Record<AppLanguage, number>> = {
@@ -134,13 +135,28 @@ function rewriteWord(word: string, from: AppLanguage, to: AppLanguage) {
   }).join("");
 }
 
+const urduLetters: [string, RegExp][] = [
+  ["b", /ب/g], ["p", /پ/g], ["t", /[تٹط]/g], ["s", /[ثسصش]/g], ["j", /[جذزضظژ]/g], ["c", /چ/g], ["k", /[خکقك]/g],
+  ["d", /[دڈ]/g], ["r", /[رڑ]/g], ["g", /[غگ]/g], ["f", /ف/g], ["l", /ل/g], ["m", /م/g], ["n", /[نں]/g],
+];
+
+/** Whether a Devanagari copy has the consonants of the Urdu text, rather than a Hindi synonym. */
+export function copiesUrdu(urdu: string, devanagari: string) {
+  const skeleton = (text: string) => text.toLowerCase().replace(/ph/g, "f").replace(/z/g, "j").replace(/q/g, "k").replace(/[^bptsjckdrgflmn]/g, "").replace(/(.)\1+/g, "$1");
+  const [wanted, copied] = [
+    skeleton(urduLetters.reduce((text, [latin, letters]) => text.replace(letters, latin), urdu)),
+    skeleton(pronounce(devanagari, "hi", "en")!),
+  ];
+  return similarity(wanted, copied) >= 0.75;
+}
+
 /** Spells a phrase in the learner's script. Returns null for Urdu text, whose script leaves out vowels. */
 export function pronounce(text: string, from: AppLanguage, to: AppLanguage) {
   if (from === "en") return text;
   const base = blocks[from];
   if (!base) return null;
   const letters = new RegExp(`[\\u{${base.toString(16)}}-\\u{${(base + 0x63).toString(16)}}\\u{${(base + 0x66).toString(16)}}-\\u{${(base + 0x7f).toString(16)}}]+`, "gu");
-  const spelled = text.normalize("NFC").replace(/[\u200b-\u200d]/g, "").replace(letters, (word) =>
+  const spelled = text.normalize("NFC").replace(/؟/g, "?").replace(/\u200c(?=\p{L})/gu, blocks[to] ? "" : "-").replace(/[\u200b-\u200d]/g, "").replace(letters, (word) =>
     blocks[to] ? rewriteWord(word, from, to) : romanWord(word, from));
-  return blocks[to] ? spelled : spelled.replace(/^\p{Ll}/u, (first) => first.toUpperCase()).replace(/[।॥]/g, ".");
+  return blocks[to] ? spelled : spelled.replace(/[।॥]/g, ".").replace(/(^|[.?!]\s+)\p{Ll}/gu, (first) => first.toUpperCase());
 }
