@@ -24,10 +24,15 @@ test("romanized, code-mixed, short, and numeric replies are left to the judge", 
     assert.equal(replyHint([turn(cities[target].morning.native, "150")], target), null, target);
 });
 
-function fixture({ choice = "met", probability = 0.9, prism = 200 } = {}) {
+function fixture({ choice = "met", probability = 0.9, prism = 200, speakers = [] } = {}) {
   const calls = [];
   const client = createSarvamClient("fixture-key", async (url, request) => {
     const body = JSON.parse(request.body);
+    if (body.questions?.speaker) {
+      const speaker = speakers.shift() ?? "character";
+      if (speaker === "down") return new Response("", { status: 503 });
+      return Response.json({ answers: { speaker: { type: "choice", choice: speaker, probabilities: { [speaker]: 0.9 } } } });
+    }
     if (url.endsWith("systemone")) {
       calls.push({ kind: "prism", state: body.state });
       if (prism !== 200) return new Response("", { status: prism });
@@ -39,7 +44,7 @@ function fixture({ choice = "met", probability = 0.9, prism = 200 } = {}) {
     }) } }] });
   });
   const run = (turns, extra) => streetReply(client, {
-    name: "Local market", goal: "Agree on a price", target: "kn", language: "en", turns, ...extra,
+    name: "Local market", goal: "Agree on a price", person: "the vendor", target: "kn", language: "en", turns, ...extra,
   });
   return { calls, run };
 }
@@ -68,6 +73,16 @@ test("the opening and hinted replies never ask for a decision", async () => {
   assert.equal(reply.outcome, "continue");
   assert.equal(reply.hint, "language");
   assert.deepEqual(calls.map((call) => call.kind), ["chat", "chat"]);
+});
+
+test("a line that speaks for the learner is written once more", async () => {
+  const { calls, run } = fixture({ speakers: ["learner"] });
+  assert.equal((await run([])).line, "ಸರಿ");
+  assert.deepEqual(calls.map((call) => call.rejected), [undefined, "ಸರಿ"]);
+  assert.equal(calls[0].you, "the vendor");
+  const down = fixture({ speakers: ["down"] });
+  assert.equal((await down.run([])).line, "ಸರಿ");
+  assert.equal(down.calls.length, 1);
 });
 
 test("a failed decision rejects instead of awarding or costing a turn", async () => {

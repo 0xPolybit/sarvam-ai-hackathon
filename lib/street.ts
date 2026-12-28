@@ -2,10 +2,10 @@ import type { LanguageCode } from "../content/languages.ts";
 import { shortText } from "./situation.ts";
 
 export const streetStops = {
-  chai: { name: "Chai stall", goal: "Order tea and a snack", mood: "cheer", vehicle: "auto" },
-  market: { name: "Local market", goal: "Agree on a price with a vendor", mood: "think", vehicle: "toto" },
-  station: { name: "Railway station", goal: "Find your train and platform", mood: "happy", vehicle: "bus" },
-  restaurant: { name: "Restaurant", goal: "Order food and explain a dietary preference", mood: "happy", vehicle: "taxi" },
+  chai: { name: "Chai stall", goal: "Order tea and a snack", person: "the tea seller", mood: "cheer", vehicle: "auto" },
+  market: { name: "Local market", goal: "Agree on a price with a vendor", person: "the vendor", mood: "think", vehicle: "toto" },
+  station: { name: "Railway station", goal: "Find your train and platform", person: "the railway enquiry clerk", mood: "happy", vehicle: "bus" },
+  restaurant: { name: "Restaurant", goal: "Order food and explain a dietary preference", person: "the waiter", mood: "happy", vehicle: "taxi" },
 } as const;
 
 export type StreetStop = keyof typeof streetStops;

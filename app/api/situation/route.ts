@@ -14,7 +14,7 @@ import { createSarvamClient } from "../../../server/sarvam";
 import { streetReply } from "../../../server/street";
 
 export const maxDuration = 30;
-const stops: Record<string, { name: string; goal: string }> = { ...streetStops, ...missions };
+const stops: Record<string, { name: string; goal: string; person: string }> = { ...streetStops, ...missions };
 let windowStart = 0;
 let calls = 0;
 
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     const stop = typeof body.stop === "string" && Object.hasOwn(stops, body.stop)
       ? stops[body.stop]
       : shortText(body.scene?.name, 80) && shortText(body.scene?.goal)
-        ? { name: body.scene.name, goal: body.scene.goal }
+        ? { name: body.scene.name, goal: body.scene.goal, person: "the person who serves or helps the learner there" }
         : null;
     const street = body.action === "street" && stop &&
       (body.earlier === undefined || body.earlier === "" || shortText(body.earlier)) &&

@@ -7,27 +7,27 @@ import { browserStorage } from "./browserStorage.ts";
  */
 export const missions = {
   arrive: {
-    name: "Railway station", goal: "Ask the way to the auto stand", mood: "happy", vehicle: "bus",
+    name: "Railway station", goal: "Ask the way to the auto stand", person: "a railway porter who knows the way", mood: "happy", vehicle: "bus",
     ride: [], chapter: ["Getting around", [2, 7]], tip: "Customs",
   },
   auto: {
-    name: "Find an auto", goal: "Say where you are going and ask for the meter", mood: "happy", vehicle: "auto",
+    name: "Find an auto", goal: "Say where you are going and ask for the meter", person: "the auto driver", mood: "happy", vehicle: "auto",
     ride: [1, 2], chapter: ["Getting around", []], tip: null,
   },
   fare: {
-    name: "Settle the fare", goal: "Get a lower price and agree on it", mood: "think", vehicle: "auto",
+    name: "Settle the fare", goal: "Get a lower price and agree on it", person: "the auto driver", mood: "think", vehicle: "auto",
     ride: [6, 4, 5], chapter: ["Getting around", []], tip: null,
   },
   breakfast: {
-    name: "Order breakfast", goal: "Order a dish and say how you like it", mood: "cheer", vehicle: "toto",
+    name: "Order breakfast", goal: "Order a dish and say how you like it", person: "the breakfast stall owner", mood: "cheer", vehicle: "toto",
     ride: [3], chapter: ["Customs", [8, 1]], tip: "Local sayings",
   },
   room: {
-    name: "Reach your room", goal: "Introduce yourself and ask a question about the room", mood: "happy", vehicle: "taxi",
+    name: "Reach your room", goal: "Introduce yourself and ask a question about the room", person: "the landlord", mood: "happy", vehicle: "taxi",
     ride: [0], chapter: ["Customs", [6, 1]], tip: "Getting around",
   },
 } as const satisfies Record<string, {
-  name: string; goal: string; mood: string; vehicle: string;
+  name: string; goal: string; person: string; mood: string; vehicle: string;
   ride: readonly number[]; chapter: readonly [Chapter, readonly number[]]; tip: Chapter | null;
 }>;
 
