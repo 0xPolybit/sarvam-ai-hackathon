@@ -17,20 +17,31 @@
 
 Parley helps Indians practise real conversations in a new city's language, using a language they already understand. Learn a line, say it to a character who answers back, and get a better way to say it before you need it on the street.
 
-**[Try Parley live](https://parley.swastikbiswas962.workers.dev/)** · **[Watch the 82-second demo](docs/video/parley-demo.mp4)** · [Run it locally](#run-it-locally)
+**[Try Parley live](https://parley.swastikbiswas962.workers.dev/)** · **[Watch the 90-second demo](docs/video/parley-demo.mp4)** · [Run it locally](#run-it-locally)
 
 [![Preview of the Parley demo video](docs/video/preview.gif)](docs/video/parley-demo.mp4)
 
-The demo shows real app screens. The characters' replies were scripted for the recording, so it does not measure live model quality.
+The opening shows a real Quick phrases lookup with the matching Kannada course recording. The rest uses an earlier build and scripted character replies to illustrate the journey. Try a live conversation to evaluate the model.
 
 [Watch the 20-second Quick phrases walkthrough](docs/video/quick-phrases.mp4). It shows a Hindi speaker finding a Kannada fare request and uncovering what each word means.
 
 ## Try Parley in 60 seconds
 
+**Need a line right away?** Pick Hindi, then Kannada for Bengaluru. From the first sample screen, open Quick phrases, search for *Swalpa*, choose the fare request and tap **Show the phrase**. Hand the screen to someone or play the audio. No sign-in or microphone is required.
+
+**Need to say no?** Open **Quick phrases → Saying no** for four direct responses, from declining an offer to telling someone to leave you alone. The text comes from the course files. Download this group in advance for offline use. Generated audio requires a connection.
+
+## Explore a longer session
+
 1. [Open Parley](https://parley.swastikbiswas962.workers.dev/). It needs no account. Tap the language icon if you'd rather not use English.
 2. Pick a language you know, such as Hindi, then **Kannada for Bengaluru**. Follow the short “Good morning” lesson.
 3. On **Learn**, open **Your first day in Bengaluru** and start talking. Ask the way to the auto stand by voice or by typing.
 4. Open **Learn → Read a photo → Menu → Read text → Practise this** to turn a menu into a conversation.
+
+5. Open **Chapters → Family relations**. See how the new word fits a sentence, hear the introduction, then fill the gap from memory.
+6. In **Quick phrases → Daily review**, reveal an answer and return to the list. **Try again** gives you a short session with just the missed items.
+
+During a conversation, check **Edit before sending** to correct the transcript. If you prefer typing, use the answer field. After a successful mission you can play individual turns again. Playing an unrecorded line sends its text for speech synthesis.
 
 ## When you need a phrase right now
 
@@ -170,6 +181,10 @@ Sarvam responses are mocked in these tests. They check what Parley does with a r
 ### Live checks on 28 December 2026
 
 Using the server functions and public examples, a Kannada fare request received a lower offer. An unrelated coffee request initially made the driver ask for a discount. After clarifying character roles, the driver repeated the fare and the conversation stayed open. Document AI read both lines of a synthetic English menu. A separate Kannada menu produced a lesson, and a synthesised Kannada request transcribed back with punctuation. These are individual checks, not learner results. One bus-stop translation had a questionable transliteration, so pronunciation text still needs review.
+
+## Usability checks
+
+[The test guide](docs/usability.md) covers guest access, microphone refusal, language switching and on-device practice. Automated checks cover interaction and content structure. Native speakers still need to check the register of the refusal phrases and family introductions.
 
 ## Limitations
 
