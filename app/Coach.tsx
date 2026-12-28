@@ -330,7 +330,10 @@ export function Coach({
                 <button
                   key={prompt}
                   type="button"
-                  onClick={() => setDraft(t(prompt))}
+                  onClick={() => {
+                    setDraft(t(prompt));
+                    composer.current?.focus();
+                  }}
                 >
                   {t(prompt)}
                 </button>
@@ -386,6 +389,7 @@ export function Coach({
           <textarea
             ref={composer}
             aria-label={t("Ask about a phrase")}
+            enterKeyHint="send"
             placeholder={t("Ask about a phrase")}
             dir="auto"
             rows={2}
