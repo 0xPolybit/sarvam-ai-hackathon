@@ -69,7 +69,11 @@ const greetings = {
   ml: "നമസ്കാരം!",
   en: "Hello!",
 } as const;
-const compactTabs = {
+const compactTabs: Partial<Record<string, Partial<Record<typeof tabs[number]["screen"], string>>>> = {
+  en: { book: "Phrases" },
+  hi: { book: "वाक्यांश" },
+  mr: { book: "वाक्यांश" },
+  te: { book: "వాక్యాలు" },
   ta: { path: "கற்க", culture: "பாடங்கள்", book: "வாக்கியம்", coach: "Coach" },
   ml: { path: "പഠിക്കൂ", culture: "പാഠങ്ങൾ", book: "വാക്യം", coach: "Coach" },
 };
@@ -1382,6 +1386,7 @@ function ParleyApp() {
           {tabs.map((tab, i) => (
             <button
               key={tab.screen}
+              aria-label={t(tab.label)}
               aria-current={tab.screen === screen ? "page" : undefined}
               onClick={() => {
                 if (tab.screen === screen) return;
@@ -1392,9 +1397,7 @@ function ParleyApp() {
               }}
             >
               <HugeiconsIcon icon={tab.icon} strokeWidth={2.2} />
-              {tab.screen !== "profile" && (appLanguage === "ta" || appLanguage === "ml")
-                ? compactTabs[appLanguage][tab.screen]
-                : t(tab.label)}
+              {compactTabs[appLanguage]?.[tab.screen] ?? t(tab.label)}
             </button>
           ))}
         </nav>
