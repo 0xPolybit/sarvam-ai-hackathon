@@ -41,6 +41,7 @@ export function VoiceAnswer({
     values?: Parameters<typeof translate>[2],
   ) => string;
 }) {
+  const permissionAttempt = useRef(0);
   const [state, setState] = useState<VoiceState>("idle");
   useEffect(() => {
     onActiveChange?.(state !== "idle");
@@ -221,10 +222,11 @@ export function VoiceAnswer({
       setMessage(t("Microphone unavailable."));
       return;
     }
+    const attempt = ++permissionAttempt.current;
     setState("requesting");
     try {
       const media = await navigator.mediaDevices.getUserMedia({ audio: true });
-      if (!alive.current) {
+      if (!alive.current || attempt !== permissionAttempt.current) {
         media.getTracks().forEach((track) => track.stop());
         return;
       }
@@ -264,6 +266,7 @@ export function VoiceAnswer({
       watchForEndOfSpeech(media);
       timer.current = setTimeout(() => stopRecording(), maxRecordingMs);
     } catch {
+      if (attempt !== permissionAttempt.current) return;
       release();
       if (alive.current) {
         setState("idle");
@@ -317,6 +320,10 @@ export function VoiceAnswer({
         />
         <span>{label}</span>
       </button>
+      {state === "requesting" && <button type="button" className="link" onClick={() => {
+        permissionAttempt.current++;
+        setState("idle");
+      }}>{t("Back")}</button>}
       {state === "recording" && <meter ref={level} min={0} max={1} aria-label={label} />}
       {recording && <audio controls src={recording} aria-label={t("Listen")} />}
       {heard && (
