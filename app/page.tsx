@@ -40,7 +40,7 @@ import { RoadMap } from "./RoadMap";
 import { ChapterGrid, ChapterScene } from "./ChapterGrid";
 import { lessonIndex, isTest, isRide, rideStart } from "../content/chapters";
 import { useSound } from "./useSound";
-import { Coach } from "./Coach";
+import dynamic from "next/dynamic";
 import { EntryGate } from "./EntryGate";
 import { Account, AccountProvider, Profile } from "./Account";
 import { QuickPhrases } from "./QuickPhrases";
@@ -48,13 +48,15 @@ import { TicketBook } from "./TicketBook";
 import { Ticket } from "./Ticket";
 import { Listen } from "./Listen";
 import { VoiceAnswer } from "./VoiceAnswer";
-import { VoiceRide } from "./VoiceRide";
-import { ExploreCity } from "./ExploreCity";
 import { FirstDay, FirstDayCard } from "./FirstDay";
 import { CoachPhoto } from "./CoachPhoto";
-import { CultureGuide } from "./CultureGuide";
 import { Revisits } from "./Revisits";
 import { Passport } from "./Passport";
+
+const Coach = dynamic(() => import("./Coach").then(module => module.Coach));
+const ExploreCity = dynamic(() => import("./ExploreCity").then(module => module.ExploreCity));
+const CultureGuide = dynamic(() => import("./CultureGuide").then(module => module.CultureGuide));
+const VoiceRide = dynamic(() => import("./VoiceRide").then(module => module.VoiceRide));
 
 const greetings = {
   bn: "নমস্কার!",
