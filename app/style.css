@@ -2048,6 +2048,19 @@ input:focus-visible {
   gap: var(--space-sm);
   overflow-wrap: anywhere;
 }
+.account-panel {
+  display: grid;
+  gap: var(--space-sm);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.account-panel a { color: var(--green); font: var(--type-label); }
+.account-panel .google-login {
+  background: white;
+  color: #1f1f1f;
+  font: 500 16px/1.35 Arial, sans-serif;
+  border: 1px solid #747775;
+}
 .quick-actions {
   display: flex;
   gap: var(--space-sm);

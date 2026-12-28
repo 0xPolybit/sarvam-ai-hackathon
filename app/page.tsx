@@ -41,6 +41,7 @@ import { lessonIndex, isTest, isRide, rideStart } from "../content/chapters";
 import { useSound } from "./useSound";
 import { Coach } from "./Coach";
 import { EntryGate } from "./EntryGate";
+import { Account, AccountProvider } from "./Account";
 import { QuickPhrases } from "./QuickPhrases";
 import { TicketBook } from "./TicketBook";
 import { Ticket } from "./Ticket";
@@ -135,7 +136,7 @@ export default function Page() {
       </main>
     );
   }
-  return <ParleyApp />;
+  return <AccountProvider loading={<LaunchScreen />}><ParleyApp /></AccountProvider>;
 }
 
 function ParleyApp() {
@@ -833,12 +834,7 @@ function ParleyApp() {
                 {t("Say it back")}
               </button>
             ) : (
-              <button
-                className="key primary"
-                onClick={() => navigate("forward", parley.finishOnboarding)}
-              >
-                {t("Continue")}
-              </button>
+              <Account t={t} finish={() => parley.finishOnboarding()} />
             )}
           </div>
         </>
@@ -975,6 +971,7 @@ function ParleyApp() {
       {screen === "book" && (
         <section className="content">
           <h1>{t("My phrases")}</h1>
+          <Account t={t} />
           {quickPhrases}
           <div className="play-preferences" role="group" aria-label={t("Listen")}>
             <button className="chip" aria-pressed={sound.speed !== 1}
