@@ -2048,6 +2048,14 @@ input:focus-visible {
   gap: var(--space-sm);
   overflow-wrap: anywhere;
 }
+.name-step:has(.name-card) {
+  flex: none;
+  margin-block: auto 0;
+}
+.name-step:has(.name-card) + .dock:has(.account-panel) {
+  position: static;
+  margin-bottom: auto;
+}
 .account-panel {
   display: grid;
   gap: var(--space-sm);
@@ -2056,6 +2064,8 @@ input:focus-visible {
 }
 .account-panel a { color: var(--green); font: var(--type-label); }
 .account-panel .google-login {
+  justify-content: center;
+  gap: 12px;
   background: white;
   color: #1f1f1f;
   font: 500 16px/1.35 Arial, sans-serif;
