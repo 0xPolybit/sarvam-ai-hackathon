@@ -79,6 +79,7 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
     .sort((a, b) => (saved.get(b.native)?.last ?? 0) - (saved.get(a.native)?.last ?? 0));
   const [retryList, setRetryList] = useState<typeof mistakes>([]);
   const current = retryList[count];
+  const declining = topic === t("Saying no");
   const results = all.filter(item => (!topic || item.group === topic)
     && (!onlyStars || stars.includes(item.native))
     && [item.native, item.roman, item.meaning].some(value =>
@@ -228,14 +229,15 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
             <button className="key primary" onClick={() => { sound.stop(); setTalk(true); }}>{t("Practise this")}</button>
           </>}
         </> : <>
-        <button className="chip boundary-toggle" aria-pressed={topic === t("Saying no")} onClick={() => {
+        <button className="chip boundary-toggle" aria-pressed={declining} onClick={() => {
           translating.current?.abort();
           setStatus("idle");
           setOnlyStars(false);
           setQuery("");
-          setTopic(topic === t("Saying no") ? "" : t("Saying no"));
-        }}>{t("Saying no")}</button>
-        {topic !== t("Saying no") && <div className="play-preferences">
+          setTopic(declining ? "" : t("Saying no"));
+        }}>{declining && t("Back") + " · "}{t("Saying no")}</button>
+        {!declining && <>
+        <div className="play-preferences">
           <button className="chip" disabled={status === "waiting"} onClick={() => setChecking(true)}>{t("Skill check")}</button>
           <button className="chip" disabled={status === "waiting"} onClick={() => { setRetryList(due.slice(0, minutes)); setCount(0); setReviewing(true); }}>
             {t("Daily review")} · {Math.min(minutes, due.length)}
@@ -251,7 +253,7 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
           }}>
             {[5, 10, 15].map(n => <option key={n} value={n}>{n} {t("Minutes")}</option>)}
           </select>
-        </div>}
+        </div>
         <input type="search" dir="auto" placeholder={t("Search phrases")} aria-label={t("Search phrases")}
           value={query} maxLength={180} onChange={event => {
             translating.current?.abort();
@@ -263,13 +265,22 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
         </button>}
         {status === "failed" && <p role="alert">{t("The coach is unavailable right now. Try again shortly.")}</p>}
         <div className="play-preferences">
-          <select aria-label={t("Chapters")} value={topic} onChange={event => setTopic(event.target.value)}>
+          <select aria-label={t("Chapters")} value={topic} onChange={event => {
+            if (event.target.value === t("Saying no")) {
+              translating.current?.abort();
+              setStatus("idle");
+              setOnlyStars(false);
+              setQuery("");
+            }
+            setTopic(event.target.value);
+          }}>
             <option value="">{t("Chapters")}</option>
             {[...new Set(all.map(p => p.group))].map(group => <option key={group}>{group}</option>)}
           </select>
           <button className="chip" aria-pressed={onlyStars} onClick={() => setOnlyStars(!onlyStars)}>★ {t("Favourites")}</button>
         </div>
-        {results.length > 0 && <OfflinePack target={target} t={t} phrases={results} />}
+        </>}
+        {results.length > 0 && !declining && <OfflinePack target={target} t={t} phrases={results} />}
         {!results.length && <p role="status">{t("No matches")}</p>}
         {!query && !onlyStars && !topic && recent.length > 0 && <div className="recent-phrases">
           {recent.map(native => {
@@ -301,6 +312,7 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
           <SpeakText language={target} text={item.native} label={t("Listen") + ": " + item.roman}
             unavailable={t("Audio unavailable")} onPlay={sound.replay} />
         </article>)}
+        {declining && <OfflinePack target={target} t={t} phrases={results} />}
         </>}
         </>}
       </>}
