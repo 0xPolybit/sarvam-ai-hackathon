@@ -774,16 +774,6 @@ export const uiTranslations: Record<string, Record<string, string>> = {
     "or": "Coach ଏବେ unavailable ଅଛନ୍ତି। ଟିକେ ପରେ ପୁଣି try କରନ୍ତୁ।",
     "te": "Coach ఇప్పుడు unavailable. కొంచెం సేపట్లో try చేయండి."
   },
-  "Good morning": {
-    "mr": "सुप्रभात",
-    "te": "శుభోదయం",
-    "ta": "காலை வணக்கம்",
-    "gu": "સુપ્રભાત",
-    "ur": "صبح بخیر",
-    "kn": "ಶುಭೋದಯ",
-    "or": "ଶୁଭ ସକାଳ",
-    "ml": "സുപ്രഭാതം"
-  },
   "Your first phrase": {
     "mr": "तुमचा पहिला वाक्यांश",
     "te": "మీ మొదటి వాక్యం",

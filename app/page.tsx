@@ -224,7 +224,6 @@ function ParleyApp() {
   const typing =
     (screen === "lesson" && (test || (step >= 4 && !parley.listening))) || (screen === "ride" && solo);
   const textAnswer =
-    screen === "sample" ||
     (screen === "lesson" && (test ? step === 0 : step === 4)) ||
     (screen === "ride" && solo && step === 0);
   const { completed } = progress;
@@ -355,8 +354,7 @@ function ParleyApp() {
       id="answer"
       onSubmit={(event) => {
         event.preventDefault();
-        if (screen === "sample") parley.sampleSubmit();
-        else parley.submit();
+        parley.submit();
       }}
     >
       <input
@@ -400,6 +398,45 @@ function ParleyApp() {
     </>
   );
   const answer = textAnswer ? typedAnswer : voiceAnswer;
+  const assembly = (
+    <>
+      <div
+        className="tray"
+        aria-live="polite"
+        data-right={confirmed}
+      >
+        {parley.built.map((i) => (
+          <span
+            key={i}
+            ref={i === parley.built.length - 1 ? land : undefined}
+          >
+            {parley.chunks[i]}
+          </span>
+        ))}
+        {parley.built.length === 0 && (
+          <p>{t("Tap the pieces in order")}</p>
+        )}
+      </div>
+      <div className="chunks">
+        {parley.order(parley.pieces.map((_, i) => i)).map((i) => (
+          <button
+            className="key"
+            key={i}
+            data-wrong={!!error && parley.picked === i}
+            data-used={parley.built.includes(i)}
+            disabled={confirmed || parley.built.includes(i)}
+            onClick={(event) => {
+              lifted.current =
+                event.currentTarget.getBoundingClientRect();
+              parley.choosePiece(i);
+            }}
+          >
+            {parley.pieces[i]}
+          </button>
+        ))}
+      </div>
+    </>
+  );
   const ticket = (n: number, action?: ReactNode) => (
     <Ticket
       key={n}
@@ -710,7 +747,7 @@ function ParleyApp() {
                     {[
                       t("Your first phrase"),
                       t("What does it mean?"),
-                      t("Type the phrase"),
+                      t("Put it together"),
                     ][parley.sampleStep]}
                   </span>
                 </h1>
@@ -725,7 +762,7 @@ function ParleyApp() {
                   language={target}
                   native={parley.samplePhrase.native}
                   roman={parley.samplePhrase.roman}
-                  meaning={t("Good morning")}
+                  meaning={parley.samplePhrase.meaning}
                   meaningLanguage={appLanguage}
                   onSay={sound.say}
                   listenLabel={t("Listen") + ": " + parley.samplePhrase.roman}
@@ -758,8 +795,8 @@ function ParleyApp() {
               )}
               {parley.sampleStep === 2 && (
                 <>
-                  <h2 lang={appLanguage}>{t("Good morning")}</h2>
-                  {answer}
+                  <h2 lang={appLanguage}>{parley.samplePhrase.meaning}</h2>
+                  {assembly}
                 </>
               )}
             </div>
@@ -775,15 +812,6 @@ function ParleyApp() {
               </button>
             )}
             {parley.sampleStep === 0 && quickPhrases}
-            {parley.sampleStep === 2 && (
-              <button
-                className="key primary"
-                form="answer"
-                disabled={confirmed || !parley.answer.trim()}
-              >
-                {t("Check answer")}
-              </button>
-            )}
           </div>
         </>
       )}
@@ -1184,41 +1212,7 @@ function ParleyApp() {
                 {step === 3 && (
                   <>
                     <h2 lang={appLanguage}>{phrase.meaning}</h2>
-                    <div
-                      className="tray"
-                      aria-live="polite"
-                      data-right={confirmed}
-                    >
-                      {parley.built.map((i) => (
-                        <span
-                          key={i}
-                          ref={i === parley.built.length - 1 ? land : undefined}
-                        >
-                          {parley.chunks[i]}
-                        </span>
-                      ))}
-                      {parley.built.length === 0 && (
-                        <p>{t("Tap the pieces in order")}</p>
-                      )}
-                    </div>
-                    <div className="chunks">
-                      {parley.order(parley.pieces.map((_, i) => i)).map((i) => (
-                        <button
-                          className="key"
-                          key={i}
-                          data-wrong={!!error && parley.picked === i}
-                          data-used={parley.built.includes(i)}
-                          disabled={confirmed || parley.built.includes(i)}
-                          onClick={(event) => {
-                            lifted.current =
-                              event.currentTarget.getBoundingClientRect();
-                            parley.choosePiece(i);
-                          }}
-                        >
-                          {parley.pieces[i]}
-                        </button>
-                      ))}
-                    </div>
+                    {assembly}
                   </>
                 )}
                 {parley.listening && (

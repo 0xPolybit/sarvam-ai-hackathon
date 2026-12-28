@@ -34,7 +34,7 @@ The opening shows a real Quick phrases lookup with the matching Kannada course r
 ## Explore a longer session
 
 1. [Open Parley](https://parley.swastikbiswas962.workers.dev/). It needs no account. Tap the language icon if you'd rather not use English.
-2. Pick a language you know, such as Hindi, then **Kannada for Bengaluru**. Follow the short “Good morning” lesson.
+2. Pick a language you know, such as Hindi, then **Kannada for Bengaluru**. Build your first phrase, a polite request for a lower fare, by tapping its words.
 3. On **Learn**, open **Your first day in Bengaluru** and start talking. Ask the way to the auto stand by voice or by typing.
 4. Open **Learn → Read a photo → Menu → Read text → Practise this** to turn a menu into a conversation.
 
@@ -202,7 +202,7 @@ Using the server functions and public examples, a Kannada fare request received 
 ### Start with your first phrase
 
 1. Choose up to three languages you already know. The next step asks which language you want to learn and suggests one for each city, with its own landmark illustration.
-2. Hear “Good morning” in the language you're learning, match it to its meaning, and type it from memory.
+2. Hear “Please lower it a little” in the language you're learning, match it to its meaning, and tap its words into order. A wrong tap names the next word.
 3. Enter your name and tap **Say it back** to hear your greeting. Tap **Continue** to open **Learn**.
 
 The browser saves your language choices, name, and lesson progress. Reloading partway through onboarding resumes at the saved step. When Sarvam is configured, the greeting sends your name and interface language to the server for speech synthesis. If the request fails or no key is configured, Parley uses browser speech synthesis where available.

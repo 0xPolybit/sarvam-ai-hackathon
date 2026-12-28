@@ -51,8 +51,8 @@ async function finishOnboarding(page: Page, name = "Aarav") {
   const roman = await page.locator(".ticket strong").innerText();
   await page.locator(".dock .primary").click();
   await page.locator(".step .key").first().click();
-  await page.locator("#answer input").waitFor();
-  await typeAnswer(page, roman);
+  for (const word of roman.split(" "))
+    await page.locator(".chunks").getByRole("button", { name: word, exact: true }).click();
   await page.locator(".name-step input").waitFor();
   await page.locator(".name-step input").fill(name);
   await page.locator(".dock .primary").click();
@@ -250,7 +250,7 @@ for (const lang of ["bn", "hi"] as const)
         await expect(page.locator(".primary")).toContainText("Start");
       },
     );
-test("first launch teaches Good morning, greets by name, and saves progress", async ({
+test("first launch teaches a fare phrase without typing, greets by name, and saves progress", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -269,8 +269,8 @@ test("first launch teaches Good morning, greets by name, and saves progress", as
   await page.getByText("for Chennai", { exact: true }).click();
 
   await expect(page.locator("h1")).toHaveText("Your first phrase");
-  await expect(page.locator(".ticket h2")).toHaveText("காலை வணக்கம்");
-  await expect(page.locator(".ticket strong")).toHaveText("Kaalai vanakkam");
+  await expect(page.locator(".ticket h2")).toHaveText("கொஞ்சம் குறைக்கவும்");
+  await expect(page.locator(".ticket strong")).toHaveText("Konjam kuraikkavum");
   await expect(page.locator(".ticket .listen")).toBeVisible();
   expect(
     await page.evaluate(
@@ -285,9 +285,12 @@ test("first launch teaches Good morning, greets by name, and saves progress", as
   await page.locator(".step .key").nth(1).click();
   await expect(page.getByRole("status")).toContainText("Try again");
   await page.locator(".step .key").first().click();
-  await expect(page.locator("h1")).toHaveText("Type the phrase");
-  await page.locator("#answer input").waitFor();
-  await typeAnswer(page, "Kaalai vanakkam");
+  await expect(page.locator("h1")).toHaveText("Put it together");
+  await expect(page.locator(".content h2")).toHaveText("Please lower it a little");
+  await page.getByRole("button", { name: "kuraikkavum", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Next piece: Konjam");
+  await page.getByRole("button", { name: "Konjam", exact: true }).click();
+  await page.getByRole("button", { name: "kuraikkavum", exact: true }).click();
 
   await expect(page.locator(".name-step input")).toBeVisible();
   await page.locator(".name-step input").fill("Meera");
@@ -317,7 +320,7 @@ test("first launch teaches Good morning, greets by name, and saves progress", as
       home: "te",
       appLanguage: "en",
       target: "ta",
-      sample: "காலை வணக்கம்",
+      sample: "கொஞ்சம் குறைக்கவும்",
       sampleCompletedAt: expect.any(String),
     },
   });

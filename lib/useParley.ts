@@ -405,16 +405,8 @@ export function useParley(play: (effect: SoundEffect) => void) {
     progress.completed.includes(lessonModule(i)) ? [i] : [],
   );
   const prompts = ridePrompts.map((prompt) => t(prompt));
-  const samplePhrase = {
-    native: route.morning.native,
-    roman: route.morning.roman,
-    alternatives: [] as string[],
-  };
-  const sampleOptions = [
-    t("Good morning"),
-    t("Thank you"),
-    t("See you again"),
-  ];
+  const samplePhrase = rideLessons[4];
+  const sampleOptions = [4, 2, 3].map((i) => rideLessons[i].meaning);
   const appOptions: AppLanguage[] = freshOnboarding
     ? appLanguages
     : bn
@@ -697,12 +689,16 @@ export function useParley(play: (effect: SoundEffect) => void) {
   function choosePiece(i: number) {
     if (pieces[i] !== chunks[built.length]) {
       pick(i);
-      wrong();
+      if (screen === "sample") {
+        play("retry");
+        feedback(t("Try again") + ". " + t("Next piece") + ": " + chunks[built.length]);
+      } else wrong();
     } else {
       feedback("");
       build([...built, i]);
-      if (built.length === chunks.length - 1) settle(advance);
-      else play("piece");
+      if (built.length < chunks.length - 1) play("piece");
+      else if (screen === "sample") finishSample();
+      else settle(advance);
     }
   }
   function toggleKnownLanguage(language: Language) {
@@ -782,17 +778,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
       });
     }, motion.confirm);
   }
-  function sampleSubmit() {
-    if (confirmed) return;
-    if (!matchesAnswer(answer, samplePhrase)) {
-      play("retry");
-      feedback(
-        (isCloseAnswer(answer, samplePhrase)
-          ? t("So close! Check your spelling.") + " "
-          : "") + t("Try again"),
-      );
-      return;
-    }
+  function finishSample() {
     play("reward");
     confirm(true);
     writeOnboarding({
@@ -851,7 +837,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
         home: lang,
         appLanguage,
         target,
-        sample: route.morning.native,
+        sample: samplePhrase.native,
         sampleCompletedAt: new Date().toISOString(),
       }),
     );
@@ -911,7 +897,9 @@ export function useParley(play: (effect: SoundEffect) => void) {
     save({ ...progress, punched: [...progress.punched, n] });
   }
   const words = p.roman.split(" ");
-  const chunks = !ridePhrase
+  const chunks = screen === "sample"
+    ? samplePhrase.roman.split(" ")
+    : !ridePhrase
     ? words.length > 1
       ? words
       : [
@@ -946,7 +934,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
   }
   function order(list: number[]) {
     const offset =
-      screen === "lesson" && step === 3
+      screen === "sample" || (screen === "lesson" && step === 3)
         ? 1 + (variant % (list.length - 1))
         : (variant + id + step) % list.length;
     return [...list.slice(offset), ...list.slice(0, offset)];
@@ -1018,7 +1006,6 @@ export function useParley(play: (effect: SoundEffect) => void) {
     sampleOptions,
     samplePhrase,
     sampleStep,
-    sampleSubmit,
     studentName,
     chapterEntry: chapterEntries[id - (travel ? lessonTitles.length : 0)],
     objection: rideLessons[6],
