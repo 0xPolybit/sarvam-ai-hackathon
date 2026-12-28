@@ -215,7 +215,7 @@ The final step, **What did you hear?**, plays a prerecorded phrase and shows up 
 
 Use **I can't hear** to skip the listening round or **I can't speak** to skip a spoken prompt in a lesson, checkpoint, or solo ride. The skip stops any playback or recording for that step and gives no first-try credit.
 
-Typed answers that are close but misspelled get a spelling hint. Spoken answers are recorded in the browser and checked with Sarvam Saaras speech-to-text. Saaras first detects the spoken language, so an answer clearly spoken in another course language is not accepted as its translation. Leaving an exercise cancels the pending check in the app. If a spoken answer misses in a lesson, checkpoint, or solo ride, Prism compares the recognized text with the intended meaning. A confident result adds a retry hint. The existing answer check still determines whether you advance. Phrases you miss come back in later lessons.
+Typed answers that are close but misspelled get a spelling hint. Spoken answers are recorded in the browser and checked with Sarvam Saaras speech-to-text. Saaras first detects the spoken language, so an answer clearly spoken in another course language or in English is not accepted as its translation. Leaving an exercise cancels the pending check in the app. If a spoken answer misses in a lesson, checkpoint, or solo ride, Prism compares the recognized text with the intended meaning. A confident result adds a retry hint. The existing answer check still determines whether you advance. Phrases you miss come back in later lessons.
 
 ![The same Kannada phrase explained in Bengali and in Hindi, beside the ticket collection](docs/screenshots/bridge.png)
 

@@ -43,6 +43,12 @@ test("an accented or shared phrase keeps the lesson-language transcript", async 
     assert.equal((await listen("kn", ["hi-IN", 0.95, misheard], kannada)).said, kannada);
 });
 
+test("an English sentence is not accepted as its translation, but loanwords are", async () => {
+  assert.equal((await listen("kn", ["en-IN", 0.95, "Please lower the price."], "ದಯವಿಟ್ಟು ಬೆಲೆ ಕಮ್ಮಿ ಮಾಡಿ")).said, "Please lower the price.");
+  for (const [english, kannada] of [["Okay.", "ಓಕೆ"], ["MG Road", "ಎಂ ಜಿ ರೋಡ್"], ["Meter hockey", "ಮೀಟರ್ ಹಾಕಿ"]])
+    assert.equal((await listen("kn", ["en-IN", 0.95, english], kannada)).said, kannada);
+});
+
 test("unsure or failed detection changes nothing", async () => {
   const hindi = "थोड़ा कम कीजिए।";
   for (const detected of [["hi-IN", 0.5, hindi], ["en-IN", 0.99, "MG Road"], [null, null, hindi], ["hi-IN", 0.99, ""], null])

@@ -1,6 +1,7 @@
 import { languageOrder, type LanguageCode } from "../content/languages.ts";
 import { similarity } from "../lib/learning.ts";
 import { pronounce } from "../lib/pronounce.ts";
+import { replyHint } from "../lib/street.ts";
 import type { createSarvamClient, SpeechLanguage } from "./sarvam.ts";
 
 export const speechCode = (language: LanguageCode) =>
@@ -9,7 +10,7 @@ export const speechCode = (language: LanguageCode) =>
 /**
  * Told to expect Kannada, Saaras can write spoken Hindi as its Kannada translation, which would
  * pass as a correct answer. So detect the language first, and return what was really said when it
- * is clearly another course language.
+ * is clearly another course language or an English sentence.
  */
 export async function hear(
   client: Pick<ReturnType<typeof createSarvamClient>, "detectSpeech" | "transcribe">,
@@ -20,8 +21,11 @@ export async function hear(
   if (heard?.transcript && heard.language === speechCode(target)) return heard.transcript;
 
   const expected = await client.transcribe(file, speechCode(target));
-  const spoken = languageOrder.find((code) => speechCode(code) === heard?.language);
-  // Spoken Hindi and Urdu overlap too much to tell apart, and English loanwords are normal in every course.
+  // Loanwords are normal in every course, so only a phrase of everyday English words counts as English.
+  const english = heard?.language === "en-IN" && /\s/.test(heard.transcript) &&
+    replyHint([{ line: "", reply: heard.transcript }], target) === "language";
+  const spoken = english ? "en" as const : languageOrder.find((code) => speechCode(code) === heard?.language);
+  // Spoken Hindi and Urdu overlap too much to tell apart.
   if (!heard?.transcript || !spoken || heard.probability < 0.8 || (target === "ur" && spoken === "hi")) return expected;
 
   const [said, wanted] = [pronounce(heard.transcript, spoken, "en"), pronounce(expected, target, "en")];
