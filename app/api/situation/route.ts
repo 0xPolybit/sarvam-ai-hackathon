@@ -14,7 +14,7 @@ import { createSarvamClient } from "../../../server/sarvam";
 import { streetReply } from "../../../server/street";
 
 export const maxDuration = 30;
-const stops: Record<string, { name: string; goal: string; person: string }> = { ...streetStops, ...missions };
+const stops: Record<string, { name: string; goal: string; person: string; fare?: { opening: number; lowest: number } }> = { ...streetStops, ...missions };
 let windowStart = 0;
 let calls = 0;
 

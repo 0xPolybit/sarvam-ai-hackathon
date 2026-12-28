@@ -1,3 +1,6 @@
+/** Rupees for a short city auto ride: the fare a driver opens with, and the least they accept. */
+export const autoFare = { opening: 250, lowest: 170 };
+
 export function respond(
   step: number,
   choice: number,

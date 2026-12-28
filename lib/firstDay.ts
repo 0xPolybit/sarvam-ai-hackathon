@@ -1,5 +1,6 @@
 import type { Chapter } from "../content/chapters.ts";
 import { browserStorage } from "./browserStorage.ts";
+import { autoFare } from "./ride.ts";
 
 /**
  * `ride` and `chapter` point at phrases the course already teaches and has recordings for.
@@ -11,11 +12,11 @@ export const missions = {
     ride: [], chapter: ["Getting around", [2, 7]], tip: "Customs",
   },
   auto: {
-    name: "Find an auto", goal: "Say where you are going and ask for the meter", person: "the auto driver", mood: "happy", vehicle: "auto",
+    name: "Find an auto", goal: "Say where you are going and ask for the meter", person: "the auto driver", fare: autoFare, mood: "happy", vehicle: "auto",
     ride: [1, 2], chapter: ["Getting around", []], tip: null,
   },
   fare: {
-    name: "Settle the fare", goal: "Get a lower price and agree on it", person: "the auto driver", mood: "think", vehicle: "auto",
+    name: "Settle the fare", goal: "Get a lower price and agree on it", person: "the auto driver", fare: autoFare, mood: "think", vehicle: "auto",
     ride: [6, 4, 5], chapter: ["Getting around", []], tip: null,
   },
   breakfast: {
@@ -27,7 +28,7 @@ export const missions = {
     ride: [0], chapter: ["Customs", [6, 1]], tip: "Getting around",
   },
 } as const satisfies Record<string, {
-  name: string; goal: string; person: string; mood: string; vehicle: string;
+  name: string; goal: string; person: string; fare?: typeof autoFare; mood: string; vehicle: string;
   ride: readonly number[]; chapter: readonly [Chapter, readonly number[]]; tip: Chapter | null;
 }>;
 

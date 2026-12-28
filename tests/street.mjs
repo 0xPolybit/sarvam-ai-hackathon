@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { languageOrder, cities } from "../content/languages.ts";
+import { missions } from "../lib/firstDay.ts";
 import { replyHint } from "../lib/street.ts";
 import { createSarvamClient } from "../server/sarvam.ts";
 import { streetReply } from "../server/street.ts";
@@ -73,6 +74,15 @@ test("the opening and hinted replies never ask for a decision", async () => {
   assert.equal(reply.outcome, "continue");
   assert.equal(reply.hint, "language");
   assert.deepEqual(calls.map((call) => call.kind), ["chat", "chat"]);
+});
+
+test("only drivers are told a fare and destination", async () => {
+  const { calls, run } = fixture();
+  await run([]);
+  await run([], { fare: missions.fare.fare });
+  assert.equal("fare" in calls[0] || "destination" in calls[0], false);
+  assert.deepEqual(calls[1].fare, { opening: 250, lowest: 170 });
+  assert.equal(calls[1].destination, cities.kn.place);
 });
 
 test("a line that speaks for the learner is written once more", async () => {
