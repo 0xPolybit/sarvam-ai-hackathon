@@ -125,6 +125,7 @@ export function Profile({ routeKey, t, known, language, course, changeLanguage }
     return { date, active: browserStorage.getItem(routeKey + "-practice-" + stamp) === "1" ||
       browserStorage.getItem(routeKey + "-street-day-" + stamp) === "1" };
   });
+  const preferred = Number(browserStorage.getItem(routeKey + "-minutes"));
   const [nickname, setNickname] = useState(() => browserStorage.getItem("parley-nickname") ?? "");
   const [editing, setEditing] = useState(false);
   const name = nickname || user?.name || guestName();
@@ -159,6 +160,13 @@ export function Profile({ routeKey, t, known, language, course, changeLanguage }
         </span>)}
       </div>
       <dl>
+        <div>
+          <dt>{t("Daily review")}</dt>
+          <dd><select aria-label={t("Minutes")} defaultValue={[5, 10, 15].includes(preferred) ? preferred : 5}
+            onChange={event => browserStorage.setItem(routeKey + "-minutes", event.target.value)}>
+            {[5, 10, 15].map(n => <option key={n} value={n}>{n} {t("Minutes")}</option>)}
+          </select></dd>
+        </div>
         <div><dt>{t("Say from memory")}</dt><dd>{[...reviews(routeKey).values()].filter(r => r.level > 0).length}</dd></div>
         <div><dt>{t("Conversations finished")}</dt><dd>{missionOrder.filter(mission => day[mission]?.talked).length}/{missionOrder.length}</dd></div>
         <div>

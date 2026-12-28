@@ -1084,7 +1084,15 @@ input:focus-visible {
   align-items: center;
   gap: 6px;
 }
-.profile-page dl, .profile-page dd { margin: 0; }
+.profile-page dl, .profile-page select {
+  max-width: 38vw;
+  min-height: 44px;
+  color: var(--green);
+  background: transparent;
+  border: none;
+  font: var(--type-label);
+}
+.profile-page dd { margin: 0; }
 .profile-page dl > div {
   display: flex;
   align-items: center;
