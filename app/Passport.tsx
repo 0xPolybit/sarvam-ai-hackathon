@@ -1,4 +1,6 @@
 
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Passport01Icon, ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 import { chapters, moduleCount, type Chapter } from "../content/chapters";
 import type { LanguageCode } from "../content/languages";
@@ -23,7 +25,11 @@ export function Passport({ city, target, language, routeKey, chapterDone, sound,
   const [open, setOpen] = useState(false);
   return (
     <details className="passport" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>{t("Parley Passport")}</summary>
+      <summary>
+        <HugeiconsIcon icon={Passport01Icon} size={24} strokeWidth={2} aria-hidden="true" />
+        {t("Parley Passport")}
+        <HugeiconsIcon icon={ArrowDown01Icon} size={20} strokeWidth={2.5} aria-hidden="true" />
+      </summary>
       {open && <PassportPages {...{ city, target, language, routeKey, chapterDone, sound, t }} />}
     </details>
   );

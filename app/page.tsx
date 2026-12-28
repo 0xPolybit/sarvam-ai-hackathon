@@ -995,7 +995,6 @@ function ParleyApp() {
           <h1>{t("My phrases")}</h1>
           <div className="phrase-tools">
             <div className="phrase-launch">
-              <HugeiconsIcon icon={BubbleChatIcon} strokeWidth={2} />
               {quickPhrases}
               <HugeiconsIcon className="mirror" icon={ArrowRight01Icon} strokeWidth={2} />
             </div>

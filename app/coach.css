@@ -3,7 +3,7 @@ main.coach {
   min-height: 0;
 }
 .coach > header .chip {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .coach-page {
   flex: 1;
@@ -30,7 +30,23 @@ main.coach {
   flex-direction: column;
   gap: 12px;
 }
+.coach-title h1 { font: var(--type-display); }
+.coach-sky {
+  position: relative;
+  width: 180px;
+  height: 126px;
+  overflow: hidden;
+  background: var(--sky);
+  border-radius: 100px 100px 24px 24px;
+  margin-bottom: 8px;
+}
+.coach-sky .city { position: absolute; width: 100%; bottom: 0; left: 0; }
+.coach-sky .pom { position: absolute; bottom: 0; left: 50%; translate: -50%; }
+.coach-welcome p { max-width: 34ch; color: var(--muted); text-wrap: pretty; }
+.coach-welcome h2 { font: var(--type-title); }
 .coach-welcome {
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
   margin: auto 0;
   display: grid;
   justify-items: center;
@@ -38,15 +54,42 @@ main.coach {
   text-align: center;
 }
 .coach-suggestions {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 8px;
   margin-top: 8px;
 }
 .coach-suggestions button {
-  min-height: 44px;
-  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: start;
+  font-weight: 650;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px 16px;
   border-radius: var(--radius-md);
   background: var(--greenSoft);
+}
+.coach-suggestions svg { flex: none; color: var(--green); }
+@media (max-height: 730px) {
+  .coach-log { padding-block: 12px; }
+  .coach-welcome { grid-template-columns: 80px minmax(0, 1fr); align-items: center; }
+  .coach-welcome h2 { text-align: start; font: var(--type-heading); }
+  .coach-welcome p, .coach-suggestions { grid-column: 1 / -1; }
+  .coach-sky { width: 80px; height: 68px; margin: 0; border-radius: 44px 44px 12px 12px; }
+  .coach-sky .pom { width: 48px; height: 48px; }
+  .coach-suggestions button { padding-block: 8px; }
+}
+@media (max-height: 540px) {
+  .coach-sky { display: none; }
+  .coach-welcome h2 { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .coach-suggestions button { transition: transform 150ms var(--ease-out), background-color 150ms ease; }
+  .coach-suggestions button:active { transform: scale(.98); }
+  .coach-message:last-child { animation: enter 180ms var(--ease-out); }
 }
 .photo-line {
   display: flex;

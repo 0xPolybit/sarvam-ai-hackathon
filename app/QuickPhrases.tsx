@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { BubbleChatIcon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { chapterMeaningLabel, chapters, chapterStops, type Chapter } from "../content/chapters";
 import { validCoachReply } from "../lib/coach";
 import { cities, type LanguageCode } from "../content/languages";
@@ -133,7 +133,7 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
       setMinutes([5, 10, 15].includes(preferred) ? preferred : 5);
       setOpen(true);
       dialog.current?.showModal();
-    }}>{t("Quick phrases")}</button>
+    }}><HugeiconsIcon icon={BubbleChatIcon} size={20} strokeWidth={2} aria-hidden="true" />{t("Quick phrases")}</button>
     <dialog ref={dialog} onKeyDown={event => {
       if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey &&
           !(event.target instanceof HTMLInputElement)) {
@@ -229,6 +229,18 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
             <button className="key primary" onClick={() => { sound.stop(); setTalk(true); }}>{t("Practise this")}</button>
           </>}
         </> : <>
+        {!declining && <>
+        <input type="search" dir="auto" placeholder={t("Search phrases")} aria-label={t("Search phrases")}
+          value={query} maxLength={180} onChange={event => {
+            translating.current?.abort();
+            setStatus("idle");
+            setQuery(event.target.value);
+          }} />
+        {query.trim() && <button className="key" disabled={status === "waiting"} onClick={translateQuery}>
+          {status === "waiting" ? t("Checking…") : t("Ask Coach")} · {cities[target].names[language]}
+        </button>}
+        {status === "failed" && <p role="alert">{t("The coach is unavailable right now. Try again shortly.")}</p>}
+        </>}
         <button className="chip boundary-toggle" aria-pressed={declining} onClick={() => {
           translating.current?.abort();
           setStatus("idle");
@@ -254,16 +266,6 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
             {[5, 10, 15].map(n => <option key={n} value={n}>{n} {t("Minutes")}</option>)}
           </select>
         </div>
-        <input type="search" dir="auto" placeholder={t("Search phrases")} aria-label={t("Search phrases")}
-          value={query} maxLength={180} onChange={event => {
-            translating.current?.abort();
-            setStatus("idle");
-            setQuery(event.target.value);
-          }} />
-        {query.trim() && <button className="key" disabled={status === "waiting"} onClick={translateQuery}>
-          {status === "waiting" ? t("Checking…") : t("Ask Coach")} · {cities[target].names[language]}
-        </button>}
-        {status === "failed" && <p role="alert">{t("The coach is unavailable right now. Try again shortly.")}</p>}
         <div className="play-preferences">
           <select aria-label={t("Chapters")} value={topic} onChange={event => {
             if (event.target.value === t("Saying no")) {

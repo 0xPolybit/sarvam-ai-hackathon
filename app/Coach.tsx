@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Add01Icon,
+  ArrowRight01Icon,
   ArrowUp01Icon,
   Loading03Icon,
   VolumeUpIcon,
@@ -22,6 +23,7 @@ import {
 } from "../lib/coach";
 import { CoachPhoto } from "./CoachPhoto";
 import { CoachDictation } from "./CoachDictation";
+import City from "./City";
 import { Pom } from "./Pom";
 import "./coach.css";
 
@@ -325,7 +327,10 @@ export function Coach({
       <div className="coach-log" ref={log} role="log" aria-label={t("Coach")}>
         {!history.length && !pending && (
           <div className="coach-welcome">
-            <Pom size={72} />
+            <div className="coach-sky">
+              <City code={target} />
+              <Pom size={86} mood="happy" />
+            </div>
             <h2>{t("Ask about a phrase")}</h2>
             <p>
               {t(
@@ -347,7 +352,8 @@ export function Coach({
                     composer.current?.focus();
                   }}
                 >
-                  {t(prompt)}
+                  <span>{t(prompt)}</span>
+                  <HugeiconsIcon className="mirror" icon={ArrowRight01Icon} size={20} strokeWidth={2} aria-hidden="true" />
                 </button>
               ))}
             </div>
