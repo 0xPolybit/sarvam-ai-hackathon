@@ -9,7 +9,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { translate } from "../content/ui";
 
-type VoiceState = "idle" | "recording" | "checking";
+type VoiceState = "idle" | "requesting" | "recording" | "checking";
 
 const maxRecordingMs = 8000;
 const silenceMs = 1000;
@@ -221,7 +221,7 @@ export function VoiceAnswer({
       setMessage(t("Microphone unavailable."));
       return;
     }
-    setState("checking");
+    setState("requesting");
     try {
       const media = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (!alive.current) {
@@ -285,6 +285,7 @@ export function VoiceAnswer({
   const label =
     state === "recording"
       ? t("Tap to stop")
+      : state === "requesting" ? t("Allow microphone access")
       : state === "checking"
         ? t("Checking…")
         : t("Tap to speak");
@@ -296,7 +297,8 @@ export function VoiceAnswer({
         className="key primary voice-button"
         data-state={state}
         aria-label={label}
-        disabled={disabled || state === "checking"}
+        aria-live="polite"
+        disabled={disabled || state === "checking" || state === "requesting"}
         onClick={() => {
           if (state === "recording") stopRecording();
           else if (state === "idle") void start();
