@@ -2536,6 +2536,23 @@ main.day .sound-toggle {
     50% { scale: 1.18; }
   }
 }
+.lesson-scene {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--greenSoft);
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
+  border-end-start-radius: 4px;
+}
+.lesson-scene > span { font-size: 32px; }
+.lesson-scene strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: var(--type-heading);
+}
+.lesson-scene .listen { flex: none; }
 .family-scene {
   display: flex;
   align-items: center;

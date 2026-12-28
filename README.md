@@ -39,7 +39,8 @@ The opening shows a real Quick phrases lookup with the matching Kannada course r
 4. Open **Learn → Read a photo → Menu → Read text → Practise this** to turn a menu into a conversation.
 
 5. Open **Chapters → Family relations**. See how the new word fits a sentence, hear the introduction, then fill the gap from memory.
-6. In **Quick phrases → Daily review**, reveal an answer and return to the list. **Try again** gives you a short session with just the missed items.
+6. In **Local sayings**, build a phrase in response to a local speaker. Later, listen to the same cue and recall the lesson phrase. Open **Hint** for its meaning. The 27 situations across Getting around, Local sayings and Customs use written prompts in each of the ten target languages. New prompts use online speech synthesis on demand and remain readable without audio.
+7. In **Quick phrases → Daily review**, reveal an answer and return to the list. **Try again** gives you a short session with just the missed items.
 
 During a conversation, check **Edit before sending** to correct the transcript. If you prefer typing, use the answer field. After a successful mission you can play individual turns again. Playing an unrecorded line sends its text for speech synthesis.
 

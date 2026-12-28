@@ -408,6 +408,34 @@ test("entry gate verifies a Turnstile check before opening the app", async ({ pa
   });
 });
 
+test("a local situation guides assembly and returns for spoken recall with a hint", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("parley", "hi"));
+  await page.route("**/api/speak", route => route.abort());
+  await page.goto("/");
+  await page.getByRole("button", { name: "Chapters" }).click();
+  await page.locator(".chapter-card").nth(1).click();
+  await page.locator(".stop").first().click();
+  await page.locator(".primary").click();
+  await page.locator(".primary").click();
+  await page.getByRole("button", { name: "Please make room", exact: true }).click();
+  const cue = page.locator(".lesson-scene");
+  await expect(cue).toContainText("ಇಲ್ಲಿ ಸ್ವಲ್ಪ ಜಾಗ ಇದೆ.");
+  await cue.getByRole("button").click();
+  await expect(cue.getByRole("button", { name: "Audio unavailable" })).toBeVisible();
+  for (const word of ["Swalpa", "adjust", "maadi"]) {
+    await page.getByRole("button", { name: word, exact: true }).click();
+  }
+  await typeAnswer(page, "Swalpa adjust maadi");
+  await speak(page, "Swalpa adjust maadi");
+  await expect(page.getByRole("heading", { name: "Which phrase fits?" })).toBeVisible();
+  await expect(cue).toContainText("ಇಲ್ಲಿ ಸ್ವಲ್ಪ ಜಾಗ ಇದೆ.");
+  await page.getByText("Hint", { exact: true }).click();
+  await expect(page.locator(".local-tip")).toContainText("Please make room");
+  await speak(page, "Swalpa adjust maadi");
+  await answerListening(page, "Swalpa adjust maadi");
+  await expect(page.locator(".reward")).toBeVisible();
+});
+
 test("each chapter has its own animated route scene", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.setItem("parley", "hi"));

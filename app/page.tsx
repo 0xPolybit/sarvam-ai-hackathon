@@ -47,6 +47,7 @@ import { QuickPhrases } from "./QuickPhrases";
 import { TicketBook } from "./TicketBook";
 import { Ticket } from "./Ticket";
 import { Listen, SpeakText } from "./Listen";
+import { sceneLine } from "../content/lessonScenes";
 import { introduceFamily } from "../content/familyScene";
 import { VoiceAnswer } from "./VoiceAnswer";
 import { FirstDay, FirstDayCard } from "./FirstDay";
@@ -251,6 +252,7 @@ function ParleyApp() {
         ? "think"
         : "happy";
 
+  const cue = parley.chapterEntry && sceneLine(parley.chapterEntry.category, target);
   const replyPhrase = parley.chapterEntry?.reply;
   useEffect(() => {
     if (screen !== "lesson" || test) return;
@@ -1072,7 +1074,7 @@ function ParleyApp() {
                               ? t("Say from memory")
                               : t("Recall an earlier phrase")
                           : t("Say from memory"),
-                        !parley.ridePhrase
+                        cue ? t("Which phrase fits?") : !parley.ridePhrase
                           ? t("Translate from memory")
                           : id === 4
                             ? t("Ask for a lower fare.")
@@ -1168,6 +1170,16 @@ function ParleyApp() {
                     ))}
                   </>
                 )}
+                {cue && (step === 3 || step === 6) && (
+                  <div className="lesson-scene">
+                    {parley.chapterEntry?.category === "Turn left" && <span aria-hidden="true">←</span>}
+                    {parley.chapterEntry?.category === "Turn right" && <span aria-hidden="true">→</span>}
+                    {parley.chapterEntry?.category === "Go straight" && <span aria-hidden="true">↑</span>}
+                    <strong lang={target} dir="auto">{cue}</strong>
+                    <SpeakText language={target} text={cue} label={t("Listen") + ": " + cue}
+                      unavailable={t("Audio unavailable")} onPlay={sound.replay} />
+                  </div>
+                )}
                 {step === 3 && (
                   <>
                     <h2 lang={appLanguage}>{phrase.meaning}</h2>
@@ -1249,7 +1261,13 @@ function ParleyApp() {
                     <strong lang={target} dir="auto">{introduceFamily(target, "____", parley.chapterEntry.category)}</strong>
                   </div>
                 )}
-                {step === 6 && !parley.ridePhrase && (
+                {step === 6 && cue && (
+                  <details className="local-tip">
+                    <summary>{t("Hint")}</summary>
+                    <p lang={parley.recallLanguage} dir="auto">{phrase.recall}</p>
+                  </details>
+                )}
+                {step === 6 && !cue && !parley.ridePhrase && (
                   <h2 lang={parley.recallLanguage}>{phrase.recall}</h2>
                 )}
                 {step === 6 && parley.ridePhrase && id === 1 && (
