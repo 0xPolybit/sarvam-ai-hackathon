@@ -7,6 +7,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { appLanguageNames, appLanguages, type translate } from "../content/ui";
 import { coachMessageLimit } from "../lib/coach";
+import { dailyLimitMessage, hitDailyLimit } from "../lib/dailyLimit";
 
 type Label = Parameters<typeof translate>[1];
 type Phase = "idle" | "opening" | "recording" | "transcribing";
@@ -119,6 +120,7 @@ export function CoachDictation({
               ]),
             },
           );
+          if (await hitDailyLimit(response)) return setError(dailyLimitMessage);
           if (!response.ok) throw new Error("Dictation failed");
           const data = await response.json();
           if (controller.signal.aborted || !dialog.current?.open) return;

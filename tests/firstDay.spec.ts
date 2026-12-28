@@ -77,3 +77,14 @@ test("damaged first-day progress starts over instead of breaking the page", asyn
   await openDay(page);
   await expect(page.locator(".day-stops button:enabled")).toHaveCount(1);
 });
+
+test("reaching the daily limit says when it resets and still offers the phrases", async ({ page }) => {
+  await page.route("**/api/situation", (route) => route.fulfill({ status: 429, json: { error: "daily" } }));
+  await openDay(page);
+  await page.locator(".dock .primary").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Start talking" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("It resets at 5:30 AM");
+  await expect(dialog.getByRole("button", { name: "Try again" })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: "Practise the phrases instead" })).toBeVisible();
+});

@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     }
     if (jobs >= 10) return error(429);
     jobs++;
-    if (!(await withinQuota(request, "photo"))) return Response.json({ error: true }, { status: 429 });
+    if (!(await withinQuota(request, "photo"))) return Response.json({ error: "daily" }, { status: 429 });
     const result = await readSarvamPhoto(
       key,
       new File([data], type === "image/png" ? "photo.png" : "photo.jpg", {

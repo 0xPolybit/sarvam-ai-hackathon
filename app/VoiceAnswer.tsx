@@ -8,6 +8,7 @@ import {
   StopCircleIcon,
 } from "@hugeicons/core-free-icons";
 import type { translate } from "../content/ui";
+import { dailyLimitMessage, hitDailyLimit } from "../lib/dailyLimit";
 
 type VoiceState = "idle" | "requesting" | "recording" | "checking";
 
@@ -165,6 +166,13 @@ export function VoiceAnswer({
         body: form,
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30_000)]),
       });
+      if (await hitDailyLimit(response)) {
+        if (alive.current && !controller.signal.aborted) {
+          setState("idle");
+          setMessage(t(dailyLimitMessage));
+        }
+        return;
+      }
       if (!response.ok) throw new Error("Speech check unavailable");
       const data = (await response.json()) as { transcript?: unknown };
       const transcript =

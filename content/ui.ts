@@ -172,6 +172,7 @@ export const messages = {
   "Order food and explain a dietary preference": ["खाना मँगाएँ और अपनी पसंद बताएँ", "খাবার অর্ডার করুন ও আপনার পছন্দ জানান"],
   "Audio unavailable": ["ऑडियो उपलब्ध नहीं है", "অডিও পাওয়া যাচ্ছে না"],
   "Couldn’t load the challenge. Try again.": ["चुनौती नहीं खुली। फिर कोशिश करें।", "চ্যালেঞ্জ খোলেনি। আবার চেষ্টা করুন।"],
+  "Today’s free AI limit is used up. It resets at 5:30 AM. Lessons and saved phrases still work.": ["आज की मुफ़्त AI सीमा पूरी हो गई। यह सुबह 5:30 बजे फिर शुरू होगी। पाठ और सेव किए वाक्य अब भी चलेंगे।", "আজকের বিনামূল্যের AI সীমা শেষ। ভোর 5:30-এ আবার চালু হবে। পাঠ ও সেভ করা বাক্য এখনও চলবে।"],
   "Street ticket earned!": ["आपको चुनौती का टिकट मिला!", "চ্যালেঞ্জের টিকিট পেলেন!"],
   "Challenge finished. Try again to reach your goal.": ["चुनौती खत्म हुई। लक्ष्य पूरा करने के लिए फिर कोशिश करें।", "চ্যালেঞ্জ শেষ। লক্ষ্য পূরণে আবার চেষ্টা করুন।"],
   "Shorten the draft or copy it to use elsewhere.": ["मसौदा छोटा करें या कहीं और इस्तेमाल करने के लिए कॉपी करें।", "খসড়া ছোট করুন বা অন্যত্র ব্যবহারের জন্য কপি করুন।"],

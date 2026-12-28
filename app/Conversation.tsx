@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cities, type LanguageCode } from "../content/languages";
 import type { AppLanguage, translate } from "../content/ui";
+import { dailyLimitMessage, hitDailyLimit } from "../lib/dailyLimit";
 import { addRevisits } from "../lib/revisit";
 import { isStreetReply, streetTurnLimit, type StreetReply, type StreetTurn } from "../lib/street";
 import { readAlong, speechUrl, releaseSpeech } from "./readAlong";
@@ -37,7 +38,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
   const [editSpeech, setEditSpeech] = useState(false);
   const [listening, setListening] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<false | "daily" | "error">(false);
   const [audio, setAudio] = useState("");
   const [audioFailed, setAudioFailed] = useState(false);
   useEffect(() => {
@@ -95,6 +96,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
         body: JSON.stringify({ action: "street", ...scene, target, language, turns: next, ...(level === "Street level" && { challenge: true }) }),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(28_000)]),
       });
+      if (await hitDailyLimit(response)) return setFailed("daily");
       if (!response.ok) throw new Error("Challenge unavailable");
       const { reply } = await response.json();
       if (!isStreetReply(reply)) throw new Error("Invalid challenge reply");
@@ -108,7 +110,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
         addRevisits(routeKey, [{ ...reply.better, said: next.at(-1)?.reply, tip: reply.feedback }]);
       if (reply.outcome === "success") onSuccess(next);
     } catch {
-      if (!controller.signal.aborted) setFailed(true);
+      if (!controller.signal.aborted) setFailed("error");
     } finally {
       if (request.current === controller) {
         request.current = null;
@@ -198,8 +200,8 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
         </>
       )}
       {busy && <p role="status">{t("Checking…")}</p>}
-      {failed && <p role="alert">{t("Couldn’t load the challenge. Try again.")}</p>}
-      {failed && !reply && <button type="button" className="key" onClick={() => void advance([])}>{t("Try again")}</button>}
+      {failed && <p role="alert">{t(failed === "daily" ? dailyLimitMessage : "Couldn’t load the challenge. Try again.")}</p>}
+      {failed === "error" && !reply && <button type="button" className="key" onClick={() => void advance([])}>{t("Try again")}</button>}
       {failed && failure}
       {succeeded && <>
         <div className="mission-summary">

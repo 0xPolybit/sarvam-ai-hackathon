@@ -396,7 +396,7 @@ After entering a name, choose Google to sync progress or continue as a guest. Pr
 
 Signed-in progress saves after changes and retries after connection failures while the app stays open. Completed lessons, ticket punches and first-day missions merge. Phrase review schedules use the most recent attempt. Newer settings and favourites win. Local comparison recordings, photos, saved photo lessons, private chats and correction transcripts stay out of the cloud progress record. Review schedules include the target phrases being reviewed. The JSON account download is distinct from Passport’s route-specific import file.
 
-With accounts configured, daily usage limits reset at UTC midnight. Guests share a network allowance. Signed-in learners have individual allowances. Conversation starts and Coach requests share 5 guest or 25 account uses, photo reads and lesson generation each allow 2 or 10, speech recognition allows 15 or 60, and generated playback allows 60 or 180. Recorded course audio does not consume this allowance.
+With accounts configured, daily usage limits reset at UTC midnight. Guests on one network share an allowance. Signed-in learners each have their own. Conversation starts and Coach requests share 40 uses, photo reads and lesson generation allow 10 each, speech recognition allows 120, and generated playback allows 240. All learners together can use ten times each allowance, which caps the Sarvam credits spent in a day. Screens that ran out say when the limit resets. Recorded course audio does not consume this allowance.
 
 To deploy from your machine instead:
 

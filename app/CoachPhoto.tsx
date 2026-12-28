@@ -5,6 +5,7 @@ import type { LanguageCode } from "../content/languages";
 import { photoExampleKinds, photoExampleLines, type PhotoExampleKind } from "../content/photoExamples";
 import type { AppLanguage, translate } from "../content/ui";
 import { coachMessageLimit } from "../lib/coach";
+import { dailyLimitMessage, hitDailyLimit } from "../lib/dailyLimit";
 import { isPhotoLesson, photoLessonLines, type PhotoLesson } from "../lib/photoLesson";
 import { browserStorage } from "../lib/browserStorage";
 import { addRevisits } from "../lib/revisit";
@@ -147,6 +148,7 @@ export function CoachPhoto({
         body,
         signal: controller.signal,
       });
+      if (!example && await hitDailyLimit(response)) return setError(dailyLimitMessage);
       if (!response.ok) throw new Error("Could not read photo");
       const { lines, partial } = await response.json();
       if (controller.signal.aborted) return;
@@ -185,6 +187,7 @@ export function CoachPhoto({
         }),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(28_000)]),
       });
+      if (await hitDailyLimit(response)) return setError(dailyLimitMessage);
       if (!response.ok) throw new Error("Lesson unavailable");
       const { lesson } = await response.json();
       if (!isPhotoLesson(lesson)) throw new Error("Invalid photo lesson");

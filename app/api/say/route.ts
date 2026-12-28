@@ -63,7 +63,7 @@ export async function POST(request: Request) {
   if (calls >= 20)
     return Response.json({ error: "Too many requests." }, { status: 429 });
   calls++;
-  if (!(await withinQuota(request, "playback"))) return Response.json({ error: true }, { status: 429 });
+  if (!(await withinQuota(request, "playback"))) return Response.json({ error: "daily" }, { status: 429 });
 
   try {
     const voice = voices[language as AppLanguage];

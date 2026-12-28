@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     }
     if (calls >= 10) return error(429);
     calls++;
-    if (!(await withinQuota(request, "lesson"))) return Response.json({ error: true }, { status: 429 });
+    if (!(await withinQuota(request, "lesson"))) return Response.json({ error: "daily" }, { status: 429 });
     const lesson = await photoLesson(createSarvamClient(key), {
       lines, target, language: language as keyof typeof appLanguageNames,
     });

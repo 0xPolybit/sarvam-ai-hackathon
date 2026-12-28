@@ -2,6 +2,7 @@ import { speechUrl, releaseSpeech } from "./readAlong";
 import { addRevisits, readRevisits } from "../lib/revisit";
 import { isSuggestion } from "../lib/street";
 import { browserStorage } from "../lib/browserStorage";
+import { dailyLimitMessage, hitDailyLimit } from "../lib/dailyLimit";
 import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -105,7 +106,7 @@ export function Coach({
   const [history, setHistory] = useState<CoachMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState("");
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<false | "daily" | "error">(false);
   const [loadingAudio, setLoadingAudio] = useState("");
   const composer = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
@@ -184,6 +185,7 @@ export function Coach({
     setPending(text);
     setDraft("");
     setFailed(false);
+    let daily = false;
     const message: CoachMessage = { role: "user", text };
     const messages = [...history, message].slice(-(coachHistoryLimit - 1));
     try {
@@ -193,6 +195,7 @@ export function Coach({
         body: JSON.stringify({ home, target, language, history: messages }),
         signal: controller.signal,
       });
+      daily = await hitDailyLimit(response);
       if (!response.ok) throw new Error("Coach unavailable");
       const { reply } = await response.json();
       if (!controller.signal.aborted) {
@@ -212,7 +215,7 @@ export function Coach({
     } catch {
       if (!controller.signal.aborted) {
         setDraft(text);
-        setFailed(true);
+        setFailed(daily ? "daily" : "error");
       }
     } finally {
       request.current = null;
@@ -392,7 +395,7 @@ export function Coach({
         )}
         {failed && (
           <p role="alert">
-            {t("The coach is unavailable right now. Try again shortly.")}
+            {t(failed === "daily" ? dailyLimitMessage : "The coach is unavailable right now. Try again shortly.")}
           </p>
         )}
       </div>

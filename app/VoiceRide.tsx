@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon, Mic01Icon } from "@hugeicons/core-free-icons";
 import type { translate } from "../content/ui";
+import { dailyLimitMessage, hitDailyLimit } from "../lib/dailyLimit";
 import { firstDriverLine, isDriverReply, voiceRideSeconds } from "../lib/voiceRide";
 import { VoiceAnswer } from "./VoiceAnswer";
 
@@ -61,7 +62,7 @@ function RidePractice({ t, enabled, onClose }: {
   const [turn, setTurn] = useState({ line: firstDriverLine, phase: 0, index: 0 });
   const [transcript, setTranscript] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<false | "daily" | "error">(false);
   const [audioUrl, setAudioUrl] = useState("");
   const [playing, setPlaying] = useState(false);
   const [loadingAudio, setLoadingAudio] = useState(true);
@@ -139,13 +140,14 @@ function RidePractice({ t, enabled, onClose }: {
         body: JSON.stringify({ phase: turn.phase, line: turn.line, transcript: text.slice(0, 300) }),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20_000)]),
       });
+      if (await hitDailyLimit(response)) return setError("daily");
       const reply = await response.json();
       if (!response.ok || !isDriverReply(reply, turn.phase)) throw Error("Invalid driver reply");
       if (controller.signal.aborted) return;
       setTranscript(text);
       setTurn({ ...reply, index: turn.index + 1 });
     } catch {
-      if (!controller.signal.aborted) setError(true);
+      if (!controller.signal.aborted) setError("error");
     } finally {
       if (request.current === controller) request.current = null;
       if (!controller.signal.aborted) setBusy(false);
@@ -182,7 +184,7 @@ function RidePractice({ t, enabled, onClose }: {
         <>
           <VoiceAnswer key={turn.index} language="hi" t={t} disabled={busy || playing || loadingAudio} onResult={(text) => { void answer(text); }} />
           {(busy || loadingAudio) && <p role="status">{t("Checking…")}</p>}
-          {error && <p role="status">{t("Try again")}</p>}
+          {error && <p role="status">{t(error === "daily" ? dailyLimitMessage : "Try again")}</p>}
           <button className="link skip-exercise" onClick={onClose}>{t("I can't speak")}</button>
         </>
       )}
