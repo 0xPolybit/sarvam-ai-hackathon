@@ -1,3 +1,5 @@
+import { addRevisits, readRevisits } from "../lib/revisit";
+import { isSuggestion } from "../lib/street";
 import { browserStorage } from "../lib/browserStorage";
 import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -228,8 +230,13 @@ export function Coach({
     );
   }
 
+  const [saved, setSaved] = useState(() => readRevisits(routeKey));
+
   function renderReply(reply: CoachReply) {
     if (reply.kind !== "answer") {
+      const item = { phrase: reply.text, roman: reply.pronunciation,
+        meaning: "gloss" in reply ? reply.gloss : "" };
+      const alreadySaved = saved.some(entry => entry.phrase === item.phrase);
       return (
         <div className="coach-translation" data-kind={reply.kind}>
           <div className="coach-translation-head">
@@ -243,6 +250,11 @@ export function Coach({
               {reply.pronunciation}
             </p>
           )}
+          {reply.language === target && isSuggestion(item) &&
+            <button className="link" disabled={alreadySaved}
+              onClick={() => setSaved(addRevisits(routeKey, [item]))}>
+              {t(alreadySaved ? "Saved for revision" : "Save phrase")}
+            </button>}
           {"gloss" in reply && (
             <p className="coach-gloss" lang={language} dir="auto">{reply.gloss}</p>
           )}
