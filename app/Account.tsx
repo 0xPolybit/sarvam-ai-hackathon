@@ -107,6 +107,7 @@ export function Account({ t, finish }: { t: T; finish?: () => void }) {
         {t("Save progress from this device")}
       </label>
       <button type="button" className="key google-login" disabled={busy} onClick={() => action("sign-in/social")}>
+        <img src="/google-g.svg" width={20} height={20} alt="" />
         {t("Continue with Google")}
       </button>
       {finish && <button className="key primary" disabled={busy} onClick={finish}>{t("Continue as guest")}</button>}
