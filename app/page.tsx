@@ -11,7 +11,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
-  BubbleChatIcon,
+  BookOpen01Icon,
   Message01Icon,
   Cancel01Icon,
   LanguageSquareIcon,
@@ -85,7 +85,7 @@ const compactTabs: Partial<Record<string, Partial<Record<typeof tabs[number]["sc
 
 const tabs = [
   { screen: "path", label: "Learn", icon: Route01Icon },
-  { screen: "culture", label: "Chapters", icon: BubbleChatIcon },
+  { screen: "culture", label: "Chapters", icon: BookOpen01Icon },
   { screen: "coach", label: "Coach", icon: Message01Icon },
   { screen: "book", label: "My phrases", icon: Ticket01Icon },
   { screen: "profile", label: "Profile", icon: UserCircleIcon },
