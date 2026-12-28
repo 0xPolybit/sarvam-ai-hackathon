@@ -3,7 +3,24 @@ import assert from "node:assert/strict";
 import { boundaries } from "../content/boundaries.ts";
 import { introduceFamily } from "../content/familyScene.ts";
 import { languageOrder } from "../content/languages.ts";
+import { sceneLine } from "../content/lessonScenes.ts";
 import { chapterStops } from "../content/chapters.ts";
+
+test("every non-family topic has a distinct cue in each target language", () => {
+  for (const target of languageOrder) {
+    const cues = new Set();
+    for (const chapter of ["Getting around", "Customs", "Local sayings"]) {
+      for (const { category, phrase } of chapterStops(target, chapter)) {
+        const cue = sceneLine(category, target);
+        assert.ok(cue?.trim(), target + " " + category);
+        assert.notEqual(cue, phrase);
+        cues.add(cue);
+      }
+    }
+    assert.equal(cues.size, 27);
+    assert.equal(sceneLine("Parents", target), undefined);
+  }
+});
 
 test("family recall completes the same sentence introduced earlier in every course", () => {
   for (const target of languageOrder) {
