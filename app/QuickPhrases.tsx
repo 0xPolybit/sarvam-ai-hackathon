@@ -43,7 +43,6 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
   const [minutes, setMinutes] = useState(5);
   const [count, setCount] = useState(0);
   const [checking, setChecking] = useState(false);
-  const [missesOnly, setMissesOnly] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [revealed, setRevealed] = useState("");
   const translating = useRef<AbortController | null>(null);
@@ -65,18 +64,19 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
     ...readRevisits(routeKey).map(item => ({ ...item, native: item.phrase,
       group: t("Saved for revision"), bridge: item.tip ?? "" })),
   ] : [];
-  const saved = open ? reviews(routeKey) : new Map();
-  const due = [...new Map(all.map(item => [item.native, item])).values()]
+  const saved = open ? reviews(routeKey) : new Map<string, { due: number; level: number; last: number }>();
+  const unique = [...new Map(all.map(item => [item.native, item])).values()];
+  const due = unique
     .filter(item => (saved.get(item.native)?.due ?? 0) <= Date.now())
     .sort((a, b) => {
       const rank = (text: string) => saved.has(text) ? 0 : stars.includes(text) ? 1 : 2;
       return rank(a.native) - rank(b.native);
     });
-  const mistakes = [...new Map(all.map(item => [item.native, item])).values()]
+  const mistakes = unique
     .filter(item => saved.get(item.native)?.level === 0)
-    .sort((a, b) => saved.get(b.native).last - saved.get(a.native).last);
+    .sort((a, b) => (saved.get(b.native)?.last ?? 0) - (saved.get(a.native)?.last ?? 0));
   const [retryList, setRetryList] = useState<typeof mistakes>([]);
-  const current = missesOnly ? retryList[count] : count < minutes ? due[0] : undefined;
+  const current = retryList[count];
   const results = all.filter(item => (!topic || item.group === topic)
     && (!onlyStars || stars.includes(item.native))
     && [item.native, item.roman, item.meaning].some(value =>
@@ -161,7 +161,7 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
           <SkillCheck {...{ ride, target, language, routeKey, t }} />
         </> : reviewing ? <>
           <button className="link" onClick={() => { setReviewing(false); setRevealed(""); }}>{t("Back")}</button>
-          <h3>{t("Daily review")} · {count}/{missesOnly ? retryList.length : Math.min(minutes, count + due.length)}</h3>
+          <h3>{t("Daily review")} · {count}/{retryList.length}</h3>
           {revealed ? <>
             <strong lang={target} dir="auto">{revealed}</strong>
             <button className="key" onClick={() => { setCount(count + 1); setRevealed(""); }}>{t("Continue")}</button>
@@ -228,12 +228,11 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
         </> : <>
         <div className="play-preferences">
           <button className="chip" disabled={status === "waiting"} onClick={() => setChecking(true)}>{t("Skill check")}</button>
-          <button className="chip" disabled={status === "waiting"} onClick={() => { setMissesOnly(false); setCount(0); setReviewing(true); }}>
+          <button className="chip" disabled={status === "waiting"} onClick={() => { setRetryList(due.slice(0, minutes)); setCount(0); setReviewing(true); }}>
             {t("Daily review")} · {Math.min(minutes, due.length)}
           </button>
           {mistakes.length > 0 && <button className="chip" disabled={status === "waiting"} onClick={() => {
             setRetryList(mistakes.slice(0, minutes));
-            setMissesOnly(true);
             setCount(0);
             setReviewing(true);
           }}>{t("Try again")} · {Math.min(minutes, mistakes.length)}</button>}

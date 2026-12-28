@@ -7,6 +7,18 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole("button", { name: "Quick phrases" }).click();
 });
 
+test("a revealed phrase can be retried immediately without losing the prompt", async ({ page }) => {
+  const dialog = page.getByRole("dialog");
+  await dialog.getByText(/Daily review/).click();
+  await dialog.getByText("Show the phrase").click();
+  await dialog.getByText("Back", { exact: true }).click();
+  await dialog.getByRole("button", { name: "Try again · 1" }).click();
+  await dialog.getByLabel("Answer").fill("Namaskara");
+  await dialog.getByText("Check answer").click();
+  await dialog.getByText("Continue").click();
+  await expect(dialog.getByText("Nice work!")).toBeVisible();
+});
+
 test("find, star, show and download a recorded phrase without a remote dependency", async ({ page }) => {
   const dialog = page.getByRole("dialog");
   const search = dialog.getByRole("searchbox");
