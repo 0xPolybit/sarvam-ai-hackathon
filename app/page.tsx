@@ -1244,6 +1244,12 @@ function ParleyApp() {
                     {phrases[parley.expected].recall}
                   </h2>
                 )}
+                {step === 6 && chapter === "Family relations" && parley.chapterEntry && (
+                  <div className="family-scene">
+                    <p>{t("Who’s in the photo?")}</p>
+                    <strong lang={target} dir="auto">{introduceFamily(target, "____", parley.chapterEntry.category)}</strong>
+                  </div>
+                )}
                 {step === 6 && !parley.ridePhrase && (
                   <h2 lang={parley.recallLanguage}>{phrase.recall}</h2>
                 )}
