@@ -2444,6 +2444,8 @@ main.day .sound-toggle {
   border-radius: 12px;
 }
 .quick .chip { background: var(--soft); }
+.recent-phrases { display: flex; gap: 8px; overflow-x: auto; padding: 4px; }
+.recent-phrases .chip { flex: none; max-width: 90%; white-space: normal; min-height: 44px; height: auto; }
 .quick .review-length { flex-basis: 90px; }
 .quick article {
   display: grid;

@@ -49,6 +49,7 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
   const translating = useRef<AbortController | null>(null);
   const [status, setStatus] = useState<"idle" | "waiting" | "failed">("idle");
   const [query, setQuery] = useState("");
+  const [recent, setRecent] = useState<string[]>([]);
   const [onlyStars, setOnlyStars] = useState(false);
   const [topic, setTopic] = useState("");
   const [stars, setStars] = useState<string[]>([]);
@@ -118,6 +119,12 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
         setStars(Array.isArray(saved) ? saved : []);
       } catch {
         setStars([]);
+      }
+      try {
+        const items = JSON.parse(browserStorage.getItem(routeKey + "-recent") ?? "[]");
+        setRecent(Array.isArray(items) ? items.slice(0, 5) : []);
+      } catch {
+        setRecent([]);
       }
       const preferred = Number(browserStorage.getItem(routeKey + "-minutes"));
       setMinutes([5, 10, 15].includes(preferred) ? preferred : 5);
@@ -256,10 +263,22 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
         </div>
         {results.length > 0 && <OfflinePack target={target} t={t} phrases={results} />}
         {!results.length && <p role="status">{t("No matches")}</p>}
+        {!query && !onlyStars && !topic && recent.length > 0 && <div className="recent-phrases">
+          {recent.map(native => {
+            const item = all.find(p => p.native === native);
+            return item && <button key={native} className="chip" dir="auto"
+              onClick={() => { setSelected(item); dialog.current?.scrollTo(0, 0); }}>{item.roman}</button>;
+          })}
+        </div>}
         {results.map((item, i) => <article key={item.native + i}>
           <button className="phrase-open" onClick={() => {
             translating.current?.abort();
             setStatus("idle");
+            if (item.group !== t("Saved for revision")) {
+              const next = [item.native, ...recent.filter(text => text !== item.native)].slice(0, 5);
+              setRecent(next);
+              browserStorage.setItem(routeKey + "-recent", JSON.stringify(next));
+            }
             setSelected(item);
             dialog.current?.scrollTo(0, 0);
           }}>
