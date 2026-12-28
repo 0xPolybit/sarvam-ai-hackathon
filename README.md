@@ -117,7 +117,7 @@ Provider requests use [`server/sarvam.ts`](server/sarvam.ts), which keeps the AP
 
 ## User testing
 
-**No user sessions have been run on the first-day journey yet**, so this README makes no claims about learning results. The [session script and results sheet](docs/user-testing.md) are ready. They measure whether people understand the purpose unaided, how long setup takes, and which phrases they can say before and after. Findings and the changes they lead to will be recorded there.
+Four people close to the developer have [tried Parley informally](app/credits/page.tsx). **No one has completed the structured first-day session yet**, so this README makes no claims about learning results. The [session script and results sheet](docs/user-testing.md) are ready. They measure whether people understand the purpose unaided, how long setup takes, and which phrases they can say before and after. Findings and the changes they lead to will be recorded there.
 
 ## Run it locally
 

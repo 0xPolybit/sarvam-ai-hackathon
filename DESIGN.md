@@ -10,7 +10,7 @@ Open `/brand` in the running app to see all of this drawn with the real componen
 
 - **Pom** is the mascot, an auto seen from the front and named after the horn. Four moods: `happy` greets, `think` asks, `cheer` celebrates, `oops` follows a miss. One Pom per screen.
 - **Logo** is Pom's face in a speech bubble. Place it on white, yellow or a city sky.
-- **Yellow means go.** One yellow key per screen, plus the current stop and tab. Green is progress and correct answers. Coral appears only after a miss.
+- **Yellow means go.** One yellow key per screen, plus the current stop and tab. On Learn it is the first-day card until the learner starts the day or finishes a lesson, then the docked lesson key. Green is progress and correct answers. Coral appears only after a miss.
 - **Cities have their own world:** sky, ground and building colours change with the destination. Buttons and text colours do not.
 - **Type is Baloo** in every script. Five sizes only: display, title, heading, body and label.
 - **Keys** have a flat face on a 4px bottom edge and sink when pressed. No gradients or shadows.

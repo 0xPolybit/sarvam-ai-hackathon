@@ -1,6 +1,6 @@
 # User testing
 
-No sessions have been run on the first-day journey yet. This page is the script and the empty results sheet. Fill it in only from real sessions, and keep results that make Parley look bad.
+Friends and family have tried Parley informally, but no structured session has been run on the first-day journey yet. This page is the script and the empty results sheet. Fill it in only from real sessions, and keep results that make Parley look bad.
 
 ## Who to ask
 
