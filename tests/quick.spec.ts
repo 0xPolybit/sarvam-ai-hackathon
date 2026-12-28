@@ -19,6 +19,15 @@ test("a revealed phrase can be retried immediately without losing the prompt", a
   await expect(dialog.getByText("Nice work!")).toBeVisible();
 });
 
+test("someone can decline an advance without speaking or signing in", async ({ page }) => {
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Saying no", exact: true }).click();
+  await expect(dialog.locator(".phrase-open")).toHaveCount(4);
+  await dialog.locator(".phrase-open").filter({ hasText: "leave me alone" }).click();
+  await dialog.getByRole("button", { name: "Show the phrase", exact: true }).click();
+  await expect(dialog.locator(".rescue-display strong")).toHaveText("ದಯವಿಟ್ಟು ನನ್ನನ್ನು ಒಂಟಿಯಾಗಿ ಬಿಡಿ.");
+});
+
 test("find, star, show and download a recorded phrase without a remote dependency", async ({ page }) => {
   const dialog = page.getByRole("dialog");
   const search = dialog.getByRole("searchbox");
