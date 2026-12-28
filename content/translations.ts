@@ -2619,6 +2619,13 @@ export const rideMeanings: Record<string, Record<string, string>> = {
     "ml": "അത് കൂടുതലാണ്"
   }
 };
+// The Kannada and Bengali courses word these meanings differently in English.
+Object.assign(rideMeanings, {
+  "To {place}": rideMeanings["I need to go to {place}"],
+  "I’m going to {place}": rideMeanings["I need to go to {place}"],
+  "How much?": rideMeanings["How much is the fare?"],
+  "Too much": rideMeanings["That’s too much"],
+});
 export const vocabNotes: Record<string, Record<string, string>> = {
   "No, thank you": {
     "mr": "नम्रपणे ऑफर नाकारा.",

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { chapters, chapterStops, vocabulary } from "../content/chapters.ts";
 import {
@@ -87,4 +88,11 @@ test("translated counts put the total before the part", () => {
       assert.deepEqual(numbers, ["22", "3"], `${message} in ${language}`);
     }
   }
+});
+
+test("ride phrases are explained in every added app language", () => {
+  for (const file of ["course", "delhi", "kolkata"])
+    for (const { meaning } of JSON.parse(readFileSync(new URL(`../content/${file}.json`, import.meta.url), "utf8")))
+      for (const language of addedAppLanguages)
+        assert.ok(meaning[language] ?? rideMeanings[meaning.en]?.[language], `${file} ${meaning.en} ${language}`);
 });
