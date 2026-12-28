@@ -106,7 +106,7 @@ All the Sarvam products Parley uses:
 | [Content Studio Dubbing](https://docs.sarvam.ai/creative/api/dubbing/overview) | Dubs the same two-speaker auto conversation into Hindi and Kannada | Prerecorded clips and transcripts served locally |
 | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Voices 458 lesson, onboarding, and ride clips, the personalized onboarding greeting, and Coach audio buttons | Phrase clips play locally. Live speech uses `/api/say` and `/api/speak` |
 | [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b) | Plays the character in Street Challenge, the first day, and photo conversations, suggests better lines, turns photo text into a lesson, and writes Coach answers | Live via `/api/situation`, `/api/photo-lesson`, `/api/voice-ride`, and `/api/coach` |
-| [Mayura and Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Mayura provides fallback translations, with Sarvam Translate used for Urdu. Transliteration writes Coach pronunciations in the app language script. Sarvam Translate also helped draft the committed course translations and Urdu pronunciation text | Live in Coach and offline during content preparation |
+| [Mayura and Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Mayura provides fallback translations, with Sarvam Translate used for Urdu. Sarvam Translate also helped draft the committed course translations and Urdu pronunciation text | Live in Coach and offline during content preparation |
 | [Document AI](https://docs.sarvam.ai/doc-ai/parse/overview) | Reads text from photos of signs, menus, tickets, notices, and handwritten notes for lessons and Coach | Live via `/api/read-photo` |
 | [Dictate](https://docs.sarvam.ai/api-reference/dictate/clip) | Cleans up a short recording into an editable draft you can copy or add to Coach | Live via `/api/dictate` |
 | [Token Factory](https://docs.sarvam.ai/api/token-factory/models/gemma-4-31b) | Gemma 4 creates two-turn roleplays for ticket practice | Live via `/api/situation` |
@@ -312,7 +312,7 @@ Server-side checks keep replies focused on practical language learning.
 
 Up to 12 recent messages are saved in this browser for each route and interface language. **New chat** clears that conversation. Parley sends recent messages to Sarvam when you ask for a reply.
 
-Set `SARVAM_API_KEY` on the Next.js server to enable the coach. Sarvam 105B writes the replies and checks their scope. Mayura is available as a translation fallback, with Sarvam Translate used for Urdu. Coach pronunciations use Sarvam transliteration, and listen buttons use Bulbul through `/api/speak`. Chat needs an internet connection and uses live Sarvam credits. The endpoint limits requests per server instance. Use a deployment-level rate limit or provider budget for public hosting.
+Set `SARVAM_API_KEY` on the Next.js server to enable the coach. Sarvam 105B writes the replies and checks their scope. Mayura is available as a translation fallback, with Sarvam Translate used for Urdu. Coach pronunciations are spelled out from the phrase by rules in `lib/pronounce.ts`; Urdu phrases use Sarvam 105B, because their script leaves out vowels. Listen buttons use Bulbul through `/api/speak`. Chat needs an internet connection and uses live Sarvam credits. The endpoint limits requests per server instance. Use a deployment-level rate limit or provider budget for public hosting.
 
 #### Read a photo
 

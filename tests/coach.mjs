@@ -17,9 +17,9 @@ function history(text) {
 for (const [intent, question, output, pronunciation] of [
   ["translation", "How much is the fare?", fare, "Baadige eshtu?"],
   ["meaning", "What does ನಮಸ್ಕಾರ mean?",
-    { text: "ನಮಸ್ಕಾರ", language: "kn", gloss: "A polite greeting meaning hello." }, "Namaskara"],
+    { text: "ನಮಸ್ಕಾರ", language: "kn", gloss: "A polite greeting meaning hello." }, "Namaskaara"],
   ["reply", "What should I say back when a driver says ನಮಸ್ಕಾರ?",
-    { text: "ನಮಸ್ಕಾರ", language: "kn", gloss: "Hello." }, "Namaskara"],
+    { text: "ನಮಸ್ಕಾರ", language: "kn", gloss: "Hello." }, "Namaskaara"],
 ]) {
   test(`Coach uses Prism to route ${intent} requests and 105B to answer`, async () => {
     const endpoints = [];
@@ -39,9 +39,7 @@ for (const [intent, question, output, pronunciation] of [
         const content = endpoints.length === 2 ? JSON.stringify(output) : "ALLOW";
         return Response.json({ choices: [{ finish_reason: "stop", message: { content } }] });
       }
-      assert.equal(path, "/transliterate");
-      assert.deepEqual(body, { input: output.text, source_language_code: "kn-IN", target_language_code: "en-IN" });
-      return Response.json({ transliterated_text: pronunciation });
+      assert.fail(`Unexpected call to ${path}`);
     });
     assert.deepEqual(await answerCoach(client, history(question), "hi", "kn", "en"), {
       kind: intent,
@@ -50,7 +48,7 @@ for (const [intent, question, output, pronunciation] of [
       pronunciation,
       ...(output.gloss ? { gloss: output.gloss } : {}),
     });
-    assert.deepEqual(endpoints, ["/v2/systemone", "/v2/chat/completions", "/v2/chat/completions", "/transliterate"]);
+    assert.deepEqual(endpoints, ["/v2/systemone", "/v2/chat/completions", "/v2/chat/completions"]);
   });
 }
 
@@ -63,7 +61,6 @@ test("translation falls back to Mayura using only the copied phrase", async () =
       assert.deepEqual(args, [fare.phrase, "en-IN", "kn-IN"]);
       return fare.text;
     },
-    transliterate: async () => "Baadige eshtu?",
   }, history("Translate How much is the fare?"), "hi", "kn", "en");
   assert.equal(result.text, fare.text);
 });
@@ -82,7 +79,6 @@ test("Coach refuses unrelated requests and withholds rejected or invalid drafts"
         return replies.shift();
       },
       translate: async () => assert.fail("Rejected text reached translation"),
-      transliterate: async () => assert.fail("Rejected text reached transliteration"),
     }, history("Give me a stock tip"), "hi", "kn", "en");
     assert.equal(result, null);
     assert.equal(replies.length, 0);
@@ -103,13 +99,9 @@ test("explicit English translation uses the copied phrase and still requires rev
         assert.equal(JSON.parse(input).candidate.text, translated);
         return decision;
       },
-      transliterate: async () => {
-        assert.equal(decision, "ALLOW");
-        return "Dhanyavadagalu";
-      },
     }, history("How do I say “thank you” in Kannada?"), "hi", "kn", "en");
     assert.deepEqual(result, decision === "ALLOW" ? {
-      kind: "translation", text: translated, pronunciation: "Dhanyavadagalu", language: "kn",
+      kind: "translation", text: translated, pronunciation: "Dhanyavaadagalu", language: "kn",
     } : null);
   }
 });

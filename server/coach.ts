@@ -6,6 +6,7 @@ import {
   type CoachPhrase,
   type CoachReply,
 } from "../lib/coach.ts";
+import { pronounce } from "../lib/pronounce.ts";
 import type { createSarvamClient } from "./sarvam.ts";
 
 const scope =
@@ -14,35 +15,27 @@ const scope =
 const locale = (code: string) => (code === "or" ? "od" : code) + "-IN";
 
 async function pronunciationFor(
-  client: Pick<ReturnType<typeof createSarvamClient>, "chat" | "transliterate">,
+  client: Pick<ReturnType<typeof createSarvamClient>, "chat">,
   text: string,
   source: string,
   language: AppLanguage,
 ) {
+  const spelled = pronounce(text, source as AppLanguage, language);
+  if (spelled !== null) return spelled;
   try {
-    // Transliteration does not cover Urdu yet; fall back to Latin letters there.
-    const targetScript = language === "ur" ? "en" : language;
-    return await client.transliterate(
-      text,
-      locale(source),
-      locale(targetScript),
-    );
+    return (
+      await client.chat(
+        "Return only the pronunciation of the supplied text in the requested app language script. No extra words or punctuation.",
+        JSON.stringify({
+          text,
+          source,
+          script: appLanguageNames[language],
+        }),
+        80,
+      )
+    ).trim();
   } catch {
-    try {
-      return (
-        await client.chat(
-          "Return only the pronunciation of the supplied text in the requested app language script. No extra words or punctuation.",
-          JSON.stringify({
-            text,
-            source,
-            script: appLanguageNames[language],
-          }),
-          80,
-        )
-      ).trim();
-    } catch {
-      return "";
-    }
+    return "";
   }
 }
 
@@ -67,7 +60,7 @@ function explicitEnglishTranslation(message: string, allowed: AppLanguage[]) {
 }
 
 export async function answerCoach(
-  client: Pick<ReturnType<typeof createSarvamClient>, "coachIntent" | "chat" | "translate" | "transliterate">,
+  client: Pick<ReturnType<typeof createSarvamClient>, "coachIntent" | "chat" | "translate">,
   history: CoachMessage[],
   home: LanguageCode,
   target: LanguageCode,
