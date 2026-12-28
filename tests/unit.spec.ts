@@ -1624,6 +1624,7 @@ test("a confident Prism hint appears only after a spoken answer misses", async (
 });
 
 test("ticket roleplay uses earned phrases and grades one typed and one spoken reply", async ({ page }) => {
+  const finishTypedGrade = Promise.withResolvers<void>();
   await page.addInitScript(() => {
     localStorage.setItem("parley", "hi");
     localStorage.setItem("parley-hi-Getting around", JSON.stringify({ completed: [0] }));
@@ -1639,6 +1640,7 @@ test("ticket roleplay uses earned phrases and grades one typed and one spoken re
         turns: [{ line: "ಹೇಳಿ?", meaning: "Yes?" }, { line: "ಏನು ಬೇಕು?", meaning: "What do you need?" }],
       } } });
     }
+    if (body.reply === "Namaskara") await finishTypedGrade.promise;
     return route.fulfill({ json: { grade: "met" } });
   });
   await page.goto("/");
@@ -1649,6 +1651,12 @@ test("ticket roleplay uses earned phrases and grades one typed and one spoken re
   await expect(dialog).toContainText("At the market");
   await dialog.getByRole("textbox", { name: "Answer" }).fill("Namaskara");
   await dialog.getByRole("button", { name: "Send", exact: true }).click();
+  try {
+    await expect(dialog.locator('.coach-message[data-role="user"]')).toHaveText("Namaskara");
+    await expect(dialog).toContainText("Convince meter · 0%");
+  } finally {
+    finishTypedGrade.resolve();
+  }
   await expect(dialog).toContainText("Convince meter · 50%");
   await dialog.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(dialog.getByRole("textbox")).toHaveCount(0);

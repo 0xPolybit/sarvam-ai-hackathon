@@ -2,15 +2,24 @@
 import { expect, test } from "@playwright/test";
 
 test("Street Challenge reacts to an open reply and saves a ticket", async ({ page }) => {
+  const finishFirstAttempt = Promise.withResolvers<void>();
+  let attempts = 0;
   await page.addInitScript(() => {
     localStorage.setItem("parley", "hi");
     localStorage.setItem("parley-sound", "off");
   });
-  await page.route("**/api/situation", (route) => {
+  await page.route("**/api/situation", async (route) => {
     const body = route.request().postDataJSON();
     expect(body.action).toBe("street");
     expect(body.stop).toBe("market");
-    if (body.turns.length) expect(body.turns[0].reply).toBe("ಸ್ವಲ್ಪ ಕಡಿಮೆ ಮಾಡಿ");
+    if (body.turns.length) {
+      expect(body.turns).toHaveLength(1);
+      expect(body.turns[0].reply).toBe("ಸ್ವಲ್ಪ ಕಡಿಮೆ ಮಾಡಿ");
+      if (++attempts === 1) {
+        await finishFirstAttempt.promise;
+        return route.fulfill({ status: 502 });
+      }
+    }
     return route.fulfill({ json: { reply: {
       line: body.turns.length ? "ಸರಿ!" : "ಇದು ನೂರು ರೂಪಾಯಿ.",
       meaning: body.turns.length ? "All right!" : "This costs one hundred rupees.",
@@ -23,8 +32,21 @@ test("Street Challenge reacts to an open reply and saves a ticket", async ({ pag
   await page.getByRole("button", { name: "Street Challenge", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Street Challenge" });
   await expect(dialog.getByText("This costs one hundred rupees.")).toBeVisible();
-  await dialog.getByRole("textbox", { name: "Answer" }).fill("ಸ್ವಲ್ಪ ಕಡಿಮೆ ಮಾಡಿ");
-  await dialog.getByRole("button", { name: "Send", exact: true }).click();
+  const answer = dialog.getByRole("textbox", { name: "Answer" });
+  const send = dialog.getByRole("button", { name: "Send", exact: true });
+  await answer.fill("ಸ್ವಲ್ಪ ಕಡಿಮೆ ಮಾಡಿ");
+  await send.click();
+  try {
+    await expect(dialog.locator('.coach-message[data-role="user"]')).toHaveText("ಸ್ವಲ್ಪ ಕಡಿಮೆ ಮಾಡಿ");
+    await expect(dialog.getByRole("status")).toHaveText("Checking…");
+    await expect(send).toBeDisabled();
+    await expect(dialog.locator(".turn-history")).toHaveCount(0);
+  } finally {
+    finishFirstAttempt.resolve();
+  }
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await expect(answer).toHaveValue("ಸ್ವಲ್ಪ ಕಡಿಮೆ ಮಾಡಿ");
+  await send.click();
   await expect(dialog.getByText("Street ticket earned!")).toBeVisible();
   await dialog.getByText("Conversation history (1)").click();
   await expect(dialog.locator(".turn-history")).toContainText("ಇದು ನೂರು ರೂಪಾಯಿ.");
@@ -132,6 +154,7 @@ test("a challenge that runs out of turns explains why, offers wording, and resta
   for (let turn = 0; turn < 4; turn++) {
     await dialog.getByRole("textbox", { name: "Answer" }).fill(`cheaper please ${turn}`);
     await dialog.getByRole("button", { name: "Send", exact: true }).click();
+    await expect(dialog.getByText(`Conversation history (${turn + 1})`)).toBeVisible();
     await expect(dialog.getByText("Reply in Kannada to reach the goal.")).toBeVisible();
     await expect(dialog.locator(".coach-message[data-role=user]:visible")).toHaveText(`cheaper please ${turn}`);
   }

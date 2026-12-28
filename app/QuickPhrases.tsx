@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { BubbleChatIcon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { chapterMeaningLabel, chapters, chapterStops, type Chapter } from "../content/chapters";
@@ -38,7 +38,7 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
   const known = priceWords[home];
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState<PrepPhrase & { bridge: string } | null>(null);
+  const [selected, setSelected] = useState<PrepPhrase & { bridge: string; group?: string } | null>(null);
   const [showOnly, setShowOnly] = useState(false);
   const [talk, setTalk] = useState(false);
   const [minutes, setMinutes] = useState(5);
@@ -47,6 +47,7 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
   const [reviewing, setReviewing] = useState(false);
   const [revealed, setRevealed] = useState("");
   const translating = useRef<AbortController | null>(null);
+  useEffect(() => () => translating.current?.abort(), []);
   const [status, setStatus] = useState<"idle" | "waiting" | "failed">("idle");
   const [query, setQuery] = useState("");
   const [recent, setRecent] = useState<string[]>([]);
@@ -66,6 +67,8 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
     ...readRevisits(routeKey).map(item => ({ ...item, native: item.phrase,
       group: t("Saved for revision"), bridge: item.tip ?? "" })),
   ] : [];
+  const knownPhrase = all.some(item => item.native === selected?.native);
+  const savedPhrase = selected?.group === t("Saved for revision");
   const saved = open ? reviews(routeKey) : new Map<string, { due: number; level: number; last: number }>();
   const unique = [...new Map(all.map(item => [item.native, item])).values()];
   const due = unique
@@ -200,17 +203,16 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
             <h3 dir="auto">{selected.meaning}</h3>
             <div className="play-preferences">
               <button className="key primary" onClick={() => { sound.stop(); setShowOnly(true); }}>{t("Show the phrase")}</button>
-              {all.some(item => item.native === selected.native) &&
+              {knownPhrase &&
                 <button className="chip" aria-pressed={stars.includes(selected.native)} onClick={() => toggle(selected.native)}>★ {t("Favourites")}</button>}
             </div>
             <VoiceAnswer compare language={target} t={t} onResult={() => {}}
               onActiveChange={active => { if (active) sound.stop(); }} />
-            {!all.some(item => item.native === selected.native) &&
-              <button className="key" onClick={() => {
+            {(!knownPhrase || savedPhrase) &&
+              <button type="button" className="key" disabled={savedPhrase} onClick={() => {
                 addRevisits(routeKey, [{ phrase: selected.native, roman: selected.roman, meaning: selected.meaning }]);
-                setQuery("");
-                setSelected(null);
-              }}>{t("Save phrase")}</button>}
+                setSelected({ ...selected, group: t("Saved for revision") });
+              }}><span aria-live="polite">{t(savedPhrase ? "Saved for revision" : "Save phrase")}</span></button>}
             {known && words && selected.native === words.join(" ") && (
               <div className="word-pairs">
                 {words.map((word, i) => <details key={word}>

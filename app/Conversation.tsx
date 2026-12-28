@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { cities, type LanguageCode } from "../content/languages";
 import type { AppLanguage, translate } from "../content/ui";
 import { dailyLimitMessage, hitDailyLimit } from "../lib/dailyLimit";
-import { addRevisits } from "../lib/revisit";
+import { addRevisits, readRevisits } from "../lib/revisit";
 import { isStreetReply, streetTurnLimit, type StreetReply, type StreetTurn } from "../lib/street";
 import { readAlong, speechUrl, releaseSpeech } from "./readAlong";
 import { SpeakText } from "./Listen";
@@ -34,7 +34,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
   const [turns, setTurns] = useState<StreetTurn[]>([]);
   const [reply, setReply] = useState<StreetReply | null>(null);
   const [draft, setDraft] = useState("");
-  const [savedLine, setSavedLine] = useState("");
+  const [saved, setSaved] = useState(() => readRevisits(routeKey));
   const [editSpeech, setEditSpeech] = useState(false);
   const [listening, setListening] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -46,6 +46,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
   }, [listening, busy]);
   const succeeded = reply?.outcome === "success";
   const outOfTurns = !succeeded && turns.length === streetTurnLimit;
+  const savedLine = saved.some(item => item.phrase === reply?.line);
 
   useEffect(() => {
     void advance([]);
@@ -96,7 +97,9 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
         body: JSON.stringify({ action: "street", ...scene, target, language, turns: next, ...(level === "Street level" && { challenge: true }) }),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(28_000)]),
       });
-      if (await hitDailyLimit(response)) return setFailed("daily");
+      const limited = await hitDailyLimit(response);
+      if (controller.signal.aborted) return;
+      if (limited) return setFailed("daily");
       if (!response.ok) throw new Error("Challenge unavailable");
       const { reply } = await response.json();
       if (!isStreetReply(reply)) throw new Error("Invalid challenge reply");
@@ -107,7 +110,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
       setReply(reply);
       setDraft("");
       if (reply.better)
-        addRevisits(routeKey, [{ ...reply.better, said: next.at(-1)?.reply, tip: reply.feedback }]);
+        setSaved(addRevisits(routeKey, [{ ...reply.better, said: next.at(-1)?.reply, tip: reply.feedback }]));
       if (reply.outcome === "success") onSuccess(next);
     } catch {
       if (!controller.signal.aborted) setFailed("error");
@@ -121,7 +124,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
 
   function send(text: string) {
     const said = text.trim().slice(0, 300);
-    if (said && reply && !succeeded && !outOfTurns) {
+    if (said && reply && !request.current && !succeeded && !outOfTurns) {
       setDraft(said);
       void advance([...turns, { line: reply.line, reply: said }]);
     }
@@ -157,11 +160,9 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
                 <details><summary>{t("Show meaning")}</summary><p dir="auto">{reply.meaning}</p></details>}
             </div>
           </div>
-          {reply.roman && <button type="button" className="link" disabled={savedLine === reply.line}
-            onClick={() => {
-              addRevisits(routeKey, [{ phrase: reply.line, roman: reply.roman!, meaning: reply.meaning }]);
-              setSavedLine(reply.line);
-            }}>{t(savedLine === reply.line ? "Saved for revision" : "Save phrase")}</button>}
+          {reply.roman && <button type="button" className="link" disabled={savedLine}
+            onClick={() => setSaved(addRevisits(routeKey, [{ phrase: reply.line, roman: reply.roman!, meaning: reply.meaning }]))}>
+            {t(savedLine ? "Saved for revision" : "Save phrase")}</button>}
           <audio ref={player} onPlaying={event => readAlong(event.currentTarget)} src={sound && audio ? audio : undefined} autoPlay={!listening && !busy} />
           {sound && !audioFailed && <div className="play-preferences"><button type="button" className="key" disabled={!audio || listening || busy} onClick={() => {
             if (player.current) {
@@ -199,7 +200,12 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
           )}
         </>
       )}
-      {busy && <p role="status">{t("Checking…")}</p>}
+      {busy && (
+        <>
+          {draft && <p className="coach-message" data-role="user" lang={target} dir="auto">{draft}</p>}
+          <p role="status">{t("Checking…")}</p>
+        </>
+      )}
       {failed && <p role="alert">{t(failed === "daily" ? dailyLimitMessage : "Couldn’t load the challenge. Try again.")}</p>}
       {failed === "error" && !reply && <button type="button" className="key" onClick={() => void advance([])}>{t("Try again")}</button>}
       {failed && failure}
@@ -251,7 +257,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
             event.preventDefault();
             if (!listening) send(draft);
           }}>
-            <input placeholder={t("Answer")} enterKeyHint="send" value={draft} maxLength={300} dir="auto" lang={target} aria-label={t("Answer")}
+            <input placeholder={t("Answer")} enterKeyHint="send" value={busy ? "" : draft} maxLength={300} dir="auto" lang={target} aria-label={t("Answer")}
               disabled={busy || listening} onChange={(event) => setDraft(event.target.value)} />
             <button className="key" disabled={busy || listening || !draft.trim()}>{t("Send")}</button>
           </form>

@@ -52,6 +52,7 @@ export function CoachPhoto({
   const [lesson, setLesson] = useState<PhotoLesson | null>(null);
   const library = routeKey + "-photo-" + language;
   const [saved, setSaved] = useState<PhotoLesson[]>([]);
+  const lessonSaved = lesson !== null && saved.includes(lesson);
   function loadSaved(): PhotoLesson[] {
     try {
       return JSON.parse(browserStorage.getItem(library) ?? "[]").filter(isPhotoLesson);
@@ -303,7 +304,7 @@ export function CoachPhoto({
               disabled={!photo || busy}
               onClick={() => void read()}
             >
-              {t(busy ? "Reading the photo…" : "Read text")}
+              {t("Read text")}
             </button>
           </>
         )}
@@ -318,7 +319,10 @@ export function CoachPhoto({
           </>
         ) : (
           <div className="ticket-quiz">
-            {!saved.includes(lesson) && <button className="key" onClick={() => save([lesson, ...loadSaved()])}>{t("Save lesson")}</button>}
+            <button type="button" className="key" aria-disabled={lessonSaved}
+              onClick={() => { if (!lessonSaved) save([lesson, ...loadSaved()]); }}>
+              <span aria-live="polite">{t(lessonSaved ? "Lesson saved" : "Save lesson")}</span>
+            </button>
             <h3>{t("What it says")}</h3>
             <dl className="photo-items">
               {lesson.items.map((item, index) => (

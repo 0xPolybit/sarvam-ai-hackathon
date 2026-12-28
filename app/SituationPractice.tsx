@@ -61,6 +61,7 @@ export function SituationPractice({
     if (!clean || !active || grade || request.current) return;
     const controller = new AbortController();
     request.current = controller;
+    setReply(clean);
     setBusy(true);
     const line = situation.turns[turn].line;
     let result: SituationGrade = "unclear";
@@ -90,7 +91,6 @@ export function SituationPractice({
     }
     if (controller.signal.aborted) return;
     setPrevious(clean);
-    setReply(clean);
     setGrade(result);
     setMeter(
       (points) =>
@@ -124,18 +124,11 @@ export function SituationPractice({
             </strong>
             <p dir="auto">{situation.turns[turn].meaning}</p>
           </div>
+          {(busy || grade) && (
+            <p className="coach-message" data-role="user" lang={language} dir="auto">{reply}</p>
+          )}
           {grade && (
             <>
-              {turn === 1 && (
-                <p
-                  className="coach-message"
-                  data-role="user"
-                  lang={language}
-                  dir="auto"
-                >
-                  {reply}
-                </p>
-              )}
               <p role="status">{t(gradeLabel[grade])}</p>
               <button
                 className="key primary"
@@ -161,7 +154,7 @@ export function SituationPractice({
               >
                 <input
                   maxLength={situationReplyLimit}
-                  value={reply}
+                  value={busy ? "" : reply}
                   aria-label={t("Answer")}
                   disabled={busy}
                   lang={language}

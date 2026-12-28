@@ -86,18 +86,19 @@ function PlaceCard({ place, target, language, ratingsEnabled, t }: {
   ratingsEnabled: boolean;
   t: Translate;
 }) {
-  const [rating, setRating] = useState<{ rating: number; count: number } | "loading" | "unavailable" | null>(null);
+  const [rating, setRating] = useState<{ rating: number; count: number } | "loading" | "unavailable" | "failed" | null>(null);
   const mapsUrl = cultureMapsUrl(target, place);
 
   async function loadRating() {
     setRating("loading");
     try {
       const params = new URLSearchParams({ city: target, place: place.id });
-      const response = await fetch(`/api/culture-rating?${params}`);
+      const response = await fetch(`/api/culture-rating?${params}`, { signal: AbortSignal.timeout(8_000) });
+      if (response.status === 204) return setRating("unavailable");
       if (response.status !== 200) throw new Error("Rating unavailable");
       setRating(await response.json());
     } catch {
-      setRating("unavailable");
+      setRating("failed");
     }
   }
 
@@ -108,16 +109,17 @@ function PlaceCard({ place, target, language, ratingsEnabled, t }: {
         <p lang="en">{place.area}</p>
       </div>
       <p lang="en">{place.expect}</p>
-      {rating === "unavailable" && <p role="status">{t("Rating unavailable here")}</p>}
+      {(rating === "unavailable" || rating === "failed") && <p role="status">{t("Rating unavailable here")}</p>}
       {rating && typeof rating === "object" && (
         <p className="culture-rating" role="status">
           <span>★ {new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(rating.rating)}/5 · {new Intl.NumberFormat(language).format(rating.count)}</span>
           <span translate="no">Google Maps</span>
         </p>
       )}
-      {ratingsEnabled && (rating === null || rating === "loading") && (
-        <button type="button" className="key" disabled={rating === "loading"} onClick={() => void loadRating()}>
-          {t(rating === "loading" ? "Checking…" : "Show Google rating")}
+      {ratingsEnabled && (rating === null || rating === "loading" || rating === "failed") && (
+        <button type="button" className="key" aria-busy={rating === "loading"} disabled={rating === "loading"}
+          onClick={() => void loadRating()}>
+          {t(rating === "loading" ? "Checking…" : rating === "failed" ? "Try again" : "Show Google rating")}
         </button>
       )}
       <div className="culture-place-links">

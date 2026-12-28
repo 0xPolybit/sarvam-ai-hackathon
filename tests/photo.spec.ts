@@ -68,10 +68,12 @@ test("the lesson uses only selected corrected lines and can be reopened without 
   await dialog.getByRole("textbox").fill("Tea ₹20");
   await dialog.getByText("Practise this").click();
   await dialog.getByText("Save lesson").click();
+  await expect(dialog.getByRole("button", { name: "Lesson saved" })).toBeDisabled();
   await dialog.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Read a photo" }).click();
   await dialog.getByRole("button", { name: /Counter/ }).click();
   await expect(dialog.getByText("What it says")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Lesson saved" })).toBeDisabled();
 });
 
 test("an example still shows its text, and says so, when photo reading is down", async ({ page }) => {

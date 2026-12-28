@@ -25,12 +25,13 @@ test("the city guide filters Bengaluru places and links to reviews", async ({ pa
 });
 
 test("in-app ratings load on request and keep the Maps link on failure", async ({ page }) => {
+  let palaceAttempts = 0;
   await page.addInitScript(() => localStorage.setItem("parley", "hi"));
   await page.route("**/api/culture-rating?*", (route) => {
     const place = new URL(route.request().url()).searchParams.get("place");
-    return place === "lalbagh"
-      ? route.fulfill({ json: { rating: 4.6, count: 120 } })
-      : route.fulfill({ status: 204 });
+    if (place === "lalbagh") return route.fulfill({ json: { rating: 4.6, count: 120 } });
+    if (++palaceAttempts === 1) return route.fulfill({ status: 502 });
+    return route.fulfill({ json: { rating: 4.2, count: 75 } });
   });
   await page.goto("/");
   const chapters = page.getByRole("button", { name: "Chapters", exact: true });
@@ -45,4 +46,6 @@ test("in-app ratings load on request and keep the Maps link on failure", async (
   await palace.getByRole("button", { name: "Show Google rating" }).click();
   await expect(palace.getByRole("status")).toHaveText("Rating unavailable here");
   await expect(palace.getByRole("link", { name: "Map and reviews" })).toBeVisible();
+  await palace.getByRole("button", { name: "Try again" }).click();
+  await expect(palace.getByRole("status")).toContainText("4.2/5");
 });

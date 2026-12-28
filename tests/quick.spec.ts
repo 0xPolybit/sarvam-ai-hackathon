@@ -150,5 +150,8 @@ test("free text becomes a reusable translated phrase", async ({ page }) => {
   await dialog.getByRole("button", { name: /Ask Coach/ }).click();
   await expect(dialog.locator(".show-phrase")).toContainText("ನೀರು ಬೇಕು");
   await dialog.getByText("Save phrase").click();
+  await expect(dialog.getByRole("button", { name: "Saved for revision", exact: true })).toBeDisabled();
+  await expect(dialog.locator(".show-phrase")).toContainText("ನೀರು ಬೇಕು");
+  await dialog.getByRole("button", { name: "Back", exact: true }).click();
   await expect(dialog.locator(".phrase-open").filter({ hasText: "Neeru beku" })).toHaveCount(1);
 });
