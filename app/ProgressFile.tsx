@@ -2,7 +2,7 @@ import { useState } from "react";
 import { readFirstDay } from "../lib/firstDay";
 import { chapters } from "../content/chapters";
 import type { translate } from "../content/ui";
-import { browserStorage } from "../lib/browserStorage";
+import { browserStorage, localKey } from "../lib/browserStorage";
 
 export function ProgressFile({ routeKey, t }: {
   routeKey: string;
@@ -45,7 +45,7 @@ export function ProgressFile({ routeKey, t }: {
       if (!window.confirm(t("Replace saved progress for this route?"))) return;
       for (const [key, value] of changes) {
         browserStorage.setItem(key, value);
-        if (localStorage.getItem(key) !== value) throw Error();
+        if (localStorage.getItem(localKey(key)) !== value) throw Error();
       }
       location.reload();
     } catch {
