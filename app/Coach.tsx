@@ -390,6 +390,12 @@ export function Coach({
             ref={composer}
             aria-label={t("Ask about a phrase")}
             enterKeyHint="send"
+            onKeyDown={event => {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                if (draft.trim() && !pending) event.currentTarget.form?.requestSubmit();
+              }
+            }}
             placeholder={t("Ask about a phrase")}
             dir="auto"
             rows={2}
