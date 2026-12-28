@@ -14,16 +14,18 @@ import { Pom } from "./Pom";
 
 type T = (label: Parameters<typeof translate>[1], values?: Parameters<typeof translate>[2]) => string;
 
-export function FirstDayCard({ city, routeKey, t, onOpen }: {
+export function FirstDayCard({ city, routeKey, t, lead, onOpen }: {
   city: string;
   routeKey: string;
   t: T;
+  /** New learners start here, so the card takes the screen's one yellow key from the dock. */
+  lead: boolean;
   onOpen: () => void;
 }) {
   const day = readFirstDay(routeKey);
   const done = missionOrder.filter((mission) => day[mission]).length;
   return (
-    <button type="button" className="key day-card" onClick={onOpen}>
+    <button type="button" className="key day-card" data-lead={lead} onClick={onOpen}>
       <Pom vehicle="auto" mood={done === missionOrder.length ? "cheer" : "happy"} size={52} />
       <span>
         <strong>{t("Your first day in {city}", { city })}</strong>

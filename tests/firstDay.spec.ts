@@ -88,3 +88,16 @@ test("reaching the daily limit says when it resets and still offers the phrases"
   await expect(dialog.getByRole("button", { name: "Try again" })).toHaveCount(0);
   await expect(dialog.getByRole("button", { name: "Practise the phrases instead" })).toBeVisible();
 });
+
+test("new learners get one yellow key, and it moves to lessons once the day has started", async ({ page }) => {
+  const yellow = "rgb(255, 196, 46)";
+  await page.goto("/");
+  const card = page.locator(".day-card");
+  const lesson = page.locator(".dock .primary");
+  await expect(card).toHaveCSS("background-color", yellow);
+  await expect(lesson).not.toHaveCSS("background-color", yellow);
+  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ arrive: { talked: true, replies: 1, last: "" } })), save);
+  await page.reload();
+  await expect(lesson).toHaveCSS("background-color", yellow);
+  await expect(card).not.toHaveCSS("background-color", yellow);
+});

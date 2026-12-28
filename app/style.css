@@ -248,6 +248,11 @@ header .sound-toggle {
   border-bottom-width: var(--edge);
   font-weight: 750;
 }
+.primary[data-quiet="true"] {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-bottom-width: calc(2px + var(--edge));
+}
 .primary:disabled {
   background: var(--line);
   border-color: #d2d2d2;
@@ -1281,10 +1286,10 @@ input:focus-visible {
 }
 
 @media (hover: hover) {
-  .key:hover:enabled:not(.primary, [data-wrong="true"], [aria-pressed="true"]) {
+  .key:hover:enabled:not(.primary, [data-lead="true"], [data-wrong="true"], [aria-pressed="true"]) {
     background: var(--soft);
   }
-  .primary:hover:enabled {
+  .primary:hover:enabled:not([data-quiet="true"]) {
     background: #ffce52;
   }
 }
@@ -2339,10 +2344,15 @@ main:is(.path, .book, .culture) .play-preferences .chip {
 .chapter-meter::-moz-progress-bar { background: var(--green); border-radius: inherit; }
 .path .hero p:last-of-type { font: var(--type-label); margin-top: 12px; }
 .hero > .day-card {
-  background: var(--yellowSoft);
-  border-color: var(--yellow);
   width: 100%;
   margin-top: var(--space-md);
+}
+.day-card[data-lead="true"] {
+  background: var(--yellow);
+  border-color: var(--yellowEdge);
+}
+.day-card[data-lead="true"] span span {
+  color: var(--ink);
 }
 .day-card > span {
   flex: 1;

@@ -29,6 +29,7 @@ import { nameGreeting } from "../content/greetings";
 import { languageOrder, routeKey as routeKeyFor } from "../content/languages";
 import { cities, knownLanguageLimit, listeningStep, useParley } from "../lib/useParley";
 import { phraseAudio } from "../lib/audio";
+import { readFirstDay } from "../lib/firstDay";
 import { worldVariables } from "../brand/tokens";
 import Auto from "./Auto";
 import { AutoConversation, hasAutoConversation } from "./AutoConversation";
@@ -228,6 +229,8 @@ function ParleyApp() {
     (screen === "ride" && solo && step === 0);
   const { completed } = progress;
   const next = parley.next < 0 ? titles.length - 1 : parley.next;
+  const startWithDay = screen === "path" && chapter === "Getting around" && !completed.length &&
+    !Object.keys(readFirstDay("parley-" + routeKeyFor(lang, target))).length;
   const autoConversation = screen === "path" && chapter === "Getting around" && hasAutoConversation(target);
   const beforeFirstTest = parley.next === 3 && completed.includes(0) &&
     completed.includes(1) && completed.includes(2);
@@ -904,7 +907,7 @@ function ParleyApp() {
               })}
             </p>
             <progress className="chapter-meter" aria-label={t(chapter)} value={completed.length} max={titles.length} />
-            <FirstDayCard city={route.city} routeKey={"parley-" + routeKeyFor(lang, target)} t={t}
+            <FirstDayCard city={route.city} routeKey={"parley-" + routeKeyFor(lang, target)} t={t} lead={startWithDay}
               onOpen={() => navigate("open", () => parley.show("day"))} />
             <div className="quick-actions">
               {quickPhrases}
@@ -954,6 +957,7 @@ function ParleyApp() {
             {beforeFirstTest && conversationButton}
             <button
               className="key primary"
+              data-quiet={startWithDay}
               onClick={() => navigate("open", () => parley.start(next))}
             >
               {t(
