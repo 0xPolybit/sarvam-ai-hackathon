@@ -345,6 +345,8 @@ test("launch screen covers the entry check and leaves when it passes", async ({ 
   });
   await page.goto("/");
   await expect(page.locator(".launch .logo")).toHaveText("parley");
+  await expect(page.locator(".launch p")).toHaveText("POWERED BY");
+  await expect.poll(() => page.locator(".launch p img").evaluate((logo: HTMLImageElement) => logo.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator(".language-grid")).toHaveCount(0);
   release();
   await expect(page.locator(".language-grid")).toBeVisible();

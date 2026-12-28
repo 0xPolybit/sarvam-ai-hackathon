@@ -95,6 +95,10 @@ function LaunchScreen() {
   return (
     <div className="launch" aria-hidden="true">
       <Logo size={54} />
+      <p>
+        POWERED BY
+        <img src="/sarvam.svg" width={126} height={20} alt="" fetchPriority="high" />
+      </p>
     </div>
   );
 }

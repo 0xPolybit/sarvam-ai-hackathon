@@ -108,6 +108,14 @@ header .sound-toggle {
   margin: 0;
   gap: 12px;
 }
+.launch p {
+  position: absolute;
+  bottom: calc(40px + env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
 .entry-gate {
   position: fixed;
   inset: 0;
