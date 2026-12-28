@@ -1,3 +1,4 @@
+import { speechUrl, releaseSpeech } from "./readAlong";
 import { addRevisits, readRevisits } from "../lib/revisit";
 import { isSuggestion } from "../lib/street";
 import { browserStorage } from "../lib/browserStorage";
@@ -127,7 +128,7 @@ export function Coach({
     alive.current = true;
     return () => {
       alive.current = false;
-      for (const url of audioUrls.current.values()) URL.revokeObjectURL(url);
+      for (const url of audioUrls.current.values()) releaseSpeech(url);
       audioUrls.current.clear();
     };
   }, []);
@@ -165,7 +166,7 @@ export function Coach({
       if (!response.ok) throw new Error("Speech unavailable");
       const blob = await response.blob();
       if (!alive.current) return;
-      const url = URL.createObjectURL(blob);
+      const url = speechUrl(blob, text);
       audioUrls.current.set(audioKey, url);
       say(url);
     } catch {
@@ -242,13 +243,13 @@ export function Coach({
       return (
         <div className="coach-translation" data-kind={reply.kind}>
           <div className="coach-translation-head">
-            <strong lang={reply.language} dir="auto">
+            <strong data-spoken={reply.text} lang={reply.language} dir="auto">
               {reply.text}
             </strong>
             {speakButton(reply.text, reply.language)}
           </div>
           {reply.pronunciation && (
-            <p className="coach-pronunciation" lang={language} dir="auto">
+            <p data-spoken={reply.text} className="coach-pronunciation" lang={language} dir="auto">
               {reply.pronunciation}
             </p>
           )}

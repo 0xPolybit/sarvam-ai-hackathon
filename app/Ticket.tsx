@@ -43,7 +43,7 @@ export function Ticket({
       </div>
       <div className="ticket-body">
         <div className="ticket-phrase">
-          <h2 lang={language}>{native}</h2>
+          <h2 lang={language} data-spoken={native}>{native}</h2>
           {onSay && listenLabel && (
             <Listen
               language={language}
@@ -53,7 +53,7 @@ export function Ticket({
             />
           )}
         </div>
-        <strong>{roman}</strong>
+        <strong data-spoken={native}>{roman}</strong>
         <p lang={meaningLanguage}>{meaning}</p>
         {children}
       </div>

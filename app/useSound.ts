@@ -1,3 +1,4 @@
+import { clearHighlight, readAlong } from "./readAlong";
 import { browserStorage } from "../lib/browserStorage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SoundEffect } from "../lib/useParley";
@@ -19,6 +20,7 @@ export function useSound() {
   const stop = useCallback(() => {
     clearQueue();
     current.current?.pause();
+    clearHighlight();
   }, [clearQueue]);
 
   useEffect(() => {
@@ -35,7 +37,11 @@ export function useSound() {
       clips.current.set(src, clip);
     }
     current.current?.pause();
+    clearHighlight();
     current.current = clip;
+    clip.onplaying = () => {
+      if (clip === current.current) readAlong(clip);
+    };
     const speech = !src.startsWith("/sounds/");
     clip.playbackRate = speech ? speed : 1;
     let remaining = speech && repeat ? 2 : 0;

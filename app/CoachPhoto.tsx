@@ -330,8 +330,8 @@ export function CoachPhoto({
               {lesson.phrases.map((phrase) => (
                 <li key={phrase.phrase}>
                   <div>
-                    <strong lang={target} dir="auto">{phrase.phrase}</strong>
-                    <span dir="auto">{phrase.roman}</span>
+                    <strong lang={target} dir="auto" data-spoken={phrase.phrase}>{phrase.phrase}</strong>
+                    <span dir="auto" data-spoken={phrase.phrase}>{phrase.roman}</span>
                     <span dir="auto">{phrase.meaning}</span>
                   </div>
                   <SpeakText language={target} text={phrase.phrase} label={t("Listen") + ": " + phrase.roman}
@@ -363,7 +363,7 @@ export function CoachPhoto({
                       <input type="checkbox" checked={!excluded.includes(index)} disabled={busy}
                         onChange={event => setExcluded(event.target.checked
                           ? excluded.filter(i => i !== index) : [...excluded, index])} />
-                      <span dir="auto">{line}</span>
+                      <span dir="auto" data-spoken={line}>{line}</span>
                     </label>
                     <details>
                       <summary>{t("Edit text")}</summary>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Loading03Icon, VolumeOffIcon, VolumeUpIcon } from "@hugeicons/core-free-icons";
+import { speechUrl, releaseSpeech } from "./readAlong";
 import { phraseAudio } from "../lib/audio";
 
 export function Listen({
@@ -48,7 +49,7 @@ export function SpeakText({ language, text, label, unavailable, onPlay }: {
     setState("idle");
     return () => {
       request.current?.abort();
-      if (clip.current) URL.revokeObjectURL(clip.current);
+      if (clip.current) releaseSpeech(clip.current);
       clip.current = "";
     };
   }, [language, text]);
@@ -70,7 +71,7 @@ export function SpeakText({ language, text, label, unavailable, onPlay }: {
       if (!response.ok) throw new Error("Audio unavailable");
       const blob = await response.blob();
       if (controller.signal.aborted) return;
-      clip.current = URL.createObjectURL(blob);
+      clip.current = speechUrl(blob, text);
       setState("idle");
       onPlay(clip.current);
     } catch {

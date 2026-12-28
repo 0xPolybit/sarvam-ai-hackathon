@@ -3,6 +3,7 @@ import { cities, type LanguageCode } from "../content/languages";
 import type { AppLanguage, translate } from "../content/ui";
 import { addRevisits } from "../lib/revisit";
 import { isStreetReply, streetTurnLimit, type StreetReply, type StreetTurn } from "../lib/street";
+import { readAlong, speechUrl, releaseSpeech } from "./readAlong";
 import { SpeakText } from "./Listen";
 import { Pom } from "./Pom";
 import { VoiceAnswer } from "./VoiceAnswer";
@@ -67,7 +68,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
         if (!response.ok) throw new Error("Audio unavailable");
         const clip = await response.blob();
         if (controller.signal.aborted) return;
-        url = URL.createObjectURL(clip);
+        url = speechUrl(clip, reply.line);
         setAudio(url);
       } catch {
         if (!controller.signal.aborted) setAudioFailed(true);
@@ -77,7 +78,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
     return () => {
       controller.abort();
       element?.pause();
-      if (url) URL.revokeObjectURL(url);
+      if (url) releaseSpeech(url);
     };
   }, [reply, sound, target]);
 
@@ -149,7 +150,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
           {turns.length > 0 && <p className="coach-message" data-role="user" lang={target} dir="auto">{turns.at(-1)?.reply}</p>}
           <div className="coach-message" aria-live="polite" aria-atomic="true">
             <div key={turns.length} className="turn-line">
-              <strong lang={target} dir="auto">{reply.line}</strong>
+              <strong data-spoken={reply.line} lang={target} dir="auto">{reply.line}</strong>
               {level === "Guided" ? <p dir="auto">{reply.meaning}</p> :
                 <details><summary>{t("Show meaning")}</summary><p dir="auto">{reply.meaning}</p></details>}
             </div>
@@ -159,7 +160,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
               addRevisits(routeKey, [{ phrase: reply.line, roman: reply.roman!, meaning: reply.meaning }]);
               setSavedLine(reply.line);
             }}>{t(savedLine === reply.line ? "Saved for revision" : "Save phrase")}</button>}
-          <audio ref={player} src={sound && audio ? audio : undefined} autoPlay={!listening && !busy} />
+          <audio ref={player} onPlaying={event => readAlong(event.currentTarget)} src={sound && audio ? audio : undefined} autoPlay={!listening && !busy} />
           {sound && !audioFailed && <div className="play-preferences"><button type="button" className="key" disabled={!audio || listening || busy} onClick={() => {
             if (player.current) {
               player.current.playbackRate = 1;
@@ -207,7 +208,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
             <summary>{t("Listen to a conversation")}</summary>
             {turns.flatMap(turn => [turn.line, turn.reply]).concat(reply.line).map((line, i) =>
               <div key={i} className="mission-line">
-                <span dir="auto">{line}</span>
+                <span data-spoken={line} dir="auto">{line}</span>
                 <SpeakText language={target} text={line} label={t("Listen") + ": " + line}
                   unavailable={t("Audio unavailable")} onPlay={src => {
                     if (player.current) {

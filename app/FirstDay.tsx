@@ -182,8 +182,8 @@ export function FirstDay({ route, target, language, routeKey, ride, sound, say, 
                   {phrases.map((phrase) => (
                     <li key={phrase.native}>
                       <div>
-                        <strong lang={target} dir="auto">{phrase.native}</strong>
-                        <span dir="auto">{phrase.roman}</span>
+                        <strong lang={target} dir="auto" data-spoken={phrase.native}>{phrase.native}</strong>
+                        <span dir="auto" data-spoken={phrase.native}>{phrase.roman}</span>
                         <span dir="auto">{phrase.meaning}</span>
                       </div>
                       <Listen language={target} text={phrase.native} label={t("Listen") + ": " + phrase.roman} onPlay={say} />

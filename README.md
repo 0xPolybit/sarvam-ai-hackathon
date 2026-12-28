@@ -48,6 +48,7 @@ During a conversation, check **Edit before sending** to correct the transcript. 
 
 Open **Quick phrases** from Learn or My phrases. Search for *Swalpa* or *Please lower it a little*. Tap the star to keep a favourite. Tap the phrase to show it in large type, hear the recording or practise with a character. On desktop, press `/` to focus search. If you need a new line, type your request and choose **Ask Coach**. Only this explicit action sends the search to Coach.
 
+- **Follow the words.** On browsers supporting CSS custom highlights, the current word lights up in the original script and its pronunciation during phrase playback. The app estimates boundaries from quiet intervals and word length for recorded clips, and from word length for generated speech. Timing follows the audio clock, including slow playback and repeats. Listening quizzes keep their answers hidden.
 - **Compare speech.** The microphone on the large phrase card records a local take for playback. Leaving that card releases it. Graded speaking exercises send audio to Sarvam. Slow playback and three-repeat preferences for course recordings are in My phrases.
 - **Pack for a trip.** Filter by topic or favourites and choose **Download offline**. Open the downloaded HTML file in a browser. It includes text and available course recordings. Generated lines without recorded clips are text only. The live app and AI still need a connection.
 - **Choose a goal.** Open First Day → Choose a mission. Pick a reason for travelling to change the order, or jump directly to an individual scene. Guided mode shows the meaning. Independent mode hides it until requested. Street level asks the character for a more challenging follow-up on the next turn.
@@ -349,6 +350,7 @@ The 458 recordings cover lesson phrases, joke replies, ride destinations, and th
 Files are grouped by language in `public/audio/{bn,gu,hi,kn,ml,mr,or,ta,te,ur}/`, and [`content/audio.json`](content/audio.json) maps each phrase to its file. The app-language translations live in [`content/translations.ts`](content/translations.ts), route suggestions in [`content/languages.ts`](content/languages.ts), and the newer target-language courses in [`content/targets/`](content/targets/). After adding a phrase to the course, check what is missing and then record it:
 
 ```sh
+node scripts/word-timing.mjs                # regenerate word offsets after changing recordings
 npm run sarvam:record                       # count missing recordings, no API calls
 npm run sarvam:record -- --live             # record them, uses Sarvam credits
 npm run sarvam:record -- --live --lang mr   # one language: bn, gu, hi, kn, ml, mr, or, ta, te, or ur

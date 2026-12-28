@@ -28,6 +28,43 @@ test("someone can decline an advance without speaking or signing in", async ({ p
   await expect(dialog.locator(".rescue-display strong")).toHaveText("ದಯವಿಟ್ಟು ನನ್ನನ್ನು ಒಂಟಿಯಾಗಿ ಬಿಡಿ.");
 });
 
+test("spoken words follow the recording in both scripts and clear on stop", async ({ page }) => {
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("searchbox").fill("Swalpa kammi");
+  await dialog.locator(".phrase-open").first().click();
+  await page.evaluate(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      this.playbackRate = 0.5;
+      return play.call(this);
+    };
+  });
+  const words = () => page.evaluate(() =>
+    Array.from(CSS.highlights.get("spoken-word") ?? [], range => range.toString()));
+  await dialog.locator(".show-phrase .listen").click();
+  await expect.poll(words, { intervals: [30] }).toEqual(["ಸ್ವಲ್ಪ", "Swalpa"]);
+  await expect.poll(words, { intervals: [30] }).toEqual(["ಕಮ್ಮಿ", "kammi"]);
+  await expect.poll(words, { intervals: [30] }).toEqual(["ಮಾಡಿ", "maadi"]);
+  await expect.poll(words).toEqual([]);
+  await dialog.locator(".show-phrase .listen").click();
+  await expect.poll(words).toHaveLength(2);
+  await dialog.getByRole("button", { name: "Back", exact: true }).click();
+  await expect.poll(words).toEqual([]);
+});
+
+test("generated speech highlights text and pronunciation without a catalog entry", async ({ page }) => {
+  await page.route("**/api/speak", route => route.fulfill({
+    path: "public/audio/kn/605532315d88.wav", contentType: "audio/wav",
+  }));
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Saying no", exact: true }).click();
+  await dialog.locator(".phrase-open").first().click();
+  await dialog.locator(".show-phrase .listen").click();
+  const count = () => page.evaluate(() => CSS.highlights.get("spoken-word")?.size ?? 0);
+  await expect.poll(count).toBe(2);
+  await expect.poll(count).toBe(0);
+});
+
 test("find, star, show and download a recorded phrase without a remote dependency", async ({ page }) => {
   const dialog = page.getByRole("dialog");
   const search = dialog.getByRole("searchbox");

@@ -253,6 +253,8 @@ function ParleyApp() {
         : "happy";
 
   const cue = parley.chapterEntry && sceneLine(parley.chapterEntry.category, target);
+  const introduction = screen === "lesson" && chapter === "Family relations" && step === 1 && parley.chapterEntry
+    ? introduceFamily(target, phrase.native, parley.chapterEntry.category) : "";
   const replyPhrase = parley.chapterEntry?.reply;
   useEffect(() => {
     if (screen !== "lesson" || test) return;
@@ -645,8 +647,8 @@ function ParleyApp() {
                 <div className="route-preview" key={city}>
                   <div>
                     <strong>{cities[home].names[appLanguage]} → {cities[city].names[appLanguage]}</strong>
-                    <p lang={city} dir="auto">{cities[city].morning.native}</p>
-                    <p>{cities[city].morning.roman}</p>
+                    <p data-spoken={cities[city].morning.native} lang={city} dir="auto">{cities[city].morning.native}</p>
+                    <p data-spoken={cities[city].morning.native}>{cities[city].morning.roman}</p>
                   </div>
                   <Listen language={city} text={cities[city].morning.native}
                     label={t("Listen") + ": " + cities[city].names[appLanguage]} onPlay={sound.replay} />
@@ -732,7 +734,7 @@ function ParleyApp() {
               {parley.sampleStep === 1 && (
                 <>
                   <div className="prompt-phrase">
-                    <h2>{parley.samplePhrase.roman}</h2>
+                    <h2 data-spoken={parley.samplePhrase.native}>{parley.samplePhrase.roman}</h2>
                     <Listen
                       language={target}
                       text={parley.samplePhrase.native}
@@ -1112,7 +1114,7 @@ function ParleyApp() {
                     )}
                     {parley.chapterEntry?.reply && (
                       <span className="lesson-reply">
-                        <strong lang={target}>
+                        <strong data-spoken={parley.chapterEntry.reply} lang={target}>
                           {parley.chapterEntry.reply}
                         </strong>
                         <Listen
@@ -1125,16 +1127,16 @@ function ParleyApp() {
                           }
                           onPlay={sound.say}
                         />
-                        <span>{parley.chapterEntry.replyRoman}</span>
+                        <span data-spoken={parley.chapterEntry.reply}>{parley.chapterEntry.replyRoman}</span>
                       </span>
                     )}
                   </p>
                 )}
-                {step === 1 && chapter === "Family relations" && parley.chapterEntry && (
+                {introduction && (
                   <div className="family-scene">
                     <p>{t("Who’s in the photo?")}</p>
-                    <strong lang={target} dir="auto">{introduceFamily(target, phrase.native, parley.chapterEntry.category)}</strong>
-                    <SpeakText language={target} text={introduceFamily(target, phrase.native, parley.chapterEntry.category)}
+                    <strong lang={target} dir="auto" data-spoken={introduction}>{introduction}</strong>
+                    <SpeakText language={target} text={introduction}
                       label={t("Listen")} unavailable={t("Audio unavailable")} onPlay={sound.say} />
                   </div>
                 )}
@@ -1147,7 +1149,7 @@ function ParleyApp() {
                 {step === 2 && (
                   <>
                     <div className="prompt-phrase">
-                      <h2>{phrase.roman}</h2>
+                      <h2 data-spoken={phrase.native}>{phrase.roman}</h2>
                       <Listen
                         language={target}
                         text={phrase.native}
@@ -1174,7 +1176,7 @@ function ParleyApp() {
                     {parley.chapterEntry?.category === "Turn left" && <span aria-hidden="true">←</span>}
                     {parley.chapterEntry?.category === "Turn right" && <span aria-hidden="true">→</span>}
                     {parley.chapterEntry?.category === "Go straight" && <span aria-hidden="true">↑</span>}
-                    <strong lang={target} dir="auto">{cue}</strong>
+                    <strong lang={target} dir="auto" data-spoken={cue}>{cue}</strong>
                     <SpeakText language={target} text={cue} label={t("Listen") + ": " + cue}
                       unavailable={t("Audio unavailable")} onPlay={sound.replay} />
                   </div>

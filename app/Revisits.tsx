@@ -44,8 +44,8 @@ export function Revisits({ target, routeKey, say, play, t }: {
           <li key={item.phrase}>
             <div className="revisit-phrase">
               <div>
-                <strong lang={target} dir="auto">{item.phrase}</strong>
-                <span dir="auto">{item.roman}</span>
+                <strong lang={target} dir="auto" data-spoken={item.phrase}>{item.phrase}</strong>
+                <span dir="auto" data-spoken={item.phrase}>{item.roman}</span>
                 <span dir="auto">{item.meaning}</span>
               </div>
               <SpeakText language={target} text={item.phrase} label={t("Listen") + ": " + item.roman}

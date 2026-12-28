@@ -147,8 +147,8 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
       onClose={() => { setShowOnly(false); translating.current?.abort(); setStatus("idle"); sound.stop(); setOpen(false); setChecking(false); setReviewing(false); setRevealed(""); setTalk(false); setSelected(null); }}>
       {open && <>
         {showOnly && selected ? <div className="rescue-display">
-          <strong lang={target} dir="auto">{selected.native}</strong>
-          <p dir="auto">{selected.roman}</p>
+          <strong lang={target} dir="auto" data-spoken={selected.native}>{selected.native}</strong>
+          <p dir="auto" data-spoken={selected.native}>{selected.roman}</p>
           <SpeakText language={target} text={selected.native} label={t("Listen")}
             unavailable={t("Audio unavailable")} onPlay={sound.replay} />
           <button autoFocus className="key" onClick={() => { sound.stop(); setShowOnly(false); }}>{t("Back")}</button>
@@ -192,8 +192,8 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
             success={<button className="key primary" onClick={() => setTalk(false)}>{t("Continue")}</button>} />
           : <>
             <div className="show-phrase">
-              <strong lang={target} dir="auto">{selected.native}</strong>
-              <p dir="auto">{selected.roman}</p>
+              <strong lang={target} dir="auto" data-spoken={selected.native}>{selected.native}</strong>
+              <p dir="auto" data-spoken={selected.native}>{selected.roman}</p>
               <SpeakText language={target} text={selected.native} label={t("Listen")}
                 unavailable={t("Audio unavailable")} onPlay={sound.replay} />
             </div>
@@ -303,8 +303,8 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
             setSelected(item);
             dialog.current?.scrollTo(0, 0);
           }}>
-            <strong lang={target} dir="auto">{item.native}</strong>
-            <p dir="auto">{item.roman}</p>
+            <strong lang={target} dir="auto" data-spoken={item.native}>{item.native}</strong>
+            <p dir="auto" data-spoken={item.native}>{item.roman}</p>
             <p dir="auto">{item.meaning}</p>
           </button>
           <button className="icon" aria-label={t("Favourites") + ": " + item.roman}

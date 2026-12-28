@@ -56,8 +56,8 @@ export function ExploreCity({ city, target, language, routeKey, sound, say, t }:
               return (
                 <li key={index}>
                   <div>
-                    <strong lang={target} dir="auto">{entry.phrase}</strong>
-                    <span dir="auto">{entry.roman}</span>
+                    <strong data-spoken={entry.phrase} lang={target} dir="auto">{entry.phrase}</strong>
+                    <span data-spoken={entry.phrase} dir="auto">{entry.roman}</span>
                     <span>{entry.meaning?.[language] ?? (entry.meaning ? entry.meaning.en : t(entry.category))}</span>
                   </div>
                   <Listen language={target} text={entry.phrase} label={t("Listen") + " " + entry.roman} onPlay={say} />

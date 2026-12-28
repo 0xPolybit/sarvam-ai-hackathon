@@ -32,8 +32,8 @@ export function PhraseCheck({ phrases, pool, target, say, t, onDone }: {
             if (index + 1 < phrases.length) setIndex(index + 1);
             else onDone();
           }}>
-            <strong lang={target} dir="auto">{option.native}</strong>
-            <span>{option.roman}</span>
+            <strong data-spoken={option.native} lang={target} dir="auto">{option.native}</strong>
+            <span data-spoken={option.native}>{option.roman}</span>
           </button>
           <Listen language={target} text={option.native} label={t("Listen") + ": " + option.roman} onPlay={say} />
         </div>

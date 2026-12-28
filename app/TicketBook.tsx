@@ -270,7 +270,7 @@ export function TicketBook({
                     <span>{t("So close! Check your spelling.")}</span>
                   )}
                   <div className="quiz-phrase">
-                    <strong lang={language}>{question.native}</strong>
+                    <strong data-spoken={question.native} lang={language}>{question.native}</strong>
                     <Listen
                       language={language}
                       text={question.native}
@@ -278,7 +278,7 @@ export function TicketBook({
                       onPlay={say}
                     />
                   </div>
-                  <span>{question.roman}</span>
+                  <span data-spoken={question.native}>{question.roman}</span>
                 </div>
                 <button
                   className="key primary"
