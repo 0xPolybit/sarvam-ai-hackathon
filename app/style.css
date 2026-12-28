@@ -2068,7 +2068,7 @@ input:focus-visible {
   gap: 12px;
   background: white;
   color: #1f1f1f;
-  font: 500 16px/1.35 Arial, sans-serif;
+  text-align: center;
   border: 1px solid #747775;
 }
 .quick-actions {
