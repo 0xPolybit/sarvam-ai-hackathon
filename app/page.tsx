@@ -553,9 +553,8 @@ function ParleyApp() {
           </button>
         )}
       </header>
-      {!parley.settingsReturn && (screen === "home" || screen === "city" || screen === "sample" || screen === "name") && (
-        <progress className="setup-meter" aria-label={t("Getting around")} max={6}
-          value={screen === "home" ? 1 : screen === "city" ? 2 : screen === "sample" ? 3 + parley.sampleStep : 6} />
+      {screen === "sample" && (
+        <progress className="setup-meter" aria-label={t("Your first phrase")} max={3} value={1 + parley.sampleStep} />
       )}
 
       {setup && (
