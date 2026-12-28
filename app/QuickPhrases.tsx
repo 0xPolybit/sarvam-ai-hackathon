@@ -8,6 +8,7 @@ import type { AppLanguage, translate } from "../content/ui";
 import { browserStorage } from "../lib/browserStorage";
 import { addRevisits, readRevisits } from "../lib/revisit";
 import { recordReview, reviews } from "../lib/review";
+import { boundaries } from "../content/boundaries";
 import { Recall } from "./Revisits";
 import { SkillCheck } from "./SkillCheck";
 import { OfflinePack } from "./OfflinePack";
@@ -61,6 +62,7 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
       meaning: item.meaning?.[language] ?? item.meaning?.en ?? t(chapterMeaningLabel(item.category)),
       bridge: item.note[language] ?? item.note.en,
     }))),
+    ...boundaries(target, language).map(item => ({ ...item, group: t("Saying no") })),
     ...readRevisits(routeKey).map(item => ({ ...item, native: item.phrase,
       group: t("Saved for revision"), bridge: item.tip ?? "" })),
   ] : [];
@@ -80,7 +82,7 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
   const results = all.filter(item => (!topic || item.group === topic)
     && (!onlyStars || stars.includes(item.native))
     && [item.native, item.roman, item.meaning].some(value =>
-      value.normalize().toLowerCase().includes(query.trim().normalize().toLowerCase())));
+      value.normalize().replaceAll("’", "'").toLowerCase().includes(query.trim().normalize().replaceAll("’", "'").toLowerCase())));
 
   async function translateQuery() {
     const controller = new AbortController();
@@ -226,6 +228,13 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
             <button className="key primary" onClick={() => { sound.stop(); setTalk(true); }}>{t("Practise this")}</button>
           </>}
         </> : <>
+        <button className="chip" aria-pressed={topic === t("Saying no")} onClick={() => {
+          translating.current?.abort();
+          setStatus("idle");
+          setOnlyStars(false);
+          setQuery("");
+          setTopic(topic === t("Saying no") ? "" : t("Saying no"));
+        }}>{t("Saying no")}</button>
         <div className="play-preferences">
           <button className="chip" disabled={status === "waiting"} onClick={() => setChecking(true)}>{t("Skill check")}</button>
           <button className="chip" disabled={status === "waiting"} onClick={() => { setRetryList(due.slice(0, minutes)); setCount(0); setReviewing(true); }}>
