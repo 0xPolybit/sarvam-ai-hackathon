@@ -866,6 +866,7 @@ export function useParley(play: (effect: SoundEffect) => void) {
     show("home");
   }
   function changeAppLanguage() {
+    if (screen === "profile") setSettingsReturn("profile");
     show("interface");
   }
   function goBack() {
@@ -891,7 +892,8 @@ export function useParley(play: (effect: SoundEffect) => void) {
       if (freshOnboarding) writeOnboarding({ stage: "home" });
       show("home");
     } else if (screen === "interface") {
-      show("home");
+      if (settingsReturn === "profile") closeSettings();
+      else show("home");
     } else {
       closeSettings();
     }

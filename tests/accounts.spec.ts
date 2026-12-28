@@ -17,6 +17,9 @@ test("the name greeting offers Google or guest and guest keeps the selected rout
   await page.getByRole("button", { name: "Profile" }).click();
   await expect(page.getByRole("heading", { name: "Meera" })).toBeVisible();
   await expect(page.getByText("Guest", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Change app language" }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
 });
 
