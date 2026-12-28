@@ -130,7 +130,7 @@ flowchart LR
   V --> B
 ```
 
-The browser never sees the API key. Progress stays in the browser, so there is no account or database.
+The browser never sees the API key. Guests keep progress in browser storage. Google accounts use Better Auth, Drizzle and Cloudflare D1.
 
 | Path | Contents |
 | --- | --- |
@@ -177,7 +177,7 @@ Using the server functions and public examples, a Kannada fare request received 
 - **Live replies.** A conversation can still contain an unnatural line. Treat it as practice, not as an authority on the language.
 - **Speech.** Recognition depends on the microphone, background noise, and accent. Typing works for every conversation.
 - **Urdu recordings** use a Hindi Bulbul voice with Hindi pronunciation text.
-- **Progress** stays in this browser unless you manually transfer a progress file. There is no automatic sync.
+- **Progress** syncs for signed-in learners. Guest progress stays on the device unless you include it at sign-in or transfer a file. Refresh to load another device’s changes.
 - **Example photos** are drawn by the app. If Document AI can't read one, Parley says so and uses its saved text.
 
 ## Feature guide
@@ -355,7 +355,7 @@ Coach replies and audio, photo reading, dictation, name greetings, spoken phrase
 SARVAM_API_KEY=your_key_here
 ```
 
-For a hosted deployment, add `SARVAM_API_KEY` as a server-side environment variable in your host (on Vercel: **Project Settings → Environment Variables**) and redeploy. No database or other build configuration is needed. Link previews use the deployment URL on Vercel automatically; on another host, set `NEXT_PUBLIC_SITE_URL` to the public URL.
+For a hosted deployment, add `SARVAM_API_KEY` as a server-side environment variable in your host (on Vercel: **Project Settings → Environment Variables**) and redeploy. Guest mode works without a database. Link previews use the deployment URL on Vercel automatically; on another host, set `NEXT_PUBLIC_SITE_URL` to the public URL.
 
 ### Deploy to Cloudflare Workers
 
@@ -367,6 +367,18 @@ For **Cloudflare Workers Builds** connected to GitHub, keep these commands:
 - Deploy command: `npx wrangler deploy`
 
 Add `SARVAM_API_KEY` under the Worker’s **Settings → Variables and Secrets** (and `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` if you use the entry check). `wrangler.jsonc` sets `NEXT_PUBLIC_SITE_URL` to `https://parley.swastikbiswas962.workers.dev` for link previews.
+
+### Optional Google accounts
+
+After entering a name, choose Google to sync progress or continue as a guest. My phrases also offers sign-in, sign-out, a download of the synced account data and account deletion. Deletion requires a recent session. Read the [privacy notice](app/privacy/page.tsx) before enabling accounts.
+
+1. Bind a D1 database as `DB` in `wrangler.jsonc`. For a separate deployment, replace the existing database ID and site URL with your own. Apply the schema with `npx wrangler d1 migrations apply DB --remote`.
+2. Create a Google OAuth web client. Register the exact production origin followed by `/api/auth/callback/google` as the redirect URI. Check the Google Auth Platform audience and publishing status before inviting external learners.
+3. Store `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and a strong, randomly generated `BETTER_AUTH_SECRET` as Worker secrets. Keep the last value stable across deployments. Without these credentials, Parley continues in guest mode.
+
+Signed-in progress saves after changes and retries after connection failures while the app stays open. Completed lessons, ticket punches and first-day missions merge. Phrase review schedules use the most recent attempt. Newer settings and favourites win. Local comparison recordings, photos, saved photo lessons, private chats and correction transcripts stay out of the cloud progress record. Review schedules include the target phrases being reviewed. The JSON account download is distinct from Passport’s route-specific import file.
+
+With accounts configured, daily usage limits reset at UTC midnight. Guests share a network allowance. Signed-in learners have individual allowances. Conversation starts and Coach requests share 5 guest or 25 account uses, photo reads and lesson generation each allow 2 or 10, speech recognition allows 15 or 60, and generated playback allows 60 or 180. Recorded course audio does not consume this allowance.
 
 To deploy from your machine instead:
 
