@@ -1,5 +1,21 @@
 import { test, expect } from "@playwright/test";
 
+test("guests can read policies and credits without account services", async ({ page }) => {
+  await page.route("**/api/progress", route => route.fulfill({ json: { enabled: false } }));
+  await page.addInitScript(() => localStorage.setItem("parley", "hi"));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Profile", exact: true }).click();
+  for (const [path, title] of [["privacy", "Privacy Policy"], ["terms", "Terms of Service"], ["credits", "Credits"]]) {
+    const popup = page.waitForEvent("popup");
+    await page.locator(`a[href="/${path}"]`).click();
+    const tab = await popup;
+    await expect(tab.getByRole("heading", { level: 1 })).toHaveText(title);
+    await expect(tab.locator("footer a")).toHaveCount(3);
+    expect(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await tab.close();
+  }
+});
+
 test("the name greeting offers Google or guest and guest keeps the selected route", async ({ page }) => {
   await page.route("**/api/progress", route => route.fulfill({ json: { enabled: true } }));
   await page.addInitScript(() => {

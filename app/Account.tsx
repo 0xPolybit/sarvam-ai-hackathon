@@ -142,7 +142,16 @@ export function Profile({ t, known, language, course, changeLanguage }: {
       </dl>
     </div>
     <Account t={t} />
+    <InfoLinks t={t} />
   </section>;
+}
+
+function InfoLinks({ t, onboarding = false }: { t: T; onboarding?: boolean }) {
+  return <div className="info-links">
+    <a href="/privacy" target="_blank" rel="noreferrer">{t("Privacy")}</a>
+    <a href="/terms" target="_blank" rel="noreferrer">{t("Terms of Service")}</a>
+    {!onboarding && <a href="/credits" target="_blank" rel="noreferrer">{t("Credits")}</a>}
+  </div>;
 }
 
 export function Account({ t, finish }: { t: T; finish?: () => void }) {
@@ -201,6 +210,6 @@ export function Account({ t, finish }: { t: T; finish?: () => void }) {
       {finish && <button className="key primary" disabled={busy} onClick={finish}>{t("Continue as guest")}</button>}
     </>}
     {error && <p role="alert">{t("Try again")}</p>}
-    <a href="/privacy" target="_blank" rel="noreferrer">{t("Privacy")}</a>
+    {finish && <InfoLinks t={t} onboarding />}
   </div>;
 }

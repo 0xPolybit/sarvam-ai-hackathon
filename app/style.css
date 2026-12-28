@@ -2186,6 +2186,44 @@ input:focus-visible {
   text-align: center;
   overflow-wrap: anywhere;
 }
+.info-page {
+  max-width: 680px;
+  padding: 24px clamp(20px, 5vw, 48px);
+  line-height: 1.6;
+}
+.info-page > a {
+  align-self: flex-start;
+  text-decoration: none;
+  margin-bottom: 24px;
+}
+.info-page h1 { font: var(--type-display); }
+.info-page h2 { margin-top: 24px; }
+.info-page p { margin-top: 8px; }
+.info-page .info-date { font: var(--type-label); margin: 4px 0 20px; }
+.info-page a, .info-links a { color: var(--green); text-underline-offset: 3px; }
+.info-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  font: var(--type-label);
+}
+.info-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.info-page .info-links { justify-content: flex-start; }
+.info-page footer {
+  margin-top: 32px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.credits-art {
+  display: flex;
+  justify-content: space-evenly;
+  margin-top: 16px;
+  padding: 20px 8px;
+  background: var(--yellowSoft);
+  border-radius: var(--radius-lg);
+}
+.credits-art .pom { max-width: 24%; height: auto; }
 .account-panel a { color: var(--green); font: var(--type-label); }
 .account-panel .google-login {
   justify-content: center;
