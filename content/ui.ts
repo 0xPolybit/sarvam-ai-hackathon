@@ -42,6 +42,14 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Continue with Google": ["Google से आगे बढ़ें","Google দিয়ে এগিয়ে যান"],
+  "Continue as guest": ["अतिथि के रूप में आगे बढ़ें","অতিথি হিসেবে এগিয়ে যান"],
+  "Save progress from this device": ["इस डिवाइस की प्रगति सहेजें","এই ডিভাইসের অগ্রগতি সংরক্ষণ করুন"],
+  "Sign out": ["साइन आउट करें","সাইন আউট করুন"],
+  "Delete account": ["खाता हटाएँ","অ্যাকাউন্ট মুছুন"],
+  "Sync pending": ["सिंक बाकी है","সিঙ্ক বাকি"],
+  "Progress saved": ["प्रगति सहेजी गई","অগ্রগতি সংরক্ষিত"],
+  "Privacy": ["गोपनीयता","গোপনীয়তা"],
   "Report a translation": ["अनुवाद की शिकायत करें","অনুবাদের ভুল জানান"],
   "Replace saved progress for this route?": ["इस मार्ग की सहेजी प्रगति बदलें?","এই পথের সংরক্ষিত অগ্রগতি বদলাবেন?"],
   "Save phrase": ["वाक्य सहेजें","বাক্য সংরক্ষণ করুন"],
