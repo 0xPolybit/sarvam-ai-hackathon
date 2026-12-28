@@ -1,4 +1,4 @@
-import { appLanguageNames, type AppLanguage } from "../content/ui.ts";
+import type { AppLanguage } from "../content/ui.ts";
 import { cities, type LanguageCode } from "../content/languages.ts";
 import {
   coachReplyLimit,
