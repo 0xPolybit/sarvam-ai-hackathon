@@ -46,7 +46,8 @@ import { Account, AccountProvider, Profile } from "./Account";
 import { QuickPhrases } from "./QuickPhrases";
 import { TicketBook } from "./TicketBook";
 import { Ticket } from "./Ticket";
-import { Listen } from "./Listen";
+import { Listen, SpeakText } from "./Listen";
+import { introduceFamily } from "../content/familyScene";
 import { VoiceAnswer } from "./VoiceAnswer";
 import { FirstDay, FirstDayCard } from "./FirstDay";
 import { CoachPhoto } from "./CoachPhoto";
@@ -1128,6 +1129,20 @@ function ParleyApp() {
                       </span>
                     )}
                   </p>
+                )}
+                {step === 1 && chapter === "Family relations" && parley.chapterEntry && (
+                  <div className="family-scene">
+                    <p>{t("Who’s in the photo?")}</p>
+                    <strong lang={target} dir="auto">{introduceFamily(target, phrase.native, parley.chapterEntry.category)}</strong>
+                    <SpeakText language={target} text={introduceFamily(target, phrase.native, parley.chapterEntry.category)}
+                      label={t("Listen")} unavailable={t("Audio unavailable")} onPlay={sound.say} />
+                  </div>
+                )}
+                {step === 1 && parley.ridePhrase && (
+                  <div className="family-scene">
+                    <p>{parley.prompts[id]}</p>
+                    <strong lang={target} dir="auto">{phrase.native}</strong>
+                  </div>
                 )}
                 {step === 2 && (
                   <>

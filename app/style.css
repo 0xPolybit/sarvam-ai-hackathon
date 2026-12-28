@@ -2521,6 +2521,17 @@ main.day .sound-toggle {
     50% { scale: 1.18; }
   }
 }
+.family-scene {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--yellowSoft);
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+}
+.family-scene p { width: 100%; }
+.family-scene strong { flex: 1; font: var(--type-heading); overflow-wrap: anywhere; }
 .mission-summary {
   padding: 16px;
   background: var(--greenSoft);
