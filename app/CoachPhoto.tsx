@@ -370,6 +370,8 @@ export function CoachPhoto({
                       <input type="text" dir="auto" aria-label={t("Edit text")} maxLength={300} disabled={busy} value={line}
                         onChange={event => setLines(lines.map((text, i) => i === index ? event.target.value : text))} />
                     </details>
+                    {line.trim() && <SpeakText key={line} language={target} text={line}
+                      label={t("Listen") + ": " + line} unavailable={t("Audio unavailable")} onPlay={say} />}
                     {onAsk && (
                       <button
                         className="link"
