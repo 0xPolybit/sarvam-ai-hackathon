@@ -42,6 +42,7 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Shuffle picture": ["तस्वीर बदलें","ছবি বদলান"],
   "Profile": ["प्रोफ़ाइल","প্রোফাইল"],
   "Guest": ["अतिथि","অতিথি"],
   "Languages I know": ["मेरी भाषाएँ","আমার জানা ভাষা"],

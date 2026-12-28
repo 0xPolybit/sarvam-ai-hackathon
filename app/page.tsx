@@ -983,12 +983,18 @@ function ParleyApp() {
       {screen === "book" && (
         <section className="content">
           <h1>{t("My phrases")}</h1>
-          {quickPhrases}
-          <div className="play-preferences" role="group" aria-label={t("Listen")}>
-            <button className="chip" aria-pressed={sound.speed !== 1}
-              onClick={() => sound.setSpeed(sound.speed === 1 ? 0.75 : 1)}>{t("Listen")} · 0.75×</button>
-            <button className="chip" aria-pressed={sound.repeat}
-              onClick={() => sound.setRepeat(!sound.repeat)}>↻ 3×</button>
+          <div className="phrase-tools">
+            <div className="phrase-launch">
+              <HugeiconsIcon icon={BubbleChatIcon} strokeWidth={2} />
+              {quickPhrases}
+              <HugeiconsIcon className="mirror" icon={ArrowRight01Icon} strokeWidth={2} />
+            </div>
+            <div className="play-preferences" role="group" aria-label={t("Listen")}>
+              <button className="chip" aria-pressed={sound.speed !== 1}
+                onClick={() => sound.setSpeed(sound.speed === 1 ? 0.75 : 1)}>{t("Listen")} · 0.75×</button>
+              <button className="chip" aria-pressed={sound.repeat}
+                onClick={() => sound.setRepeat(!sound.repeat)}>↻ 3×</button>
+            </div>
           </div>
           <Passport key={lang + target + appLanguage} city={route.city} target={target}
             language={appLanguage} routeKey={"parley-" + routeKeyFor(lang, target)}
@@ -997,7 +1003,10 @@ function ParleyApp() {
             say={sound.say} play={sound.play} t={t} />
           {earned.length === 0 && (
             <div className="empty">
-              <Pom size={132} mood="think" />
+              <div className="phrase-scene">
+                <City code={target} />
+                <Pom size={104} mood="think" />
+              </div>
               <p>{t("Finish your first lesson to save a phrase.")}</p>
               <button
                 className="key primary"

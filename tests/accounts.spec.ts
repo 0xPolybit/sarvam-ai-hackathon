@@ -17,9 +17,16 @@ test("the name greeting offers Google or guest and guest keeps the selected rout
   await page.getByRole("button", { name: "Profile" }).click();
   await expect(page.getByRole("heading", { name: "Meera" })).toBeVisible();
   await expect(page.getByText("Guest", { exact: true })).toBeVisible();
+  const avatar = () => page.evaluate(() => localStorage.getItem("parley-avatar"));
+  await expect.poll(avatar).not.toBeNull();
+  const first = await avatar();
+  await page.getByRole("button", { name: "Shuffle picture" }).click();
+  await expect.poll(avatar).not.toBe(first);
+  const shuffled = await avatar();
   await page.getByRole("button", { name: "Change app language" }).click();
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
+  expect(await avatar()).toBe(shuffled);
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
 });
 

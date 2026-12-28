@@ -2,7 +2,10 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { clearLearner, restoreLearner, syncLearner, type Learner } from "../lib/accountSync";
 import { browserStorage, useStorageOwner } from "../lib/browserStorage";
 import { appLanguageNames, type AppLanguage, type translate } from "../content/ui";
-import type { LanguageCode } from "../content/languages";
+import City from "./City";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { ShuffleIcon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { languageOrder, type LanguageCode } from "../content/languages";
 import { Pom } from "./Pom";
 
 type State = { enabled: boolean; user?: Learner };
@@ -73,6 +76,35 @@ function guestName() {
   }
 }
 
+const skies = ["#ff976c", "#4fbaff", "#b692ff", "#ff85b4", "#44d6ba", "#ffce50"];
+const vehicles = ["auto", "bus", "taxi", "toto"] as const;
+const combinations = skies.length * languageOrder.length * vehicles.length;
+
+function Portrait({ t }: { t: T }) {
+  const [seed, setSeed] = useState(() => {
+    const saved = Number(browserStorage.getItem("parley-avatar") ?? -1);
+    return Number.isInteger(saved) && saved >= 0 && saved < combinations
+      ? saved : Math.floor(Math.random() * combinations);
+  });
+  useEffect(() => {
+    if (browserStorage.getItem("parley-avatar") !== String(seed)) {
+      browserStorage.setItem("parley-avatar", String(seed));
+    }
+  }, [seed]);
+
+  const scene = Math.floor(seed / vehicles.length);
+  return <div className="portrait">
+    <div className="portrait-art" style={{ backgroundColor: skies[Math.floor(scene / languageOrder.length)] }}>
+      <City code={languageOrder[scene % languageOrder.length]} />
+      <Pom vehicle={vehicles[seed % vehicles.length]} mood="happy" size={96} />
+    </div>
+    <button aria-label={t("Shuffle picture")}
+      onClick={() => setSeed((seed + 1 + Math.floor(Math.random() * (combinations - 1))) % combinations)}>
+      <HugeiconsIcon icon={ShuffleIcon} size={21} strokeWidth={2.2} />
+    </button>
+  </div>;
+}
+
 export function Profile({ t, known, language, course, changeLanguage }: {
   t: T;
   known: LanguageCode[];
@@ -85,7 +117,7 @@ export function Profile({ t, known, language, course, changeLanguage }: {
   return <section className="content profile-page">
     <h1>{t("Profile")}</h1>
     <div className="profile-identity">
-      <Pom mood="happy" size={82} />
+      <Portrait t={t} />
       <div>
         <h2 dir="auto">{name || t("Guest")}</h2>
         {user ? <>
@@ -94,19 +126,21 @@ export function Profile({ t, known, language, course, changeLanguage }: {
         </> : name && <p>{t("Guest")}</p>}
       </div>
     </div>
-    <h2>{course}</h2>
-    <dl>
-      <div>
-        <dt>{t("Languages I know")}</dt>
-        <dd>{known.map(code => appLanguageNames[code]).join(", ")}</dd>
-      </div>
-      <div>
-        <dt>{t("App language")}</dt>
-        <dd><button className="link" onClick={changeLanguage} aria-label={t("Change app language")}>
-          {appLanguageNames[language]}
-        </button></dd>
-      </div>
-    </dl>
+    <div className="profile-course">
+      <h2>{course}</h2>
+      <dl>
+        <div>
+          <dt>{t("Languages I know")}</dt>
+          <dd>{known.map(code => appLanguageNames[code]).join(", ")}</dd>
+        </div>
+        <div>
+          <dt>{t("App language")}</dt>
+          <dd><button className="link" onClick={changeLanguage} aria-label={t("Change app language")}>
+            {appLanguageNames[language]} <HugeiconsIcon className="mirror" icon={ArrowRight01Icon} size={18} />
+          </button></dd>
+        </div>
+      </dl>
+    </div>
     <Account t={t} />
   </section>;
 }

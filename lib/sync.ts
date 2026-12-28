@@ -4,7 +4,7 @@ const route = /^parley-(?:hi|bn|(?:hi|bn|ta|te|kn|gu|ml|ur|mr|or)-(?:hi|bn|ta|te
 const chapter = /^(Getting around|Family relations|Customs|Local sayings)$/;
 
 export function syncable(key: string) {
-  if (["parley", "parley-known-languages", "parley-app-language", "parley-sound"].includes(key)) return true;
+  if (["parley", "parley-known-languages", "parley-app-language", "parley-sound", "parley-avatar"].includes(key)) return true;
   const suffix = route.exec(key)?.[1] ?? "";
   return chapter.test(suffix) || /^(active|minutes|purpose|stars|reviews|first-day|check-[a-z]{2}(-latest)?|street-(market|station|restaurant|tea|chai)|(?:practice|street-day)-\d{4}-\d{2}-\d{2})$/.test(suffix);
 }
