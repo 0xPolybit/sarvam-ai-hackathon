@@ -37,6 +37,8 @@ test("an example photo is read, explained, practised, and saved for revision", a
   });
   await openExample(page);
   const dialog = page.getByRole("dialog");
+  // Coach's stylesheet once loaded only with its tab, which left this dialog unstyled.
+  await expect(dialog.getByRole("checkbox").first()).toHaveCSS("width", "20px");
   await dialog.getByRole("button", { name: "Practise this" }).click();
   await expect(dialog.getByText("Coffee, 25 rupees")).toBeVisible();
   await dialog.getByRole("button", { name: "Start talking" }).click();

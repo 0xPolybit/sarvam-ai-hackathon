@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { cssVariables } from "../brand/tokens";
 import "./style.css";
+// Photo practice and conversations use these styles outside the lazily loaded Coach tab.
+import "./coach.css";
 
 export const dynamic = "force-dynamic";
 

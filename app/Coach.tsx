@@ -27,7 +27,6 @@ import { CoachPhoto } from "./CoachPhoto";
 import { CoachDictation } from "./CoachDictation";
 import City from "./City";
 import { Pom } from "./Pom";
-import "./coach.css";
 
 type Segment = { text?: string; word?: CoachWord };
 
