@@ -11,6 +11,8 @@ async function openExample(page: Page) {
   });
   await page.goto("/");
   await page.getByRole("button", { name: "Chapters", exact: true }).click();
+  // The home screen has the same button and stays up until the transition ends.
+  await expect(page.getByRole("heading", { name: "Learn from what you see" })).toBeVisible();
   await page.getByRole("button", { name: "Read a photo" }).click();
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("button", { name: "Read text" }).click();
