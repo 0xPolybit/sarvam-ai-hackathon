@@ -727,6 +727,13 @@ nav [aria-current] svg {
   background: var(--yellow);
 }
 
+.setup-meter {
+  width: calc(100% - 40px);
+  margin: 0 20px 8px;
+  height: 6px;
+  flex: none;
+  accent-color: var(--green);
+}
 .content {
   flex: 1;
   display: flex;
