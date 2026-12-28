@@ -979,7 +979,7 @@ function ParleyApp() {
       )}
 
       {screen === "profile" && (
-        <Profile t={t} known={parley.knownLanguages} language={appLanguage}
+        <Profile routeKey={"parley-" + routeKeyFor(lang, target)} t={t} known={parley.knownLanguages} language={appLanguage}
           course={t("Learn {language} for {city}", { language: route.names[appLanguage], city: route.city })}
           changeLanguage={() => navigate("forward", parley.changeAppLanguage)} />
       )}

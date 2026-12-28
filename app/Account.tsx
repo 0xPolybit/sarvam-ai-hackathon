@@ -2,6 +2,9 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { clearLearner, restoreLearner, syncLearner, type Learner } from "../lib/accountSync";
 import { browserStorage, useStorageOwner } from "../lib/browserStorage";
 import { appLanguageNames, type AppLanguage, type translate } from "../content/ui";
+import { missionOrder, readFirstDay } from "../lib/firstDay";
+import { reviews } from "../lib/review";
+import { streetDay } from "../lib/street";
 import City from "./City";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ShuffleIcon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
@@ -105,14 +108,23 @@ function Portrait({ t }: { t: T }) {
   </div>;
 }
 
-export function Profile({ t, known, language, course, changeLanguage }: {
+export function Profile({ routeKey, t, known, language, course, changeLanguage }: {
   t: T;
+  routeKey: string;
   known: LanguageCode[];
   language: AppLanguage;
   course: string;
   changeLanguage: () => void;
 }) {
   const { user, pending } = useContext(AccountContext);
+  const day = readFirstDay(routeKey);
+  const week = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setDate(date.getDate() - 6 + index);
+    const stamp = streetDay(date);
+    return { date, active: browserStorage.getItem(routeKey + "-practice-" + stamp) === "1" ||
+      browserStorage.getItem(routeKey + "-street-day-" + stamp) === "1" };
+  });
   const name = user?.name || guestName();
   return <section className="content profile-page">
     <h1>{t("Profile")}</h1>
@@ -128,7 +140,15 @@ export function Profile({ t, known, language, course, changeLanguage }: {
     </div>
     <div className="profile-course">
       <h2>{course}</h2>
+      <div className="practice-week">
+        {week.map(({ date, active }) => <span key={streetDay(date)} data-active={active}
+          aria-label={date.toLocaleDateString(language) + (active ? " ✓" : " —")}>
+          {date.getDate()}{active && "✓"}
+        </span>)}
+      </div>
       <dl>
+        <div><dt>{t("Say from memory")}</dt><dd>{[...reviews(routeKey).values()].filter(r => r.level > 0).length}</dd></div>
+        <div><dt>{t("Choose a mission")}</dt><dd>{Object.keys(day).length}/{missionOrder.length}</dd></div>
         <div>
           <dt>{t("Languages I know")}</dt>
           <dd>{known.map(code => appLanguageNames[code]).join(", ")}</dd>
