@@ -21,7 +21,7 @@ Parley helps Indians practise real conversations in a new city's language, using
 
 [![Preview of the Parley demo video](docs/video/preview.gif)](docs/video/parley-demo.mp4)
 
-Every app screen in the film is a recording of the current build. The driver’s replies and the menu lesson came from live Sarvam calls, with waiting time cut. The fare conversation is the best of several takes. Bulbul speaks the narration, the learner and the driver.
+Every app screen in the film is a recording made on 28 December 2026. The driver’s replies and the menu lesson came from live Sarvam calls, with waiting time cut. The fare conversation is the best of several takes. Bulbul speaks the narration, the learner and the driver. The driver in the film opens at ₹20. He has since been told to open at ₹250, which matches the course.
 
 [Watch the 20-second Quick phrases walkthrough](docs/video/quick-phrases.mp4). It shows a Hindi speaker finding a Kannada fare request and uncovering what each word means.
 
@@ -37,7 +37,6 @@ Every app screen in the film is a recording of the current build. The driver’s
 2. Pick a language you know, such as Hindi, then **Kannada for Bengaluru**. Build your first phrase, a polite request for a lower fare, by tapping its words.
 3. On **Learn**, open **Your first day in Bengaluru** and start talking. Ask the way to the auto stand by voice or by typing.
 4. Open **Learn → Read a photo → Menu → Read text → Practise this** to turn a menu into a conversation.
-
 5. Open **Chapters → Family relations**. See how the new word fits a sentence, hear the introduction, then fill the gap from memory.
 6. In **Local sayings**, build a phrase in response to a local speaker. Later, listen to the same cue and recall the lesson phrase. Open **Hint** for its meaning. The 27 situations across Getting around, Local sayings and Customs use written prompts in each of the ten target languages. New prompts use online speech synthesis on demand and remain readable without audio.
 7. In **Quick phrases → Daily review**, reveal an answer and return to the list. **Try again** gives you a short session with just the missed items.
@@ -77,7 +76,7 @@ A Hindi speaker arrives in Bengaluru:
 ## What makes it different
 
 - **It starts from an Indian language you know.** Explanations, buttons, and meanings come in ten Indian languages, and 42 suggested routes follow Census C-17 bilingualism data.
-- **The conversation can go wrong.** A separate decision model checks the goal, so a friendly character can't wave through an answer in English.
+- **The conversation can go wrong.** A separate decision model checks the goal, so a friendly character can't wave through a wrong answer. Parley also checks which language you spoke, so an answer in Hindi or English doesn't pass as Kannada.
 - **Your surroundings become the lesson.** A menu, sign, or bus board turns into phrases and a conversation in that place.
 - **Mistakes come back.** Better wordings return until you can say them without looking.
 - **It still works when live AI doesn't.** Lessons use 458 saved recordings, and each first-day moment has a recorded fallback.
@@ -88,13 +87,19 @@ One spoken reply in **Settle the fare** passes through four models:
 
 | Step | Model | In | Out |
 | --- | --- | --- | --- |
-| 1. Hear | Saaras | The learner's recording | `ಕಮ್ಮಿ ಮಾಡಿ` |
-| 2. Check the language | Parley's own code | Transcript and target script | Kannada, not a repeat of the driver |
+| 1. Hear | Saaras | The learner's recording | The spoken language and `ಕಮ್ಮಿ ಮಾಡಿ` |
+| 2. Check the language | Parley's own code | Transcript, detected language and target script | Kannada, not a repeat of the driver |
 | 3. Judge | Prism | Goal, “Get a lower price and agree on it”, and the turns so far | `met`, `partial`, or `missed`, with a confidence. Only `met` at 65% or more passes |
-| 4. Reply | Sarvam 105B | The turns and Prism's verdict, which it must follow | The driver's next line, one tip, and a better line: `ಸ್ವಲ್ಪ ಕಮ್ಮಿ ಮಾಡಿ` |
-| 5. Speak | Bulbul | The driver's line | Audio |
+| 4. Reply | Sarvam 105B | The character's role, the turns and Prism's verdict, which it must follow | The driver's next line, its meaning, and one tip |
+| 5. Suggest | Sarvam 105B, at the same time | What the learner just said | A better line: `ಸ್ವಲ್ಪ ಕಮ್ಮಿ ಮಾಡಿ` |
+| 6. Check the speaker | Prism | The driver's line | Whether a driver would say it. A line that belongs to the learner is written once more |
+| 7. Speak | Bulbul | The driver's line | Audio |
 
-This example shows the shape of the data. Live wording varies. The server rejects replies that are missing a field or have the wrong form, and the learner can retry or use the recorded phrases. See [`server/street.ts`](server/street.ts) for the exact prompt.
+This example shows the shape of the data. Live wording varies. The server rejects replies that are missing a field or have the wrong form, and the learner can retry or use the recorded phrases. See [`server/street.ts`](server/street.ts) for the exact prompts.
+
+**Why the language is checked first.** Told to expect Kannada, Saaras can write spoken Hindi as its Kannada translation, which would count as a correct answer. Parley detects the language first. If it isn't clearly the one you're learning, Parley asks for a second transcript in that language and compares how the two sound. An accented attempt sounds alike and is kept. A translation doesn't, so Parley uses what was really said. See [`server/hear.ts`](server/hear.ts).
+
+**Why pronunciations use rules.** Models misread words, such as “Bus nilaye?” for ಬಸ್ ನಿಲ್ದಾಣ ಎಲ್ಲಿದೆ? [`lib/pronounce.ts`](lib/pronounce.ts) spells nine of the ten languages directly from their script, giving “Bas nildaana ellide?”. A test compares its spellings with the course romanizations in each language.
 
 For photos, **Document AI** reads the text, **Sarvam 105B** turns it into a lesson, and the same loop runs the conversation. See [`server/photoLesson.ts`](server/photoLesson.ts).
 
@@ -105,13 +110,13 @@ All the Sarvam products Parley uses:
 | [Cowork](https://indus.sarvam.ai/) | Reviews course wording and recording inventories and proposes edits for an editor to verify | Maintainer workflow through `review:course` |
 | [Content Studio Dubbing](https://docs.sarvam.ai/creative/api/dubbing/overview) | Dubs the same two-speaker auto conversation into Hindi and Kannada | Prerecorded clips and transcripts served locally |
 | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Voices 458 lesson, onboarding, and ride clips, the personalized onboarding greeting, and Coach audio buttons | Phrase clips play locally. Live speech uses `/api/say` and `/api/speak` |
-| [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b) | Plays the character in Street Challenge, the first day, and photo conversations, suggests better lines, turns photo text into a lesson, and writes Coach answers | Live via `/api/situation`, `/api/photo-lesson`, `/api/voice-ride`, and `/api/coach` |
+| [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b) | Plays the character in Street Challenge, the first day, and photo conversations, suggests better lines, turns photo text into a lesson, writes Coach answers, and copies Urdu into Devanagari for its pronunciation | Live via `/api/situation`, `/api/photo-lesson`, `/api/voice-ride`, and `/api/coach` |
 | [Mayura and Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Mayura provides fallback translations, with Sarvam Translate used for Urdu. Sarvam Translate also helped draft the committed course translations and Urdu pronunciation text | Live in Coach and offline during content preparation |
 | [Document AI](https://docs.sarvam.ai/doc-ai/parse/overview) | Reads text from photos of signs, menus, tickets, notices, and handwritten notes for lessons and Coach | Live via `/api/read-photo` |
 | [Dictate](https://docs.sarvam.ai/api-reference/dictate/clip) | Cleans up a short recording into an editable draft you can copy or add to Coach | Live via `/api/dictate` |
 | [Token Factory](https://docs.sarvam.ai/api/token-factory/models/gemma-4-31b) | Gemma 4 creates two-turn roleplays for ticket practice | Live via `/api/situation` |
-| [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) | Decides whether a street or first-day goal was reached, routes Coach requests by intent, chooses retry hints for missed spoken answers, and scores the ticket Convince meter | Live via `/api/coach`, `/api/stt/retry`, and `/api/situation` |
-| [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes spoken replies in lessons, tests, the solo ride, ticket quizzes, and roleplays | Live via `/api/stt` and through [`sarvam:transcribe`](scripts/transcribe.mjs) |
+| [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) | Decides whether a street or first-day goal was reached, checks that characters stay in their role, routes Coach requests by intent, chooses retry hints for missed spoken answers, and scores the ticket Convince meter | Live via `/api/coach`, `/api/stt/retry`, and `/api/situation` |
+| [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Detects the spoken language and transcribes spoken replies in lessons, tests, the solo ride, ticket quizzes, and roleplays | Live via `/api/stt` and through [`sarvam:transcribe`](scripts/transcribe.mjs) |
 
 Provider requests use [`server/sarvam.ts`](server/sarvam.ts), which keeps the API key on the server.
 
@@ -148,9 +153,9 @@ The browser never sees the API key. Guests keep progress in browser storage. Goo
 | Path | Contents |
 | --- | --- |
 | `app/` | Screens, illustrations, animation, and sound playback |
-| `lib/` | Course state, answer checking, review, and fare rules |
+| `lib/` | Course state, answer checking, pronunciation, review, and fare rules |
 | `content/` | Phrases, courses, routes, translations, city guide entries, and recipes |
-| `server/` | Sarvam client, conversation and photo-lesson prompts, and reply checks |
+| `server/` | Sarvam client, language detection, conversation and photo-lesson prompts, and reply checks |
 | `scripts/` | Recording, transcription, and course review commands |
 | `tests/` | Node tests (`.mjs`) and browser tests (`.spec.ts`) |
 | `brand/` | Colours, type, and motion values |
@@ -173,6 +178,9 @@ Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](h
 | --- | --- |
 | Every one of the 42 suggested routes opens its lesson and first day without a script error or sideways scrolling | [`tests/everyRoute.spec.ts`](tests/everyRoute.spec.ts) |
 | An English, repeated, or off-goal reply can't finish a conversation | [`tests/street.mjs`](tests/street.mjs) |
+| Spoken Hindi or English isn't accepted as its translation, but accents and shared words are | [`tests/hear.mjs`](tests/hear.mjs) |
+| Pronunciations stay close to the course romanizations in nine languages, and Urdu copies keep the original words | [`tests/pronounce.mjs`](tests/pronounce.mjs) |
+| A line spoken for the learner is rewritten, and a failed check doesn't cost a turn | [`tests/street.mjs`](tests/street.mjs) |
 | A first-day moment can be finished when live conversation fails | [`tests/firstDay.spec.ts`](tests/firstDay.spec.ts) |
 | A photo becomes a lesson only when every part is usable, and failures can be retried | [`tests/photoLesson.mjs`](tests/photoLesson.mjs), [`tests/photo.spec.ts`](tests/photo.spec.ts) |
 | Suggested lines are saved and cleared only by a right answer | [`tests/revisit.spec.ts`](tests/revisit.spec.ts) |
@@ -182,7 +190,19 @@ Sarvam responses are mocked in these tests. They check what Parley does with a r
 
 ### Live checks on 28 December 2026
 
-Using the server functions and public examples, a Kannada fare request received a lower offer. An unrelated coffee request initially made the driver ask for a discount. After clarifying character roles, the driver repeated the fare and the conversation stayed open. Document AI read both lines of a synthetic English menu. A separate Kannada menu produced a lesson, and a synthesised Kannada request transcribed back with punctuation. These are individual checks, not learner results. One bus-stop translation had a questionable transliteration, so pronunciation text still needs review.
+These are individual checks with real Sarvam replies and Bulbul-generated speech, after fixes made the same day. They are not learner results.
+
+| Check | Result |
+| --- | --- |
+| Porter, café, breakfast stall and driver scenes | Each character spoke only their own part |
+| Driver's opening fare | ₹250 |
+| Blunt Kannada request, *kammi maadi* | The driver came down to ₹200, and Parley suggested a politer line |
+| Spoken Hindi and English on a Kannada route | Returned as Hindi and English, so neither passes |
+| Two spoken Kannada phrases | Transcribed correctly |
+| Five Urdu phrases | Pronounced with their original words |
+| Example Kannada menu | Read by Document AI and turned into a lesson |
+
+Two problems remain from these checks. Coach refused one ordinary Urdu question and answered it on the other tries. The driver sometimes lowers the fare in bigger steps than he is told to.
 
 ## Usability checks
 
@@ -192,7 +212,8 @@ Using the server functions and public examples, a Kannada fare request received 
 
 - **Languages.** Many interface strings and some course explanations were drafted by machine. The [language review sheet](docs/language-review.md) tracks which languages a fluent speaker has checked. City notes and recipes are in English.
 - **Live replies.** A conversation can still contain an unnatural line. Treat it as practice, not as an authority on the language.
-- **Speech.** Recognition depends on the microphone, background noise, and accent. Typing works for every conversation.
+- **Speech.** Recognition depends on the microphone, background noise, and accent. The language check has not been tested with real voices yet, and a strong accent could be mistaken for another language. It treats spoken Hindi as an attempt at Urdu, and catches English only in phrases made of common words. Typing works for every conversation.
+- **Pronunciations** of English loanwords follow the local spelling, such as “steshan” for “station”. Urdu script leaves out vowels, so its pronunciations in character lines and photo phrases still come from a model. Coach shows none if its Urdu copy changes a word.
 - **Urdu recordings** use a Hindi Bulbul voice with Hindi pronunciation text.
 - **Progress** syncs for signed-in learners. Guest progress stays on the device unless you include it at sign-in or transfer a file. Refresh to load another device’s changes.
 - **Example photos** are drawn by the app. If Document AI can't read one, Parley says so and uses its saved text.
@@ -215,7 +236,7 @@ The final step, **What did you hear?**, plays a prerecorded phrase and shows up 
 
 Use **I can't hear** to skip the listening round or **I can't speak** to skip a spoken prompt in a lesson, checkpoint, or solo ride. The skip stops any playback or recording for that step and gives no first-try credit.
 
-Typed answers that are close but misspelled get a spelling hint. Spoken answers are recorded in the browser and checked with Sarvam Saaras speech-to-text. Saaras first detects the spoken language, so an answer clearly spoken in another course language or in English is not accepted as its translation. Leaving an exercise cancels the pending check in the app. If a spoken answer misses in a lesson, checkpoint, or solo ride, Prism compares the recognized text with the intended meaning. A confident result adds a retry hint. The existing answer check still determines whether you advance. Phrases you miss come back in later lessons.
+Typed answers that are close but misspelled get a spelling hint. Spoken answers are recorded in the browser and checked with Sarvam Saaras speech-to-text. Saaras first [detects the spoken language](#how-sarvam-powers-it), so an answer clearly spoken in another course language or in common English is not accepted as its translation. Leaving an exercise cancels the pending check in the app. If a spoken answer misses in a lesson, checkpoint, or solo ride, Prism compares the recognized text with the intended meaning. A confident result adds a retry hint. The existing answer check still determines whether you advance. Phrases you miss come back in later lessons.
 
 ![The same Kannada phrase explained in Bengali and in Hindi, beside the ticket collection](docs/screenshots/bridge.png)
 
@@ -242,7 +263,7 @@ Getting around ends in a practice auto or taxi. The driver answers what you say,
 
 ### Live your first day
 
-Open **Your first day in Bengaluru** on **Learn**. Five moments follow each other: ask the way at the railway station, find an auto, settle the fare, order breakfast, and reach your room. Each one starts with recorded phrases from the course and, where one fits, a sourced local tip. Then you talk to a character who remembers your last line from the moment before.
+Open **Your first day in Bengaluru** on **Learn**. Five moments follow each other: ask the way at the railway station, find an auto, settle the fare, order breakfast, and reach your room. Each one starts with recorded phrases from the course and, where one fits, a sourced local tip. Then you talk to a character with a set role, such as a railway porter, auto driver, or landlord, who remembers your last line from the moment before. The driver is told to open at ₹250 and not go below ₹170.
 
 If live conversation is unavailable, choose **Practise the phrases instead** to finish the moment with saved recordings. Those moments aren't counted as finished conversations. Finishing all five adds an achievement to the passport.
 
@@ -267,7 +288,7 @@ Progress is saved in your browser, separately for each route and chapter. Mute f
 
 ### Explore the city and take a street challenge
 
-Open **Chapters → Explore the City** and pick a chai stall, local market, railway station, or restaurant. Expand **Phrases to try** to see and hear two phrases before starting **Street Challenge**. Speak or type your own replies. The character adapts to each turn. If you answer in the wrong language or repeat the same line, Parley says so. Otherwise it gives one wording tip and a better line to try. Finishing successfully earns a street ticket.
+Open **Chapters → Explore the City** and pick a chai stall, local market, railway station, or restaurant. Expand **Phrases to try** to see and hear two phrases before starting **Street Challenge**. Speak or type your own replies. The character adapts to each turn. If you answer in the wrong language or repeat the same line, Parley says so. Otherwise it can give a wording tip, and a better line to try when yours could be more polite or natural. Finishing successfully earns a street ticket.
 
 ### Keep a Parley Passport
 
@@ -312,7 +333,7 @@ Server-side checks keep replies focused on practical language learning.
 
 Up to 12 recent messages are saved in this browser for each route and interface language. **New chat** clears that conversation. Parley sends recent messages to Sarvam when you ask for a reply.
 
-Set `SARVAM_API_KEY` on the Next.js server to enable the coach. Sarvam 105B writes the replies and checks their scope. Mayura is available as a translation fallback, with Sarvam Translate used for Urdu. Coach pronunciations are spelled out from the phrase by rules in `lib/pronounce.ts`; for Urdu, whose script leaves out vowels, Sarvam 105B first writes the phrase in Devanagari. Character lines and photo phrases use the same rules, except in Urdu. Listen buttons use Bulbul through `/api/speak`. Chat needs an internet connection and uses live Sarvam credits. The endpoint limits requests per server instance. Use a deployment-level rate limit or provider budget for public hosting.
+Set `SARVAM_API_KEY` on the Next.js server to enable the coach. Sarvam 105B writes the replies and checks their scope. Mayura is available as a translation fallback, with Sarvam Translate used for Urdu. Pronunciations are [spelled by rules](#how-sarvam-powers-it) in the script of your app language, or in Latin letters for English and Urdu. For Urdu phrases, Sarvam 105B first writes the words in Devanagari, and Parley checks that the consonants match. Listen buttons use Bulbul through `/api/speak`. Chat needs an internet connection and uses live Sarvam credits. The endpoint limits requests per server instance. Use a deployment-level rate limit or provider budget for public hosting.
 
 #### Read a photo
 
