@@ -125,13 +125,25 @@ export function Profile({ routeKey, t, known, language, course, changeLanguage }
     return { date, active: browserStorage.getItem(routeKey + "-practice-" + stamp) === "1" ||
       browserStorage.getItem(routeKey + "-street-day-" + stamp) === "1" };
   });
-  const name = user?.name || guestName();
+  const [nickname, setNickname] = useState(() => browserStorage.getItem("parley-nickname") ?? "");
+  const [editing, setEditing] = useState(false);
+  const name = nickname || user?.name || guestName();
   return <section className="content profile-page">
     <h1>{t("Profile")}</h1>
     <div className="profile-identity">
       <Portrait t={t} />
       <div>
-        <h2 dir="auto">{name || t("Guest")}</h2>
+        {editing ? <form className="nickname" onSubmit={event => {
+          event.preventDefault();
+          const value = String(new FormData(event.currentTarget).get("nickname") ?? "").trim();
+          browserStorage.setItem("parley-nickname", value);
+          setNickname(value);
+          setEditing(false);
+        }}>
+          <input autoFocus name="nickname" maxLength={50} defaultValue={name} dir="auto" aria-label={t("Your name")} />
+          <button className="link">{t("Continue")}</button>
+        </form> : <h2 dir="auto"><button className="edit-name" title={t("Your name")}
+          onClick={() => setEditing(true)}>{name || t("Guest")} <span aria-hidden="true">✎</span></button></h2>}
         {user ? <>
           <p dir="auto">{user.email}</p>
           <p role="status">{pending ? t("Sync pending") : t("Progress saved")}</p>

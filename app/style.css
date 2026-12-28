@@ -1026,6 +1026,10 @@ input:focus-visible {
   text-align: center;
   gap: 12px;
 }
+.edit-name { font: inherit; color: inherit; background: transparent; border: none; min-height: 44px; overflow-wrap: anywhere; }
+.edit-name span { font-size: 18px; color: var(--green); }
+.nickname { display: flex; gap: 8px; align-items: center; }
+.nickname input { min-width: 0; width: 100%; font: inherit; }
 .profile-identity h2 { font: var(--type-display); }
 .profile-identity p[role="status"] {
   margin-top: 6px;
