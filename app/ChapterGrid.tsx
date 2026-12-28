@@ -189,7 +189,7 @@ export function ChapterGrid({
                 <span>
                   <span style={{ width: percent + "%" }} />
                 </span>
-                {percent}%
+                {chapterDone(topic)}/{moduleCount(topic)} · {percent}%
               </span>
             </button>
           );

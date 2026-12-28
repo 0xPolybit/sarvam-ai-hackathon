@@ -2258,7 +2258,16 @@ main:is(.path, .book, .culture) .play-preferences .chip {
   min-height: 44px;
   overflow-wrap: anywhere;
 }
+.chapter-meter {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 8px;
+  accent-color: var(--green);
+}
 .hero > .day-card {
+  background: var(--yellowSoft);
+  border-color: var(--yellow);
   width: 100%;
   margin-top: var(--space-md);
 }

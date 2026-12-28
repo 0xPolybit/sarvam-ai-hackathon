@@ -868,6 +868,7 @@ function ParleyApp() {
                 total: titles.length,
               })}
             </p>
+            <progress className="chapter-meter" aria-label={t(chapter)} value={completed.length} max={titles.length} />
             <FirstDayCard city={route.city} routeKey={"parley-" + routeKeyFor(lang, target)} t={t}
               onOpen={() => navigate("open", () => parley.show("day"))} />
             <div className="quick-actions">
