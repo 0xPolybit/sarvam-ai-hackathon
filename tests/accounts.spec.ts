@@ -14,6 +14,10 @@ test("the name greeting offers Google or guest and guest keeps the selected rout
   await page.getByRole("button", { name: "Continue as guest" }).click();
   await expect(page.getByText("Getting around", { exact: true }).first()).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("parley-onboarding"))).toBeNull();
+  await page.getByRole("button", { name: "Profile" }).click();
+  await expect(page.getByRole("heading", { name: "Meera" })).toBeVisible();
+  await expect(page.getByText("Guest", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
 });
 
 test("account sync imports opted-in guest data and never sends private material", async ({ page }) => {
@@ -37,6 +41,6 @@ test("account sync imports opted-in guest data and never sends private material"
   expect(JSON.stringify(body)).not.toContain("private");
   expect(JSON.parse(body.data["parley-hi-stars"].value)).toEqual(["cloud", "guest"]);
   expect(await page.evaluate(() => localStorage.getItem("parley-hi-stars"))).toBe('["guest"]');
-  await page.getByRole("button", { name: "My phrases", exact: true }).click();
+  await page.getByRole("button", { name: "Profile", exact: true }).click();
   await expect(page.getByText(user.email)).toBeVisible();
 });

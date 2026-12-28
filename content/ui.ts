@@ -42,6 +42,10 @@ export const appLanguageNames: Record<AppLanguage, string> = {
 };
 
 export const messages = {
+  "Profile": ["प्रोफ़ाइल","প্রোফাইল"],
+  "Guest": ["अतिथि","অতিথি"],
+  "Languages I know": ["मेरी भाषाएँ","আমার জানা ভাষা"],
+  "App language": ["ऐप की भाषा","অ্যাপের ভাষা"],
   "Continue with Google": ["Google से आगे बढ़ें","Google দিয়ে এগিয়ে যান"],
   "Continue as guest": ["अतिथि के रूप में आगे बढ़ें","অতিথি হিসেবে এগিয়ে যান"],
   "Save progress from this device": ["इस डिवाइस की प्रगति सहेजें","এই ডিভাইসের অগ্রগতি সংরক্ষণ করুন"],

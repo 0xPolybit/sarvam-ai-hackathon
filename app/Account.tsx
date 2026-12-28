@@ -1,7 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { clearLearner, restoreLearner, syncLearner, type Learner } from "../lib/accountSync";
-import { useStorageOwner } from "../lib/browserStorage";
-import type { translate } from "../content/ui";
+import { browserStorage, useStorageOwner } from "../lib/browserStorage";
+import { appLanguageNames, type AppLanguage, type translate } from "../content/ui";
+import type { LanguageCode } from "../content/languages";
+import { Pom } from "./Pom";
 
 type State = { enabled: boolean; user?: Learner };
 type T = (label: Parameters<typeof translate>[1]) => string;
@@ -62,6 +64,53 @@ export function AccountProvider({ children, loading }: { children: ReactNode; lo
   return <AccountContext.Provider value={{ ...account, pending }}>{children}</AccountContext.Provider>;
 }
 
+function guestName() {
+  try {
+    const profile = JSON.parse(browserStorage.getItem("parley-profile") ?? "{}");
+    return typeof profile.name === "string" ? profile.name.trim() : "";
+  } catch {
+    return "";
+  }
+}
+
+export function Profile({ t, known, language, course, changeLanguage }: {
+  t: T;
+  known: LanguageCode[];
+  language: AppLanguage;
+  course: string;
+  changeLanguage: () => void;
+}) {
+  const { user, pending } = useContext(AccountContext);
+  const name = user?.name || guestName();
+  return <section className="content profile-page">
+    <h1>{t("Profile")}</h1>
+    <div className="profile-identity">
+      <Pom mood="happy" size={82} />
+      <div>
+        <h2 dir="auto">{name || t("Guest")}</h2>
+        {user ? <>
+          <p dir="auto">{user.email}</p>
+          <p role="status">{pending ? t("Sync pending") : t("Progress saved")}</p>
+        </> : name && <p>{t("Guest")}</p>}
+      </div>
+    </div>
+    <h2>{course}</h2>
+    <dl>
+      <div>
+        <dt>{t("Languages I know")}</dt>
+        <dd>{known.map(code => appLanguageNames[code]).join(", ")}</dd>
+      </div>
+      <div>
+        <dt>{t("App language")}</dt>
+        <dd><button className="link" onClick={changeLanguage} aria-label={t("Change app language")}>
+          {appLanguageNames[language]}
+        </button></dd>
+      </div>
+    </dl>
+    <Account t={t} />
+  </section>;
+}
+
 export function Account({ t, finish }: { t: T; finish?: () => void }) {
   const { enabled, user, pending } = useContext(AccountContext);
   const [busy, setBusy] = useState(false);
@@ -103,9 +152,6 @@ export function Account({ t, finish }: { t: T; finish?: () => void }) {
 
   return <div className="account-panel">
     {user ? <>
-      <strong dir="auto">{user.name}</strong>
-      <p dir="auto">{user.email}</p>
-      <p role="status">{pending ? t("Sync pending") : t("Progress saved")}</p>
       <a href="/api/progress" download="parley-account.json">{t("Export progress")}</a>
       <button className="key" disabled={busy} onClick={() => action("sign-out")}>{t("Sign out")}</button>
       <button className="link" disabled={busy} onClick={() => action("delete-user")}>{t("Delete account")}</button>

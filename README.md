@@ -370,7 +370,7 @@ Add `SARVAM_API_KEY` under the Worker’s **Settings → Variables and Secrets**
 
 ### Optional Google accounts
 
-After entering a name, choose Google to sync progress or continue as a guest. My phrases also offers sign-in, sign-out, a download of the synced account data and account deletion. Deletion requires a recent session. Read the [privacy notice](app/privacy/page.tsx) before enabling accounts.
+After entering a name, choose Google to sync progress or continue as a guest. Profile also offers sign-in, sign-out, a download of the synced account data and account deletion. Deletion requires a recent session. Read the [privacy notice](app/privacy/page.tsx) before enabling accounts.
 
 1. Bind a D1 database as `DB` in `wrangler.jsonc`. For a separate deployment, replace the existing database ID and site URL with your own. Apply the schema with `npx wrangler d1 migrations apply DB --remote`.
 2. Create a Google OAuth web client. Register the exact production origin followed by `/api/auth/callback/google` as the redirect URI. Check the Google Auth Platform audience and publishing status before inviting external learners.

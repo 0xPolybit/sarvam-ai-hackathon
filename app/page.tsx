@@ -17,6 +17,7 @@ import {
   LanguageSquareIcon,
   Route01Icon,
   Ticket01Icon,
+  UserCircleIcon,
   Tick02Icon,
   Award01Icon,
   VolumeHighIcon,
@@ -41,7 +42,7 @@ import { lessonIndex, isTest, isRide, rideStart } from "../content/chapters";
 import { useSound } from "./useSound";
 import { Coach } from "./Coach";
 import { EntryGate } from "./EntryGate";
-import { Account, AccountProvider } from "./Account";
+import { Account, AccountProvider, Profile } from "./Account";
 import { QuickPhrases } from "./QuickPhrases";
 import { TicketBook } from "./TicketBook";
 import { Ticket } from "./Ticket";
@@ -76,8 +77,9 @@ const compactTabs = {
 const tabs = [
   { screen: "path", label: "Learn", icon: Route01Icon },
   { screen: "culture", label: "Chapters", icon: BubbleChatIcon },
-  { screen: "book", label: "My phrases", icon: Ticket01Icon },
   { screen: "coach", label: "Coach", icon: Message01Icon },
+  { screen: "book", label: "My phrases", icon: Ticket01Icon },
+  { screen: "profile", label: "Profile", icon: UserCircleIcon },
 ] as const;
 
 function LaunchScreen() {
@@ -968,10 +970,15 @@ function ParleyApp() {
         />
       )}
 
+      {screen === "profile" && (
+        <Profile t={t} known={parley.knownLanguages} language={appLanguage}
+          course={t("Learn {language} for {city}", { language: route.names[appLanguage], city: route.city })}
+          changeLanguage={() => navigate("forward", parley.changeAppLanguage)} />
+      )}
+
       {screen === "book" && (
         <section className="content">
           <h1>{t("My phrases")}</h1>
-          <Account t={t} />
           {quickPhrases}
           <div className="play-preferences" role="group" aria-label={t("Listen")}>
             <button className="chip" aria-pressed={sound.speed !== 1}
@@ -1385,7 +1392,7 @@ function ParleyApp() {
               }}
             >
               <HugeiconsIcon icon={tab.icon} strokeWidth={2.2} />
-              {appLanguage === "ta" || appLanguage === "ml"
+              {tab.screen !== "profile" && (appLanguage === "ta" || appLanguage === "ml")
                 ? compactTabs[appLanguage][tab.screen]
                 : t(tab.label)}
             </button>

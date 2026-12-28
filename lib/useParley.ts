@@ -154,6 +154,7 @@ export type Screen =
   | "lesson"
   | "ride"
   | "reward"
+  | "profile"
   | "book"
   | "culture"
   | "coach"

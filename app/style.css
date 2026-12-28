@@ -86,7 +86,7 @@ header {
   padding: 0 var(--space-lg);
 }
 header .app-language,
-main:is(.path, .book, .culture) .chip {
+main:is(.path, .book, .culture, .profile) .chip {
   margin-inline-start: auto;
 }
 header .sound-toggle {
@@ -717,7 +717,7 @@ nav button {
 nav button svg {
   flex-shrink: 0;
   box-sizing: content-box;
-  padding: 3px 18px;
+  padding: 3px clamp(10px, 3.5vw, 18px);
   border-radius: var(--radius-full);
 }
 nav [aria-current] {
@@ -1007,6 +1007,32 @@ input:focus-visible {
   color: var(--green);
   transform: rotate(-3deg);
 }
+.profile-page {
+  overflow-wrap: anywhere;
+  gap: var(--space-lg);
+}
+.profile-page h1 { font: var(--type-display); }
+.profile-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 20px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--greenSoft);
+}
+.profile-identity .pom { flex: none; }
+.profile-identity > div { min-width: 0; }
+.profile-page dl, .profile-page dd { margin: 0; }
+.profile-page dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+}
+.profile-page dd { text-align: end; font-weight: 650; }
+.profile-page .link { min-height: 44px; }
 .book .content {
   gap: var(--space-lg);
 }
