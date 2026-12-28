@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   }
   if (calls >= 30) return failure(429);
   calls++;
-  if (!(await withinQuota(request, "conversation"))) return Response.json({ error: true }, { status: 429 });
+  if (phase === 0 && !(await withinQuota(request, "conversation"))) return Response.json({ error: true }, { status: 429 });
 
   try {
     const reply = JSON.parse(await createSarvamClient(key).chat(

@@ -34,17 +34,24 @@ export function AccountProvider({ children, loading }: { children: ReactNode; lo
     if (!account?.user) return;
     const id = account.user.id;
     let timer: ReturnType<typeof setTimeout>;
+    let version = 0;
     function queue() {
+      const generation = ++version;
       clearTimeout(timer);
       setPending(true);
       timer = setTimeout(() => {
-        syncLearner(id).then(() => setPending(false)).catch(() => setPending(true));
+        syncLearner(id).then(() => {
+          if (version === generation) setPending(false);
+        }).catch(() => {
+          if (version === generation) timer = setTimeout(queue, 30000);
+        });
       }, 800);
     }
     queue();
     window.addEventListener("online", queue);
     window.addEventListener("parley-save", queue);
     return () => {
+      version++;
       clearTimeout(timer);
       window.removeEventListener("online", queue);
       window.removeEventListener("parley-save", queue);
@@ -70,7 +77,7 @@ export function Account({ t, finish }: { t: T; finish?: () => void }) {
     setError(false);
     setBusy(true);
     try {
-      if (path === "sign-out" && user) await syncLearner(user.id);
+      if (path === "sign-out" && user && pending) await syncLearner(user.id);
       const login = path === "sign-in/social";
       const response = await fetch("/api/auth/" + path, {
         method: "POST", headers: { "content-type": "application/json" },
@@ -81,7 +88,7 @@ export function Account({ t, finish }: { t: T; finish?: () => void }) {
       if (login) {
         const { url } = await response.json();
         if (new URL(url).origin !== "https://accounts.google.com") throw Error();
-        sessionStorage.setItem("parley-import", consent.current?.checked ? "yes" : "no");
+        sessionStorage.setItem("parley-import", consent.current?.checked ? "yes" : "route");
         finish?.();
         location.assign(url);
       } else {
@@ -99,6 +106,7 @@ export function Account({ t, finish }: { t: T; finish?: () => void }) {
       <strong dir="auto">{user.name}</strong>
       <p dir="auto">{user.email}</p>
       <p role="status">{pending ? t("Sync pending") : t("Progress saved")}</p>
+      <a href="/api/progress" download="parley-account.json">{t("Export progress")}</a>
       <button className="key" disabled={busy} onClick={() => action("sign-out")}>{t("Sign out")}</button>
       <button className="link" disabled={busy} onClick={() => action("delete-user")}>{t("Delete account")}</button>
     </> : <>

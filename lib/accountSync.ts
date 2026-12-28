@@ -38,7 +38,13 @@ function apply(data: Snapshot) {
 export function restoreLearner(user: Learner, data: Snapshot) {
   useStorageOwner(user.id);
   let merged = mergeProgress(data, snapshot(localKey("")));
-  if (sessionStorage.getItem("parley-import") === "yes") {
+  const choice = sessionStorage.getItem("parley-import");
+  if (choice === "route" && !merged.parley) {
+    const guest = snapshot("");
+    for (const key of ["parley", "parley-app-language", "parley-known-languages"])
+      if (guest[key]) merged[key] = guest[key];
+  }
+  if (choice === "yes") {
     const guest = snapshot("");
     merged = mergeProgress(merged, guest);
     for (const [key, item] of Object.entries(guest)) {

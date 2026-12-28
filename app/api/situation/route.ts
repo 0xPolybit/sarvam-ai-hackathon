@@ -64,7 +64,7 @@ export async function POST(request: Request) {
     }
     if (calls >= 40) return error(429);
     calls++;
-    if (!body.turns?.length && !(await withinQuota(request, "conversation"))) return Response.json({ error: true }, { status: 429 });
+    if ((scene || (street && !body.turns.length)) && !(await withinQuota(request, "conversation"))) return Response.json({ error: true }, { status: 429 });
     const client = createSarvamClient(key);
 
     if (street) {
