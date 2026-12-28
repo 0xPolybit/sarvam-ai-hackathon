@@ -17,11 +17,11 @@
 
 Parley helps Indians practise real conversations in a new city's language, using a language they already understand. Learn a line, say it to a character who answers back, and get a better way to say it before you need it on the street.
 
-**[Try Parley live](https://parley.swastikbiswas962.workers.dev/)** · **[Watch the 90-second demo](docs/video/parley-demo.mp4)** · [Run it locally](#run-it-locally)
+**[Try Parley live](https://parley.swastikbiswas962.workers.dev/)** · **[Watch the 100-second demo](docs/video/parley-demo.mp4)** · [Run it locally](#run-it-locally)
 
 [![Preview of the Parley demo video](docs/video/preview.gif)](docs/video/parley-demo.mp4)
 
-The opening shows a real Quick phrases lookup with the matching Kannada course recording. The rest uses an earlier build and scripted character replies to illustrate the journey. Try a live conversation to evaluate the model.
+Every app screen in the film is a recording of the current build. The driver’s replies and the menu lesson came from live Sarvam calls, with waiting time cut. The fare conversation is the best of several takes. Bulbul speaks the narration, the learner and the driver.
 
 [Watch the 20-second Quick phrases walkthrough](docs/video/quick-phrases.mp4). It shows a Hindi speaker finding a Kannada fare request and uncovering what each word means.
 
