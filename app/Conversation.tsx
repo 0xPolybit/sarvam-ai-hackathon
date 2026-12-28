@@ -242,7 +242,7 @@ export function Conversation({ scene, vehicle, mood, target, language, routeKey,
           <label className="photo-line">
             <input type="checkbox" checked={editSpeech} disabled={listening || busy}
               onChange={event => setEditSpeech(event.target.checked)} />
-            {t("Edit text")} · {t("Tap to speak")}
+            {t("Edit before sending")}
           </label>
           <form onSubmit={(event) => {
             event.preventDefault();
