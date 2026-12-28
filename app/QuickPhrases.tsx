@@ -228,14 +228,14 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
             <button className="key primary" onClick={() => { sound.stop(); setTalk(true); }}>{t("Practise this")}</button>
           </>}
         </> : <>
-        <button className="chip" aria-pressed={topic === t("Saying no")} onClick={() => {
+        <button className="chip boundary-toggle" aria-pressed={topic === t("Saying no")} onClick={() => {
           translating.current?.abort();
           setStatus("idle");
           setOnlyStars(false);
           setQuery("");
           setTopic(topic === t("Saying no") ? "" : t("Saying no"));
         }}>{t("Saying no")}</button>
-        <div className="play-preferences">
+        {topic !== t("Saying no") && <div className="play-preferences">
           <button className="chip" disabled={status === "waiting"} onClick={() => setChecking(true)}>{t("Skill check")}</button>
           <button className="chip" disabled={status === "waiting"} onClick={() => { setRetryList(due.slice(0, minutes)); setCount(0); setReviewing(true); }}>
             {t("Daily review")} · {Math.min(minutes, due.length)}
@@ -251,7 +251,7 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
           }}>
             {[5, 10, 15].map(n => <option key={n} value={n}>{n} {t("Minutes")}</option>)}
           </select>
-        </div>
+        </div>}
         <input type="search" dir="auto" placeholder={t("Search phrases")} aria-label={t("Search phrases")}
           value={query} maxLength={180} onChange={event => {
             translating.current?.abort();
