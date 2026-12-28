@@ -41,17 +41,19 @@ Every app screen in the film is a recording made on 28 December 2026. The driver
 6. In **Local sayings**, build a phrase in response to a local speaker. Later, listen to the same cue and recall the lesson phrase. Open **Hint** for its meaning. The 27 situations across Getting around, Local sayings and Customs use written prompts in each of the ten target languages. New prompts use online speech synthesis on demand and remain readable without audio.
 7. In **Quick phrases → Daily review**, reveal an answer and return to the list. **Try again** gives you a short session with just the missed items.
 
-During a conversation, check **Edit before sending** to correct the transcript. If you prefer typing, use the answer field. After a successful mission you can play individual turns again. Playing an unrecorded line sends its text for speech synthesis.
+During first-day, street, or photo practice, your answer appears while Parley checks it. If the request fails, the answer returns to the input so you can edit or resend it. Check **Edit before sending** to correct a transcript, or use the answer field to type. After a successful mission you can play individual turns again. Playing an unrecorded line sends its text for speech synthesis.
 
 ## When you need a phrase right now
 
 Open **Quick phrases** from Learn or My phrases. Search for *Swalpa* or *Please lower it a little*. Tap the star to keep a favourite. Tap the phrase to show it in large type, hear the recording or practise with a character. On desktop, press `/` to focus search. If you need a new line, type your request and choose **Ask Coach**. Only this explicit action sends the search to Coach.
 
+Tap **Save phrase** on a new translation to add it to revision. **Saved for revision** confirms the save on the same phrase card, where you can still listen or practise.
+
 - **Follow the words.** On browsers supporting CSS custom highlights, the current word lights up in the original script and its pronunciation during phrase playback. The app estimates boundaries from quiet intervals and word length for recorded clips, and from word length for generated speech. Timing follows the audio clock, including slow playback and repeats. Listening quizzes keep their answers hidden.
 - **Compare speech.** The microphone on the large phrase card records a local take for playback. Leaving that card releases it. Graded speaking exercises send audio to Sarvam. Slow playback and three-repeat preferences for course recordings are in My phrases.
 - **Pack for a trip.** Filter by topic or favourites and choose **Download offline**. Open the downloaded HTML file in a browser. It includes text and available course recordings. Generated lines without recorded clips are text only. The live app and AI still need a connection.
 - **Choose a goal.** Open First Day → Choose a mission. Pick a reason for travelling to change the order, or jump directly to an individual scene. Guided mode shows the meaning. Independent mode hides it until requested. Street level asks the character for a more challenging follow-up on the next turn.
-- **Make a photo lesson.** Crop your own upload before sending it. Correct the extracted text, select relevant lines and save a generated lesson locally. Reopen Read a photo to practise it again or delete it. The revision list keeps its own copy of suggested phrases.
+- **Make a photo lesson.** Crop your own upload before sending it. Correct the extracted text, select relevant lines and tap **Save lesson** to keep the generated lesson in this browser. The button changes to **Lesson saved**. Reopen Read a photo to practise the saved lesson again or delete it. The revision list keeps its own copy of suggested phrases.
 - **Review.** Quick phrases → Daily review prioritises due items and favourites. Choose a 5, 10 or 15 minute target, estimated at one phrase per minute. Correct recall schedules the phrase in 1, 3, 7, 14 and then 30 days. A missed or revealed answer becomes eligible again after a minute.
 - **Check your recall.** Skill check compares first and latest completed attempts on the same five ride prompts. Revealing the answer counts as a miss. This is a practice score, not a measure of fluency.
 - **Move progress.** In My phrases → Parley Passport, export a JSON file and import it on the same language route. Import replaces matching chapter, first-day, favourites, review and session-length records. The file excludes conversation transcripts, saved photos, street tickets and weekly activity. Keep it private because it contains learning history.
@@ -282,7 +284,7 @@ Every lesson earns a phrase ticket. In **My phrases**, the grid shows only the e
 Tap **Start practice** for a 50/50 chance of either mode:
 
 - **Quick quiz** revisits up to four randomly chosen earned phrases.
-- **One more situation** uses an earned phrase in a short scene, such as haggling with a seller. Reply once by typing and once by speaking, within two minutes. Gemma 4 on Token Factory generates the scene, and Prism moves the **Convince meter** based on how well each reply advances your goal. If the scene fails to load, the quiz opens instead.
+- **One more situation** uses an earned phrase in a short scene, such as haggling with a seller. Reply once by typing and once by speaking, within two minutes. Gemma 4 on Token Factory generates the scene. Your reply appears immediately, and the **Convince meter** updates when Prism grades it. If the scene fails to load, the quiz opens instead.
 
 Progress is saved in your browser, separately for each route and chapter. Mute from the speaker button in the top bar to stop playback and clear queued audio. Parley remembers your mute preference. Animations respect your device's reduced-motion setting.
 
@@ -296,7 +298,9 @@ Open **My phrases → Parley Passport** to see your completed chapter stamps, st
 
 ### Discover real places and local recipes
 
-Open **Chapters → City guide** to browse **Top sights**, **Architecture**, or **Local food**. The guide follows your selected city and covers 30 places across all 10 cities. Each place has cultural context, a source, and a **Map and reviews** link to Google Maps. For optional in-app ratings, set the server-only `GOOGLE_PLACES_API_KEY` with Places API (New) enabled. Rating lookups are billable, so set an appropriate quota before enabling them.
+Open **Chapters → City guide** to browse **Top sights**, **Architecture**, or **Local food**. The guide follows your selected city and covers 30 places across all 10 cities. Each place has cultural context, a source, and a **Map and reviews** link to Google Maps.
+
+When in-app ratings are enabled, tap **Show Google rating** on a place. A temporary failure offers **Try again**, and **Map and reviews** stays available. To enable ratings, set the server-only `GOOGLE_PLACES_API_KEY` with Places API (New) enabled. Rating lookups are billable, so set an appropriate quota before enabling them.
 
 Choose **Local food → View recipe** for the current city's signature dish. Each card has an original illustration, servings, estimated time, measured ingredients, and numbered steps. Cultural notes and recipes are currently in English, with localized controls.
 
