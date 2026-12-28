@@ -38,6 +38,7 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<PrepPhrase & { bridge: string } | null>(null);
+  const [showOnly, setShowOnly] = useState(false);
   const [talk, setTalk] = useState(false);
   const [minutes, setMinutes] = useState(5);
   const [count, setCount] = useState(0);
@@ -128,8 +129,15 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
         }
       }
     }} className="ticket-dialog quick" aria-label={t("Quick phrases")}
-      onClose={() => { translating.current?.abort(); setStatus("idle"); sound.stop(); setOpen(false); setChecking(false); setReviewing(false); setRevealed(""); setTalk(false); setSelected(null); }}>
+      onClose={() => { setShowOnly(false); translating.current?.abort(); setStatus("idle"); sound.stop(); setOpen(false); setChecking(false); setReviewing(false); setRevealed(""); setTalk(false); setSelected(null); }}>
       {open && <>
+        {showOnly && selected ? <div className="rescue-display">
+          <strong lang={target} dir="auto">{selected.native}</strong>
+          <p dir="auto">{selected.roman}</p>
+          <SpeakText language={target} text={selected.native} label={t("Listen")}
+            unavailable={t("Audio unavailable")} onPlay={sound.replay} />
+          <button autoFocus className="key" onClick={() => { sound.stop(); setShowOnly(false); }}>{t("Back")}</button>
+        </div> : <>
         <div className="ticket-dialog-head">
           <h2>{t("Quick phrases")}</h2>
           <button className="icon" aria-label={t("Close")} onClick={() => dialog.current?.close()}>
@@ -175,6 +183,11 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
                 unavailable={t("Audio unavailable")} onPlay={sound.replay} />
             </div>
             <h3 dir="auto">{selected.meaning}</h3>
+            <div className="play-preferences">
+              <button className="key primary" onClick={() => { sound.stop(); setShowOnly(true); }}>{t("Show the phrase")}</button>
+              {all.some(item => item.native === selected.native) &&
+                <button className="chip" aria-pressed={stars.includes(selected.native)} onClick={() => toggle(selected.native)}>★ {t("Favourites")}</button>}
+            </div>
             <VoiceAnswer compare language={target} t={t} onResult={() => {}}
               onActiveChange={active => { if (active) sound.stop(); }} />
             {!all.some(item => item.native === selected.native) &&
@@ -250,6 +263,7 @@ export function QuickPhrases({ home, ride, target, language, routeKey, sound, t 
           <SpeakText language={target} text={item.native} label={t("Listen") + ": " + item.roman}
             unavailable={t("Audio unavailable")} onPlay={sound.replay} />
         </article>)}
+        </>}
         </>}
       </>}
     </dialog>
