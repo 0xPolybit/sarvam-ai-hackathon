@@ -768,6 +768,7 @@ function ParleyApp() {
                 {t("Continue")}
               </button>
             )}
+            {parley.sampleStep === 0 && quickPhrases}
             {parley.sampleStep === 2 && (
               <button
                 className="key primary"
