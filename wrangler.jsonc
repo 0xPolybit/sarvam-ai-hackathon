@@ -12,6 +12,13 @@
   "observability": {
     "enabled": true
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "parley-accounts",
+      "database_id": "9050c3ba-d263-4054-830b-81a2ac3a5985"
+    }
+  ],
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://parley.swastikbiswas962.workers.dev"
   }
