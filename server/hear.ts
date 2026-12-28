@@ -24,7 +24,9 @@ export async function hear(
   // Loanwords are normal in every course, so only a phrase of everyday English words counts as English.
   const english = heard?.language === "en-IN" && /\s/.test(heard.transcript) &&
     replyHint([{ line: "", reply: heard.transcript }], target) === "language";
-  const spoken = english ? "en" as const : languageOrder.find((code) => speechCode(code) === heard?.language);
+  // Saaras may spell the English out in the lesson script, which sounds the same but is still English.
+  if (english && heard.probability >= 0.8) return heard.transcript;
+  const spoken = languageOrder.find((code) => speechCode(code) === heard?.language);
   // Spoken Hindi and Urdu overlap too much to tell apart.
   if (!heard?.transcript || !spoken || heard.probability < 0.8 || (target === "ur" && spoken === "hi")) return expected;
 

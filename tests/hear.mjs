@@ -45,6 +45,7 @@ test("an accented or shared phrase keeps the lesson-language transcript", async 
 
 test("an English sentence is not accepted as its translation, but loanwords are", async () => {
   assert.equal((await listen("kn", ["en-IN", 0.95, "Please lower the price."], "ದಯವಿಟ್ಟು ಬೆಲೆ ಕಮ್ಮಿ ಮಾಡಿ")).said, "Please lower the price.");
+  assert.equal((await listen("kn", ["en-IN", 0.95, "Please lower the price."], "ಪ್ಲೀಸ್ ಲೋವರ್ ದ ಪ್ರೈಸ್.")).said, "Please lower the price.");
   for (const [english, kannada] of [["Okay.", "ಓಕೆ"], ["MG Road", "ಎಂ ಜಿ ರೋಡ್"], ["Meter hockey", "ಮೀಟರ್ ಹಾಕಿ"]])
     assert.equal((await listen("kn", ["en-IN", 0.95, english], kannada)).said, kannada);
 });
