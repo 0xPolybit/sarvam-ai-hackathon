@@ -2501,6 +2501,22 @@ main.day .sound-toggle {
   background: var(--green);
   color: white;
 }
+.profile-page .practice-week [data-active="true"] { color: white; background: var(--green); }
+.quick .play-preferences .chip { min-height: 44px; height: auto; overflow-wrap: anywhere; }
+.quick .play-preferences select { min-width: 0; max-width: 100%; }
+.conversation input, .coach-composer textarea { scroll-margin-block: 80px; }
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-art .pom, .mission-summary, .rescue-display strong {
+    animation: practice-arrive 190ms var(--ease-out);
+  }
+  @keyframes practice-arrive {
+    from { opacity: 0; transform: translateY(5px); }
+  }
+  .quick article .icon[aria-pressed="true"] { animation: star-saved 210ms var(--ease-out); }
+  @keyframes star-saved {
+    50% { scale: 1.18; }
+  }
+}
 .mission-summary {
   padding: 16px;
   background: var(--greenSoft);

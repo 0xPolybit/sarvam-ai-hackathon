@@ -97,7 +97,7 @@ function Portrait({ t }: { t: T }) {
 
   const scene = Math.floor(seed / vehicles.length);
   return <div className="portrait">
-    <div className="portrait-art" style={{ backgroundColor: skies[Math.floor(scene / languageOrder.length)] }}>
+    <div key={seed} className="portrait-art" style={{ backgroundColor: skies[Math.floor(scene / languageOrder.length)] }}>
       <City code={languageOrder[scene % languageOrder.length]} />
       <Pom vehicle={vehicles[seed % vehicles.length]} mood="happy" size={96} />
     </div>
@@ -148,7 +148,7 @@ export function Profile({ routeKey, t, known, language, course, changeLanguage }
       </div>
       <dl>
         <div><dt>{t("Say from memory")}</dt><dd>{[...reviews(routeKey).values()].filter(r => r.level > 0).length}</dd></div>
-        <div><dt>{t("Choose a mission")}</dt><dd>{Object.keys(day).length}/{missionOrder.length}</dd></div>
+        <div><dt>{t("Conversations finished")}</dt><dd>{missionOrder.filter(mission => day[mission]?.talked).length}/{missionOrder.length}</dd></div>
         <div>
           <dt>{t("Languages I know")}</dt>
           <dd>{known.map(code => appLanguageNames[code]).join(", ")}</dd>
