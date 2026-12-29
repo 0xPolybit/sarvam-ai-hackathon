@@ -77,7 +77,7 @@ export function SituationPractice({
           reply: clean,
           previous,
         }),
-        signal: controller.signal,
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(28_000)]),
       });
       if (response.ok) {
         const { grade } = await response.json();

@@ -162,6 +162,7 @@ export function Coach({
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ text, language: lang }),
+        signal: AbortSignal.timeout(12_000),
       });
       if (!response.ok) throw new Error("Speech unavailable");
       const blob = await response.blob();
@@ -192,7 +193,7 @@ export function Coach({
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ home, target, language, history: messages }),
-        signal: controller.signal,
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(60_000)]),
       });
       daily = await hitDailyLimit(response);
       if (!response.ok) throw new Error("Coach unavailable");

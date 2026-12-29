@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   if (!key) return error(503);
 
   try {
-    const body = await readJson(request, 16_384);
+    const body = await readJson(request, 16_384).catch(() => ({}));
     if (body === null) return error(413);
     const target = body?.target as LanguageCode;
     if (!languageOrder.includes(target)) return error(400);

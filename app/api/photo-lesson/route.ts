@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   if (!key) return error(503);
 
   try {
-    const body = await readJson(request, 32_768);
+    const body = await readJson(request, 32_768).catch(() => ({}));
     if (body === null) return error(413);
     const { lines, target, language } = body;
     if (

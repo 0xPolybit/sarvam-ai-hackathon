@@ -324,6 +324,7 @@ function ParleyApp() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ name, language: appLanguage }),
+        signal: AbortSignal.timeout(12_000),
       });
       if (!response.ok) throw new Error("Speech unavailable");
       const blob = await response.blob();
