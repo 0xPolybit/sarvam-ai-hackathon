@@ -17,9 +17,9 @@
 
 Parley helps Indians practise real conversations in a new city's language, using a language they already understand. Learn a line, say it to a character who answers back, and get a better way to say it before you need it on the street.
 
-**[Try Parley live](https://parley.swastikbiswas962.workers.dev/)** · **[Watch the 100-second demo](docs/video/parley-demo.mp4)** · [Run it locally](#run-it-locally)
+**[Try Parley live](https://parley.swastikbiswas962.workers.dev/)** · **[Watch the 100-second demo](https://www.youtube.com/watch?v=uAYkxR81w0Q)** · [Run it locally](#run-it-locally)
 
-[![Preview of the Parley demo video](docs/video/preview.gif)](docs/video/parley-demo.mp4)
+[![Preview of the Parley demo video](docs/video/preview.gif)](https://www.youtube.com/watch?v=uAYkxR81w0Q)
 
 Every app screen in the film is a recording made on 28 December 2026. The driver’s replies and the menu lesson came from live Sarvam calls, with waiting time cut. The fare conversation is the best of several takes. Bulbul speaks the narration, the learner and the driver. The driver in the film opens at ₹20. He has since been told to open at ₹250, which matches the course.
 
