@@ -105,7 +105,7 @@ main.coach {
   accent-color: var(--green);
 }
 .coach-photo-lines input[type="text"] { width: 100%; font: inherit; }
-.coach-photo-lines summary { padding-block: 8px; cursor: pointer; }
+.coach-photo-lines summary { min-height: 44px; align-content: center; cursor: pointer; }
 .coach-message {
   align-self: flex-start;
   max-width: 92%;
@@ -326,6 +326,7 @@ main.coach {
   padding: 6px 10px;
   font: var(--type-label);
 }
+.coach-photo-open svg { flex-shrink: 0; }
 .coach-photo > p, .coach-photo h3 {
   margin: 8px 0;
 }

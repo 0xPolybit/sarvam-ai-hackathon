@@ -147,7 +147,7 @@ export function CoachPhoto({
         method: "POST",
         headers: { "content-type": body.type },
         body,
-        signal: controller.signal,
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(60_000)]),
       });
       if (!example && await hitDailyLimit(response)) return setError(dailyLimitMessage);
       if (!response.ok) throw new Error("Could not read photo");
@@ -194,6 +194,7 @@ export function CoachPhoto({
       if (!isPhotoLesson(lesson)) throw new Error("Invalid photo lesson");
       if (controller.signal.aborted) return;
       setLesson(lesson);
+      dialog.current?.scrollTo(0, 0);
       addRevisits(routeKey, lesson.phrases);
     } catch {
       if (!controller.signal.aborted) setError("Couldn’t make a lesson. Try again.");

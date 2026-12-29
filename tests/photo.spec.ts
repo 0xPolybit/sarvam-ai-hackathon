@@ -43,6 +43,7 @@ test("an example photo is read, explained, practised, and saved for revision", a
   await expect(dialog.getByRole("checkbox").first()).toHaveCSS("width", "20px");
   await dialog.getByRole("button", { name: "Practise this" }).click();
   await expect(dialog.getByText("Coffee, 25 rupees")).toBeVisible();
+  expect(await dialog.evaluate((element) => element.scrollTop)).toBe(0);
   await dialog.getByRole("button", { name: "Start talking" }).click();
   await dialog.getByRole("textbox", { name: "Answer" }).fill("ಒಂದು ಕಾಫಿ ಕೊಡಿ");
   await dialog.getByRole("button", { name: "Send", exact: true }).click();

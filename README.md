@@ -179,6 +179,7 @@ Set `PW_BROWSER` to use a Chromium that is already installed. [GitHub Actions](h
 | Checked automatically | How |
 | --- | --- |
 | Every one of the 42 suggested routes opens its lesson and first day without a script error or sideways scrolling | [`tests/everyRoute.spec.ts`](tests/everyRoute.spec.ts) |
+| Tab changes keep their animation, tab labels stay on one line in all 11 app languages at 320px, and unknown addresses lead back to the app | [`tests/polish.spec.ts`](tests/polish.spec.ts) |
 | An English, repeated, or off-goal reply can't finish a conversation | [`tests/street.mjs`](tests/street.mjs) |
 | Spoken Hindi or English isn't accepted as its translation, but accents and shared words are | [`tests/hear.mjs`](tests/hear.mjs) |
 | Pronunciations stay close to the course romanizations in nine languages, and Urdu copies keep the original words | [`tests/pronounce.mjs`](tests/pronounce.mjs) |

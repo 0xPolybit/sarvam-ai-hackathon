@@ -1,4 +1,6 @@
 import { useRef, useState } from "react";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import type { AppLanguage, translate } from "../content/ui";
 import type { LanguageCode } from "../content/languages";
 import { browserStorage } from "../lib/browserStorage";
@@ -32,7 +34,9 @@ export function StreetChallenge({ stop, target, language, routeKey, sound, t, on
           <>
             <div className="ticket-dialog-head">
               <h2>{t(place.name)}</h2>
-              <button type="button" className="key" onClick={() => dialog.current?.close()}>{t("Close")}</button>
+              <button type="button" className="icon" aria-label={t("Close")} onClick={() => dialog.current?.close()}>
+                <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2.4} />
+              </button>
             </div>
             <p><strong>{t("Your goal")}</strong> · {t(place.goal)}</p>
             <Conversation scene={{ stop }} vehicle={place.vehicle} mood={place.mood}

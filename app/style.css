@@ -718,17 +718,16 @@ nav {
   box-shadow: 0 2px 0 var(--surface); /* covers the sub-pixel seam on fractional screens */
 }
 nav button {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  padding-block: 9px 4px;
+  /* Long labels take width from short ones, so no script breaks a word across lines. */
+  flex: 1 1 auto;
+  white-space: nowrap;
+  padding: 9px 0 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   gap: 2px;
   font: var(--type-label);
-  /* Tamil and Malayalam labels break mid-word at 13px on a 320px screen. */
   font-size: clamp(11px, 3.4vw, 13px);
   color: var(--muted);
 }
@@ -1297,7 +1296,7 @@ input:focus-visible {
   .key:hover:enabled:not(.primary, [data-lead="true"], [data-wrong="true"], [aria-pressed="true"]) {
     background: var(--soft);
   }
-  .primary:hover:enabled:not([data-quiet="true"]) {
+  .primary:hover:enabled:not([data-quiet="true"], [data-state="recording"]) {
     background: #ffce52;
   }
 }
@@ -1539,7 +1538,8 @@ input:focus-visible {
     animation-play-state: paused;
   }
   /* Named elements are carried across screen changes instead of fading with the page. */
-  main .pom {
+  /* A repeated name cancels the whole transition, so Poms beside the main one stay unnamed. */
+  main .pom:not(:is(.day-card, .city-stop, .passport, dialog) *) {
     view-transition-name: pom;
   }
   .sheet {
@@ -1913,6 +1913,10 @@ input:focus-visible {
   border-radius: var(--radius-lg);
   background: var(--soft);
 }
+.city-stop-detail h3,
+.passport-record h3 {
+  margin: 0;
+}
 .city-stop-detail ul {
   display: grid;
   gap: var(--space-sm);
@@ -2217,6 +2221,7 @@ input:focus-visible {
 }
 .auto-conversation summary {
   min-height: 44px;
+  align-content: center;
   cursor: pointer;
 }
 .auto-transcript {
@@ -2295,6 +2300,21 @@ input:focus-visible {
   margin-top: 32px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
+}
+.detour section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  text-align: center;
+}
+.detour .primary {
+  max-width: 320px;
+  margin-top: var(--space-md);
+  color: var(--ink);
+  text-decoration: none;
 }
 .credits-art {
   display: flex;
@@ -2461,6 +2481,9 @@ main.day .sound-toggle {
 }
 .ticket-dialog-head + p {
   margin-bottom: var(--space-md);
+}
+.conversation .chip {
+  background: var(--soft);
 }
 .conversation .coach-message {
   justify-self: start;
@@ -2718,9 +2741,13 @@ main.day .sound-toggle {
 }
 .local-tip summary {
   min-height: 44px;
+  align-content: center;
   padding-block: var(--space-sm);
   font-weight: 700;
   cursor: pointer;
+}
+.local-tip .ticket-quiz {
+  margin-top: var(--space-sm);
 }
 .local-tip a {
   display: inline-flex;
@@ -2772,6 +2799,12 @@ main.day .sound-toggle {
 }
 .photo-items dd {
   margin: 0;
+}
+.coach-photo > .ticket-quiz {
+  margin-top: var(--space-md);
+}
+.coach-photo > .ticket-quiz > .key {
+  justify-content: center;
 }
 .coach-photo .ticket-quiz h3 {
   margin-block: var(--space-sm) 0;
